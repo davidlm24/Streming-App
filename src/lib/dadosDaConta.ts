@@ -417,26 +417,54 @@ function webinarDoBanco(linha: LinhaDeWebinar): WebinarData {
   };
 }
 
-export function subscribeWebinars(userId: string, onUpdate: (webinars: WebinarData[]) => void) {
+/**
+ * De onde veio a lista que está na tela, e se a última busca falhou. A tela só
+ * afirma "nenhuma live" com a resposta do banco: antes, um relógio de 2 s dava
+ * a lista por carregada, e uma busca lenta ou recusada virava "Nenhuma live
+ * agendada" para quem tinha várias.
+ */
+export interface SituacaoDosWebinars {
+  /** `nenhuma`: nada a mostrar ainda; `aparelho`: a cópia desta máquina; `banco`: a resposta da conta. */
+  fonte: 'nenhuma' | 'aparelho' | 'banco';
+  /** A última busca não respondeu (rede, servidor ou o prazo de PRAZO_DA_BUSCA_MS). */
+  falhou: boolean;
+}
+
+/** Sem resposta neste tempo, a busca conta como falha e a tela oferece tentar de novo. */
+const PRAZO_DA_BUSCA_MS = 15_000;
+
+export function subscribeWebinars(
+  userId: string,
+  onUpdate: (webinars: WebinarData[], fonte: 'aparelho' | 'banco') => void,
+  onFalha?: () => void,
+) {
   const chave = `pwstream_webinars_${userId}`;
   const copia = lerDoAparelho(chave);
-  if (Array.isArray(copia)) onUpdate(copia as WebinarData[]);
+  if (Array.isArray(copia)) onUpdate(copia as WebinarData[], 'aparelho');
 
   let viva = true;
   const buscar = async () => {
-    const { data, error } = await banco()
-      .from('webinars')
-      .select(COLUNAS_DO_WEBINAR)
-      .eq('owner_id', userId)
-      .order('created_at');
+    let resposta;
+    try {
+      resposta = await banco()
+        .from('webinars')
+        .select(COLUNAS_DO_WEBINAR)
+        .eq('owner_id', userId)
+        .order('created_at')
+        .abortSignal(AbortSignal.timeout(PRAZO_DA_BUSCA_MS));
+    } catch (erro) {
+      resposta = { data: null, error: { message: erro instanceof Error ? erro.message : String(erro) } };
+    }
     if (!viva) return;
+    const { data, error } = resposta;
     if (error) {
       console.warn('Supabase webinars error:', error.message);
+      onFalha?.();
       return;
     }
     const lista = (data as LinhaDeWebinar[]).map(webinarDoBanco);
     guardarNoAparelho(chave, lista);
-    onUpdate(lista);
+    onUpdate(lista, 'banco');
   };
   void buscar();
   const parar = ouvirMudancas('webinars', `owner_id=eq.${userId}`, () => void buscar());
