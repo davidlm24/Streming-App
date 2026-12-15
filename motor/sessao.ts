@@ -26,6 +26,13 @@ const ACUMULO_MAXIMO_DO_CODIFICADOR = 16 * 1024 * 1024;
 const QUEDAS_ATE_DESISTIR = 5;
 /** Quanto tempo no ar faz uma queda anterior deixar de contar: cair logo depois de conectar é a mesma queda. */
 const TEMPO_PARA_ZERAR_QUEDAS_MS = 60_000;
+/**
+ * Quanto uma tentativa pode levar para chegar ao ar. Sem prazo, um servidor
+ * que não responde (endereço errado, firewall que descarta) deixa o ffmpeg
+ * preso no connect do TCP pelo tempo do sistema, minutos, e o canal fica
+ * "conectando" sem nunca contar uma queda.
+ */
+const PRAZO_PARA_CONECTAR_MS = 20_000;
 /** O tempo para o ffmpeg terminar sozinho antes do SIGKILL, e o teto absoluto da espera. */
 const PRAZO_PARA_SAIR_MS = 5000;
 
@@ -43,6 +50,8 @@ interface Empurrador {
   religar: ReturnType<typeof setTimeout> | null;
   /** Conta o tempo no ar; disparado, as quedas anteriores deixam de contar. */
   estavel: ReturnType<typeof setTimeout> | null;
+  /** O prazo da tentativa em curso para chegar ao ar (PRAZO_PARA_CONECTAR_MS). */
+  prazoDeConexao: ReturnType<typeof setTimeout> | null;
 }
 
 /**
@@ -102,6 +111,7 @@ export class Sessao {
       motivoDaProximaQueda: null,
       religar: null,
       estavel: null,
+      prazoDeConexao: null,
     }));
     try {
       for (const e of this.empurradores) this.ligarEmpurrador(e);
@@ -141,8 +151,10 @@ export class Sessao {
       for (const e of this.empurradores) {
         if (e.religar) clearTimeout(e.religar);
         if (e.estavel) clearTimeout(e.estavel);
+        if (e.prazoDeConexao) clearTimeout(e.prazoDeConexao);
         e.religar = null;
         e.estavel = null;
+        e.prazoDeConexao = null;
       }
       const codificador = this.codificador;
       if (codificador) {
@@ -190,12 +202,23 @@ export class Sessao {
       if (erro.code !== 'EPIPE') this.ambiente.registrar(`${e.destino.nome}: entrada: ${erro.code ?? erro.message}`);
     });
     processo.stdout.resume();
+    // Sem chegar ao ar no prazo, a tentativa conta como queda, com o motivo dito
+    if (e.prazoDeConexao) clearTimeout(e.prazoDeConexao);
+    e.prazoDeConexao = setTimeout(() => {
+      e.prazoDeConexao = null;
+      if (e.processo !== processo || this.encerrando) return;
+      this.ambiente.registrar(`${e.destino.nome}: sem resposta em ${PRAZO_PARA_CONECTAR_MS / 1000} s; desistindo da tentativa`);
+      e.motivoDaProximaQueda = `O servidor do canal não respondeu em ${PRAZO_PARA_CONECTAR_MS / 1000} s.`;
+      processo.kill('SIGKILL');
+    }, PRAZO_PARA_CONECTAR_MS);
     processo.stderr.setEncoding('utf8');
     processo.stderr.on('data', (texto: string) => {
       const limpo = semAChave(texto, chave);
       for (const linha of limpo.split('\n')) if (linha.trim()) e.ultimasLinhas.push(linha.trim());
       if (e.ultimasLinhas.length > 12) e.ultimasLinhas.splice(0, e.ultimasLinhas.length - 12);
       if (e.estado !== 'no-ar' && LINHA_DE_NO_AR.test(limpo)) {
+        if (e.prazoDeConexao) clearTimeout(e.prazoDeConexao);
+        e.prazoDeConexao = null;
         this.mudarEstado(e, 'no-ar');
         // Só uma conexão que durou conta como recuperação; cair logo depois de conectar é a mesma queda
         if (e.estavel) clearTimeout(e.estavel);
@@ -209,7 +232,9 @@ export class Sessao {
       if (e.processo !== processo) return;
       e.processo = null;
       if (e.estavel) clearTimeout(e.estavel);
+      if (e.prazoDeConexao) clearTimeout(e.prazoDeConexao);
       e.estavel = null;
+      e.prazoDeConexao = null;
       if (this.encerrando) return;
       e.quedas += 1;
       const detalhe = e.motivoDaProximaQueda ?? motivoDaQueda(e.ultimasLinhas);
@@ -245,7 +270,8 @@ export class Sessao {
 /** A frase do ffmpeg que explica a queda, em português quando a conhecemos. */
 function motivoDaQueda(linhas: string[]): string {
   const texto = linhas.join('\n');
-  if (/Connection refused|Connection timed out|Failed to resolve hostname|No route to host/i.test(texto)) {
+  // -110 e -138 são o ETIMEDOUT do Linux e do Windows, quando o ffmpeg só dá o número
+  if (/Connection refused|Connection timed out|Failed to resolve hostname|No route to host|Error number -(110|138) occurred/i.test(texto)) {
     return 'O servidor do canal não respondeu.';
   }
   if (/Server error|NetStream\.Publish\.BadName|Stream.*(not found|invalid)|403|401/i.test(texto)) {

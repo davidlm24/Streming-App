@@ -3,6 +3,7 @@ import { Mic, MicOff, Video, VideoOff } from 'lucide-react';
 import { getSupabaseBrowserClient } from '../lib/supabase';
 import { MalhaDaSala, TOKEN_DE_SALA, type PessoaDaSala } from '../lib/sala/malha';
 import { ASSINATURA_DA_SALA, obterIceDaSala } from '../lib/sala/ice';
+import { FRASE_DA_SITUACAO, situacaoDoConvidado } from '../lib/sala/palco';
 import { fraseDaFalha, pedirCaptura, type FalhaDoAparelho } from '../lib/captura';
 import { PwStreamLogo } from './PwStreamLogo';
 import { Button } from './ui/Button';
@@ -175,6 +176,10 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
 
   const anfitriao = pessoas.find((p) => p.anfitriao);
   const telas = pessoas.filter((p) => p.tela);
+  // Bastidor ou no ar: quem opera conta pela sala; sem isso, o convidado não teria como saber
+  const situacao = malhaRef.current ? situacaoDoConvidado(malhaRef.current.id, pessoas) : 'sem-anfitriao';
+  const leitura = situacao === 'sem-anfitriao' || situacao === 'desconhecida' ? null : FRASE_DA_SITUACAO[situacao];
+  const noAr = situacao === 'no-ar';
 
   if (!valido) {
     return (
@@ -186,7 +191,11 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
   if (fase === 'saiu') {
     return (
       <Moldura>
-        <p className="text-sm text-[var(--ink)]">Você saiu da sala. Pode fechar esta aba, ou entrar de novo pelo mesmo link.</p>
+        <p className="text-sm text-[var(--ink)]">Você saiu da sala. Pode fechar esta aba, ou voltar quando quiser.</p>
+        {/* Voltar passa de novo pela preparação: a câmera e o microfone foram soltos ao sair */}
+        <Button onClick={() => setTentativa((n) => n + 1)} className="mt-4 min-h-11">
+          Voltar para a sala
+        </Button>
       </Moldura>
     );
   }
@@ -257,6 +266,22 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
           {conectada ? (anfitriao ? `Com ${anfitriao.nome}` : 'Esperando quem convidou você abrir o estúdio…') : 'Conectando…'}
         </span>
       </header>
+      {/* Montada sempre: uma região que nasce com o texto dentro pode não ser anunciada */}
+      <div role="status" className="shrink-0">
+        {leitura && (
+          <p
+            className={`flex flex-wrap items-baseline justify-center gap-x-2 border-b border-[var(--line)] px-4 py-2 text-center text-sm ${
+              noAr ? 'bg-[var(--surface)] text-[var(--ink-hi)]' : 'text-[var(--ink-hi)]'
+            }`}
+          >
+            <span className={`inline-flex items-center gap-1.5 font-semibold ${noAr ? 'text-[var(--color-sig-lift)]' : ''}`}>
+              {noAr && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--color-sig)]" />}
+              {leitura.titulo}
+            </span>
+            <span className="text-pretty text-xs text-[var(--ink-lo)]">{leitura.frase}</span>
+          </p>
+        )}
+      </div>
 
       <main className="min-h-0 flex-1 overflow-y-auto p-4">
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -273,7 +298,7 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
               />
             </Azulejo>
           ))}
-          <Azulejo nome={`${nome.trim() || 'Você'} (você)`} rodape={mudo && <MicOff size={12} aria-label="mudo" />}>
+          <Azulejo nome={`${nome.trim() || 'Você'} (você)${noAr ? ' · no ar' : ''}`} rodape={mudo && <MicOff size={12} aria-label="mudo" />}>
             {stream && !semVideo ? <Video16x9 stream={stream} espelho /> : <Silhueta nome={nome || 'Você'} />}
           </Azulejo>
           {pessoas.map((p) => (

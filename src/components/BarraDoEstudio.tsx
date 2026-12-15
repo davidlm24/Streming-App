@@ -11,7 +11,15 @@ import { useToast } from './ui/Toast';
 export type TransmissaoNaBarra =
   | { fase: 'parada' }
   | { fase: 'entrando' }
-  | { fase: 'no-ar'; inicioEm: number; canaisNoAr: number; canaisQueDesistiram: number; canaisTotal: number }
+  | {
+      fase: 'no-ar';
+      inicioEm: number;
+      canaisNoAr: number;
+      canaisQueDesistiram: number;
+      /** Canais sem resposta, religando ou caídos: o contador diz quantos, e abre a lista com o porquê. */
+      canaisComProblema: number;
+      canaisTotal: number;
+    }
   | { fase: 'encerrando' };
 
 /** A resolução do programa composto: vale para a gravação E para a live. */
@@ -110,13 +118,17 @@ export function BarraDoEstudio({
   // O carmim só acende com um canal de fato recebendo a live (Regra do Ar);
   // antes disso a barra diz que está conectando, e depois de todos caírem, que não há canal
   const acesa = !!noAr && noAr.canaisNoAr > 0;
-  const canaisNoAr = noAr
+  const contagem = noAr
     ? noAr.canaisNoAr > 0
       ? `${noAr.canaisNoAr} de ${noAr.canaisTotal} ${noAr.canaisTotal === 1 ? 'canal' : 'canais'} no ar`
       : noAr.canaisQueDesistiram === noAr.canaisTotal
         ? 'Nenhum canal no ar'
         : 'Conectando aos canais…'
     : '';
+  const canaisNoAr =
+    noAr && noAr.canaisComProblema > 0 && noAr.canaisQueDesistiram !== noAr.canaisTotal
+      ? `${contagem} · ${noAr.canaisComProblema} com problema`
+      : contagem;
 
   // O que o leitor de tela ouve: só quando a fase muda (o tempo no ar não entra)
   const faseFalada =
@@ -249,7 +261,10 @@ export function BarraDoEstudio({
           <span className="inline-flex items-center gap-2">
             {acesa && <SeloDoAr />}
             {acesa && <TempoNoAr inicioEm={noAr.inicioEm} />}
-            <span>{acesa ? `· ${canaisNoAr}` : canaisNoAr}</span>
+            {acesa && <span aria-hidden="true">·</span>}
+            <AcaoDeTexto tamanho="xs" onClick={onCanais} className="min-h-11">
+              {canaisNoAr}
+            </AcaoDeTexto>
           </span>
         ) : (
           <span>{mostrarVoltaAosAjustes ? 'Ensaio local · não está no ar.' : 'Ensaio local · nada está sendo transmitido.'}</span>

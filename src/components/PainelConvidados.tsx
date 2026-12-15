@@ -25,12 +25,14 @@ interface PainelConvidadosProps {
   conectada: boolean;
   pessoas: PessoaDaSala[];
   noPalco: string[];
+  /** Quem saiu da sala nesta sessão, do mais recente ao mais antigo. */
+  saidas: { id: string; nome: string; em: number }[];
   /** Pessoas no palco no máximo, contando quem opera (o plano manda). */
   limiteDePessoas: number;
   onPalco: (id: string, entra: boolean) => void;
 }
 
-export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco, limiteDePessoas, onPalco }: PainelConvidadosProps) {
+export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco, saidas, limiteDePessoas, onPalco }: PainelConvidadosProps) {
   const direto = useModoDireto();
   const toast = useToast();
   const [copiado, setCopiado] = useState(false);
@@ -83,7 +85,7 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
         </h3>
         {pessoas.length === 0 ? (
           <p className="mt-1 text-pretty text-xs text-[var(--ink-lo)]">
-            {conectada ? 'Ninguém entrou ainda. Mande o link do convite.' : 'Conectando à sala…'}
+            {!conectada ? 'Conectando à sala…' : saidas.length > 0 ? 'Ninguém na sala agora. Quem saiu pode voltar pelo mesmo link.' : 'Ninguém entrou ainda. Mande o link do convite.'}
           </p>
         ) : (
           <ul className="mt-2 space-y-2">
@@ -134,6 +136,15 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
                 </li>
               );
             })}
+          </ul>
+        )}
+        {saidas.length > 0 && (
+          <ul className="mt-2 space-y-1" aria-label="Quem saiu da sala">
+            {saidas.map((s) => (
+              <li key={s.id} className="text-pretty text-xs text-[var(--ink-lo)]">
+                {s.nome} saiu às {new Date(s.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              </li>
+            ))}
           </ul>
         )}
         {pessoas.length > 0 && (
