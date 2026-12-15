@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, CircleAlert, Loader2, X } from 'lucide-react';
-import { leituraDoCanal, type CanalDaLive, type TomDoCanal } from '../lib/canaisDaLive';
+import { acoesDoCanal, leituraDoCanal, type CanalDaLive, type TomDoCanal } from '../lib/canaisDaLive';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
 
@@ -20,18 +20,28 @@ const ICONES: Record<TomDoCanal, ReactNode> = {
  * um canal está configurado ("Pronto": tem servidor e chave), não se está
  * recebendo a live — no ar, as duas coisas divergem, e era o formulário que
  * o contador da barra abria.
+ *
+ * Por canal: "Tentar de novo" no caído (o motor zera as quedas e tenta já)
+ * e "Tirar da live" num canal ativo, menos o último — tirar o último é
+ * encerrar, e isso é "Encerrar transmissão". A resposta volta do motor como
+ * estado do canal; até lá, o botão espera.
  */
 export function CanaisDaLive({
   aberto,
   onFechar,
   canais,
   onConfigurar,
+  onTentarDeNovo,
+  onTirar,
 }: {
   aberto: boolean;
   onFechar: () => void;
   canais: CanalDaLive[];
   /** Abre o formulário de Canais (servidor e chave), que vale para a próxima live. */
   onConfigurar: () => void;
+  onTentarDeNovo: (id: string) => void;
+  /** Pode pedir confirmação; resolve true quando o pedido foi feito ao motor. */
+  onTirar: (id: string) => Promise<boolean>;
 }) {
   // "Há 40 s" anda sozinho enquanto o diálogo está aberto
   const [agora, setAgora] = useState(() => Date.now());
@@ -42,6 +52,15 @@ export function CanaisDaLive({
     return () => window.clearInterval(id);
   }, [aberto]);
 
+  // O pedido em curso por canal, guardado com o estado em que foi feito: quando o motor responde, o
+  // estado muda e o botão volta. Um pedido que o motor ignorou (o canal mudou nesse meio tempo) solta em 8 s
+  const [pedidos, setPedidos] = useState<Record<string, { estado: string; em: number }>>({});
+  const esperando = (c: CanalDaLive) => pedidos[c.id]?.estado === c.estado && agora - pedidos[c.id].em < 8000;
+  const pedir = (c: CanalDaLive, estado: string) => {
+    const em = Date.now();
+    setAgora(em);
+    setPedidos((p) => ({ ...p, [c.id]: { estado, em } }));
+  };
   const noAr = canais.filter((c) => c.estado === 'no-ar').length;
 
   return (
@@ -73,6 +92,7 @@ export function CanaisDaLive({
       <ul className="divide-y divide-[var(--line)]">
         {canais.map((canal) => {
           const leitura = leituraDoCanal(canal, agora);
+          const acoes = acoesDoCanal(canal, canais);
           const alta = leitura.tom !== 'esperando';
           return (
             <li key={canal.id} className="flex items-start gap-3 py-3">
@@ -86,6 +106,38 @@ export function CanaisDaLive({
                   {leitura.frase}
                 </p>
               </div>
+              {(acoes.tentarDeNovo || acoes.tirar) && (
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  {acoes.tentarDeNovo && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      loading={esperando(canal)}
+                      aria-label={`Tentar de novo: ${canal.nome}`}
+                      onClick={() => {
+                        pedir(canal, canal.estado);
+                        onTentarDeNovo(canal.id);
+                      }}
+                    >
+                      Tentar de novo
+                    </Button>
+                  )}
+                  {acoes.tirar && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      loading={esperando(canal)}
+                      aria-label={`Tirar da live: ${canal.nome}`}
+                      onClick={async () => {
+                        const estado = canal.estado;
+                        if (await onTirar(canal.id)) pedir(canal, estado);
+                      }}
+                    >
+                      Tirar da live
+                    </Button>
+                  )}
+                </div>
+              )}
             </li>
           );
         })}

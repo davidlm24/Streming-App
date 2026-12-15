@@ -52,6 +52,8 @@ interface Empurrador {
   estavel: ReturnType<typeof setTimeout> | null;
   /** O prazo da tentativa em curso para chegar ao ar (PRAZO_PARA_CONECTAR_MS). */
   prazoDeConexao: ReturnType<typeof setTimeout> | null;
+  /** Quem opera tirou este canal da live: uma queda não o religa mais. */
+  tirado: boolean;
 }
 
 /**
@@ -112,6 +114,7 @@ export class Sessao {
       religar: null,
       estavel: null,
       prazoDeConexao: null,
+      tirado: false,
     }));
     try {
       for (const e of this.empurradores) this.ligarEmpurrador(e);
@@ -120,6 +123,47 @@ export class Sessao {
       void this.encerrar('O servidor de transmissão não conseguiu iniciar um canal.');
       throw erro;
     }
+  }
+
+  /**
+   * Quem opera pediu que um canal caído tente de novo: as quedas voltam a
+   * zero e uma tentativa começa agora, com o mesmo servidor e a mesma chave.
+   * Só vale para um canal que o motor já desistiu (`falhou`): nos outros
+   * estados o motor já está tentando, e uma tentativa a mais só duplicaria.
+   */
+  religar(id: string): boolean {
+    const e = this.empurradores.find((x) => x.destino.id === id);
+    if (this.encerrando || !e || e.estado !== 'falhou' || e.processo || e.tirado) return false;
+    e.quedas = 0;
+    this.mudarEstado(e, 'conectando');
+    this.ligarEmpurrador(e);
+    return true;
+  }
+
+  /**
+   * Quem opera tirou um canal da live: o empurrador fecha (a entrada acaba e
+   * o ffmpeg encerra a publicação), não religa mais, e o canal fica `parado`.
+   * Os outros seguem; sem nenhum canal recebendo ou tentando, a live acaba.
+   */
+  tirar(id: string): boolean {
+    const e = this.empurradores.find((x) => x.destino.id === id);
+    if (this.encerrando || !e || e.tirado || e.estado === 'parado') return false;
+    e.tirado = true;
+    for (const prazo of [e.religar, e.estavel, e.prazoDeConexao]) if (prazo) clearTimeout(prazo);
+    e.religar = null;
+    e.estavel = null;
+    e.prazoDeConexao = null;
+    const processo = e.processo;
+    // Sem o processo no empurrador, a saída dele não conta como queda
+    e.processo = null;
+    if (processo) {
+      if (!processo.stdin.destroyed) processo.stdin.end();
+      void esperarSaida(processo);
+    }
+    this.ambiente.registrar(`${e.destino.nome} tirado da live por quem opera`);
+    this.mudarEstado(e, 'parado', 'Tirado desta live.');
+    if (this.empurradores.every((x) => x.estado === 'parado' || x.estado === 'falhou')) void this.encerrar('Nenhum canal ficou na live.');
+    return true;
   }
 
   /** Um pedaço WebM do navegador. */
@@ -193,7 +237,7 @@ export class Sessao {
   }
 
   private ligarEmpurrador(e: Empurrador) {
-    if (this.encerrando) return;
+    if (this.encerrando || e.tirado) return;
     const { url, chave } = e.destino;
     const processo = spawn(this.ambiente.ffmpeg, argumentosDoEmpurrador(url, chave), { stdio: ['pipe', 'pipe', 'pipe'] });
     e.processo = processo;
@@ -243,7 +287,7 @@ export class Sessao {
       if (e.quedas >= QUEDAS_ATE_DESISTIR) {
         this.mudarEstado(e, 'falhou', detalhe);
         // Sem canal nenhum, a live vai para ninguém: melhor dizer isso que seguir gastando
-        if (this.empurradores.every((x) => x.estado === 'falhou')) void this.encerrar('Nenhum canal aceitou a live.');
+        if (this.empurradores.every((x) => x.estado === 'falhou' || x.estado === 'parado')) void this.encerrar('Nenhum canal aceitou a live.');
         return;
       }
       this.mudarEstado(e, e.estado === 'conectando' && e.quedas === 1 ? 'conectando' : 'reconectando', detalhe);

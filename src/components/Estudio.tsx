@@ -956,6 +956,24 @@ export function Estudio({
     if (!transmissao) setCanaisDaLiveAbertos(false);
   }, [transmissao]);
   const abrirCanais = () => (transmissao ? setCanaisDaLiveAbertos(true) : onCanais());
+  // Tirar um canal que está no ar corta o público dele: pergunta antes. Um que só tentava, sai direto
+  const tirarCanalDaLive = async (id: string) => {
+    const canal = transmissaoRef.current?.canais.find((c) => c.id === id);
+    if (!canal) return false;
+    if (canal.estado === 'no-ar') {
+      const ok = await confirm({
+        title: `Tirar ${canal.nome} da live?`,
+        description: `O público de ${canal.nome} deixa de receber a live agora, e ele não volta nesta transmissão. Os outros canais seguem.`,
+        confirmLabel: 'Tirar da live',
+        destructive: true,
+      });
+      if (!ok) return false;
+    }
+    const atual = transmissaoRef.current;
+    if (!atual) return false;
+    atual.curso.tirar(id);
+    return true;
+  };
   const aoVivo = faseDoAr !== 'parada' && canaisNoAr > 0;
 
   // ── A resolução da saída (gravação E live) ───────────────────────────────
@@ -1603,6 +1621,8 @@ export function Estudio({
         onFechar={() => setCanaisDaLiveAbertos(false)}
         canais={transmissao?.canais ?? []}
         onConfigurar={onCanais}
+        onTentarDeNovo={(id) => transmissaoRef.current?.curso.religar(id)}
+        onTirar={tirarCanalDaLive}
       />
     </ModoDireto.Provider>
   );
