@@ -4,10 +4,14 @@ import { useConfirm } from './ui/ConfirmDialog';
 import { useFocoNaLista } from './ui/Menu';
 import { CabecalhoDePagina, Pagina } from './ui/Pagina';
 import { WebinarLinha, ordenarPorHorario, type WebinarResumo } from './WebinarLista';
+import type { SituacaoDosWebinars } from '../lib/dadosDaConta';
+import { AvisoDeCopiaDosWebinars, FalhaAoCarregarWebinars } from './FalhaDosWebinars';
 
 interface WebinarsPaginaProps {
   webinars: WebinarResumo[];
-  carregado: boolean;
+  /** De onde veio a lista e se a busca falhou: antes de uma resposta, nada é afirmado. */
+  situacao: SituacaoDosWebinars;
+  onTentarDeNovo: () => void;
   onAgendar: () => void;
   onEntrar: (webinar: WebinarResumo) => void;
   onExcluir: (webinar: WebinarResumo) => void;
@@ -15,11 +19,12 @@ interface WebinarsPaginaProps {
 }
 
 /** Todos os webinars. No painel ficavam espremidos, com um "Ver todos" que não levava a lugar nenhum. */
-export function WebinarsPagina({ webinars, carregado, onAgendar, onEntrar, onExcluir, onEditar }: WebinarsPaginaProps) {
+export function WebinarsPagina({ webinars, situacao, onTentarDeNovo, onAgendar, onEntrar, onExcluir, onEditar }: WebinarsPaginaProps) {
   const confirmar = useConfirm();
   // O webinar excluído sai da lista na hora, junto com a confirmação que
   // fecha: o foco vai ao "⋯" do vizinho, ou ao título
   const foco = useFocoNaLista();
+  const carregado = situacao.fonte !== 'nenhuma';
 
   const excluirComConfirmacao = async (webinar: WebinarResumo) => {
     const ok = await confirmar({
@@ -44,7 +49,17 @@ export function WebinarsPagina({ webinars, carregado, onAgendar, onEntrar, onExc
         }
       />
 
-      {!carregado ? (
+      {carregado && situacao.falhou && (
+        <div className="mt-8">
+          <AvisoDeCopiaDosWebinars onTentarDeNovo={onTentarDeNovo} />
+        </div>
+      )}
+
+      {!carregado && situacao.falhou ? (
+        <div className="mt-12 border-t border-[var(--line)] pt-6">
+          <FalhaAoCarregarWebinars titulo="p" onTentarDeNovo={onTentarDeNovo} />
+        </div>
+      ) : !carregado ? (
         <div className="mt-12 space-y-4 border-t border-[var(--line)] pt-6" aria-busy="true">
           <span className="sr-only">Carregando seus webinars…</span>
           {[0, 1, 2].map((i) => (

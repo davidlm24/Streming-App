@@ -4,6 +4,9 @@ import type { Destination } from '../types';
 import { estadoDoCanal, nomeDaPlataforma, pendenciaCurta, plataformaPeloNome } from '../lib/canais';
 import { rotuloDoHorario } from '../lib/horario';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
+import type { SituacaoDosWebinars } from '../lib/dadosDaConta';
+import { linhaDaTransmissao, linhaDosAparelhos, type AparelhosPresentes, type PermissaoDosAparelhos } from '../lib/prontidao';
+import { AvisoDeCopiaDosWebinars, FalhaAoCarregarWebinars } from './FalhaDosWebinars';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 import { Chip } from './ui/Chip';
@@ -12,8 +15,12 @@ import { Horario, WebinarLinha, ordenarPorHorario, type WebinarResumo } from './
 
 interface DashboardProps {
   webinars: WebinarResumo[];
-  /** Falso até a lista de webinars chegar — antes disso nada é afirmado. */
-  carregado: boolean;
+  /** De onde veio a lista e se a busca falhou: antes de uma resposta, nada é afirmado. */
+  situacao: SituacaoDosWebinars;
+  onTentarDeNovo: () => void;
+  /** A conta está sem plano ativo: o servidor recusa a live, e o painel diz isso antes. */
+  contaSemPlano: boolean;
+  onVerPlanos: () => void;
   canais: Destination[];
   onEntrarNoEstudio: (webinar?: WebinarResumo) => void;
   onAgendar: () => void;
@@ -38,7 +45,10 @@ interface DashboardProps {
  */
 export function Dashboard({
   webinars,
-  carregado,
+  situacao,
+  onTentarDeNovo,
+  contaSemPlano,
+  onVerPlanos,
   canais,
   onEntrarNoEstudio,
   onAgendar,
@@ -51,6 +61,7 @@ export function Dashboard({
   const ordenados = ordenarPorHorario(webinars);
   const proxima = ordenados[0];
   const demais = ordenados.slice(1);
+  const carregado = situacao.fonte !== 'nenhuma';
 
   return (
     <main className="flex-1 w-full">
@@ -59,7 +70,14 @@ export function Dashboard({
 
         {/* A ação da tela — e só ela */}
         <section aria-labelledby="painel-proxima">
-          {!carregado ? (
+          {carregado && situacao.falhou && (
+            <div className="mb-6">
+              <AvisoDeCopiaDosWebinars onTentarDeNovo={onTentarDeNovo} />
+            </div>
+          )}
+          {!carregado && situacao.falhou ? (
+            <FalhaAoCarregarWebinars id="painel-proxima" onTentarDeNovo={onTentarDeNovo} />
+          ) : !carregado ? (
             <div aria-busy="true" aria-live="polite">
               <span className="sr-only">Carregando seus webinars…</span>
               <div className="h-9 w-3/4 rounded-lg bg-[var(--panel)] motion-safe:animate-pulse" />
@@ -96,7 +114,14 @@ export function Dashboard({
             </>
           )}
 
-          {carregado && <Prontidao canaisProntos={canais.filter((c) => c.selected && estadoDoCanal(c) === 'pronto').length} />}
+          {(carregado || situacao.falhou) && (
+            <Prontidao
+              canaisProntos={canais.filter((c) => c.selected && estadoDoCanal(c) === 'pronto').length}
+              algumLigado={canais.some((c) => c.selected)}
+              contaSemPlano={contaSemPlano}
+              onVerPlanos={onVerPlanos}
+            />
+          )}
 
           <div className="mt-8">
             <Button size="lg" onClick={() => onEntrarNoEstudio(proxima)} className="w-full sm:w-auto sm:min-w-64">
@@ -149,7 +174,7 @@ export function Dashboard({
   );
 }
 
-type Permissao = 'liberada' | 'a-pedir' | 'bloqueada' | 'desconhecida';
+type Permissao = PermissaoDosAparelhos;
 
 /**
  * A permissão de câmera e microfone deste navegador, sem pedir nada: o
@@ -185,39 +210,74 @@ function usePermissaoDosAparelhos(): Permissao {
 }
 
 /**
- * O que a próxima live tem e o que falta, antes de entrar no estúdio: a
- * permissão dos aparelhos, se o servidor transmite e se há canal pronto para
- * o ar. Sem um ou outro, "Entrar ao vivo" não age, e o painel diz isso aqui, onde se prepara, e não
- * só no estúdio.
+ * Se há câmera e microfone neste aparelho, sem pedir nada. Antes da permissão
+ * alguns navegadores escondem a lista, então a resposta só vale depois dela
+ * (linhaDosAparelhos decide isso). Acompanha aparelhos ligados e desligados.
  */
-function Prontidao({ canaisProntos }: { canaisProntos: number }) {
+function useAparelhosPresentes(): AparelhosPresentes | null {
+  const [presentes, setPresentes] = useState<AparelhosPresentes | null>(null);
+  useEffect(() => {
+    const md = navigator.mediaDevices;
+    if (!md?.enumerateDevices) return;
+    let vivo = true;
+    const ler = () => {
+      md.enumerateDevices()
+        .then((lista) => {
+          if (vivo) setPresentes({ camera: lista.some((d) => d.kind === 'videoinput'), microfone: lista.some((d) => d.kind === 'audioinput') });
+        })
+        .catch(() => {});
+    };
+    ler();
+    md.addEventListener?.('devicechange', ler);
+    return () => {
+      vivo = false;
+      md.removeEventListener?.('devicechange', ler);
+    };
+  }, []);
+  return presentes;
+}
+
+/**
+ * O que a próxima live tem e o que falta, antes de entrar no estúdio: os
+ * aparelhos, se o servidor transmite, se a conta tem plano e se há canal
+ * pronto. As frases vêm de lib/prontidao, as mesmas regras do estúdio.
+ */
+function Prontidao({
+  canaisProntos,
+  algumLigado,
+  contaSemPlano,
+  onVerPlanos,
+}: {
+  canaisProntos: number;
+  algumLigado: boolean;
+  contaSemPlano: boolean;
+  onVerPlanos: () => void;
+}) {
   const permissao = usePermissaoDosAparelhos();
+  const presentes = useAparelhosPresentes();
   // Sem o motor no servidor, canal pronto não basta. Enquanto a resposta não
   // chega (ou se ela falhar), a linha fala só dos canais, sem prometer o ar
   const transmissaoDisponivel = useTransmissaoDisponivel();
-  const nCanais = `${canaisProntos} ${canaisProntos === 1 ? 'canal' : 'canais'}`;
-  const aparelhos: Record<Exclude<Permissao, 'desconhecida'>, { ok: boolean; frase: string }> = {
-    liberada: { ok: true, frase: 'Câmera e microfone liberados neste navegador.' },
-    'a-pedir': { ok: false, frase: 'Câmera e microfone: o navegador vai pedir permissão ao entrar no estúdio.' },
-    bloqueada: { ok: false, frase: 'Câmera ou microfone bloqueados. Permita no cadeado da barra de endereço.' },
-  };
+  const aparelhos = linhaDosAparelhos(permissao, presentes);
   const linhas = [
-    ...(permissao === 'desconhecida' ? [] : [aparelhos[permissao]]),
-    transmissaoDisponivel === false
-      ? { ok: false, frase: 'A transmissão para os canais ainda não está configurada neste servidor: por enquanto, o estúdio ensaia e grava neste computador.' }
-      : canaisProntos === 0
-        ? { ok: false, frase: 'Nenhum canal pronto: até um canal ligado ter servidor e chave, o estúdio só ensaia e grava neste computador.' }
-        : transmissaoDisponivel
-          ? { ok: true, frase: `Pronto para entrar ao vivo em ${nCanais}, pelo botão Entrar ao vivo do estúdio.` }
-          : { ok: true, frase: `${nCanais} com servidor e chave.` },
+    ...(aparelhos ? [aparelhos] : []),
+    linhaDaTransmissao({ transmissaoDisponivel, contaSemPlano, canaisProntos, algumLigado }),
   ];
 
   return (
     <ul aria-label="Prontidão" className="mt-6 space-y-2 text-sm text-[var(--ink-hi)]">
-      {linhas.map(({ ok, frase }) => (
+      {linhas.map(({ ok, frase, acao }) => (
         <li key={frase} className="flex items-start gap-2">
           {ok ? <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0" /> : <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />}
-          <span className="text-pretty">{frase}</span>
+          <span className="text-pretty">
+            {frase}
+            {acao === 'planos' && (
+              <>
+                {' '}
+                <AcaoDeTexto sublinhada onClick={onVerPlanos}>Ver planos</AcaoDeTexto>
+              </>
+            )}
+          </span>
         </li>
       ))}
     </ul>

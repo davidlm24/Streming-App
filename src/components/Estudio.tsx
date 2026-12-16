@@ -9,6 +9,7 @@ import { EVENTOS_DO_PLAYER, ajustarPlayer, criarPlayer, desenhaATela, situacaoDo
 import { PALAVRA_DO_CANAL, estadoDoCanal, nomeDaPlataforma } from '../lib/canais';
 import { desistirDaTransmissao, pedirTransmissao } from '../lib/transmissao';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
+import { impedimentoDoAr } from '../lib/prontidao';
 import { comecarTransmissao, type TransmissaoEmCurso } from '../lib/palco/transmissor';
 import type { EstadoDoDestino } from '../server/protocoloDoMotor';
 import { formatarTempo, juntar } from '../lib/graficos';
@@ -108,6 +109,8 @@ interface EstudioProps {
   usuario: { uid: string; name?: string };
   /** Pessoas na tela no máximo, contando quem opera (plans.participantes). */
   limiteDePessoas: number;
+  /** A conta está sem plano ativo: o servidor recusa a live, e o estúdio diz isso antes de confirmar. */
+  contaSemPlano: boolean;
   /** O webinar pelo qual se entrou no estúdio, quando houver. O roteiro é dele. */
   webinar?: { id: string; title: string };
   canais: Destination[];
@@ -137,6 +140,7 @@ interface EstudioProps {
 export function Estudio({
   usuario,
   limiteDePessoas,
+  contaSemPlano,
   webinar,
   canais,
   onCanais,
@@ -894,14 +898,12 @@ export function Estudio({
   const canaisProntos = canais.filter((d) => d.selected && estadoDoCanal(d) === 'pronto');
   // Sem o motor no servidor, nenhum canal adianta: esse impedimento vem antes
   const transmissaoDisponivel = useTransmissaoDisponivel();
-  const impedimento =
-    transmissaoDisponivel === false
-      ? 'A transmissão para os canais ainda não está configurada neste servidor.'
-      : canaisProntos.length === 0
-        ? canais.some((d) => d.selected)
-          ? 'Falta o servidor ou a chave de um canal ligado. Complete o canal em Canais.'
-          : 'Nenhum canal ligado. Ligue um canal com servidor e chave em Canais.'
-        : null;
+  const impedimento = impedimentoDoAr({
+    transmissaoDisponivel,
+    contaSemPlano,
+    canaisProntos: canaisProntos.length,
+    algumLigado: canais.some((d) => d.selected),
+  });
   const canaisNoAr = transmissao?.canais.filter((c) => c.estado === 'no-ar').length ?? 0;
   const canaisQueDesistiram = transmissao?.canais.filter((c) => c.estado === 'falhou').length ?? 0;
   const aoVivo = faseDoAr !== 'parada' && canaisNoAr > 0;

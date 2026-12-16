@@ -37,6 +37,7 @@ import {
   salvarTransmissao,
   salvarCanais,
   type FalhaAoSalvar,
+  type SituacaoDosWebinars,
 } from './lib/dadosDaConta';
 
 /** O que a tela diz quando um webinar não saiu do banco, com a saída. */
@@ -290,7 +291,10 @@ export default function App() {
   const [legalModalOpen, setLegalModalOpen] = useState(false);
   const [legalModalType, setLegalModalType] = useState<'terms' | 'privacy'>('terms');
 
-  const [dadosCarregados, setDadosCarregados] = useState(false);
+  // De onde veio a lista de webinars e se a última busca falhou. Só a resposta
+  // do banco (ou a cópia deste aparelho) tira a tela do "carregando".
+  const [situacaoDosWebinars, setSituacaoDosWebinars] = useState<SituacaoDosWebinars>({ fonte: 'nenhuma', falhou: false });
+  const [tentativaDosWebinars, setTentativaDosWebinars] = useState(0);
   // O banco já respondeu às configurações de transmissão desta conta (com ou
   // sem o documento). Só então o salvamento automático pode gravar.
   const [configuracoesDoBanco, setConfiguracoesDoBanco] = useState(false);
@@ -501,13 +505,7 @@ export default function App() {
   useEffect(() => {
     if (!user?.uid) return;
 
-    setDadosCarregados(false);
     setConfiguracoesDoBanco(false);
-    const timer = setTimeout(() => setDadosCarregados(true), 2000);
-
-    const unsubWebinars = subscribeWebinars(user.uid, (webinarsDaConta) => {
-      setWebinars(webinarsDaConta);
-    });
 
     // Banners, tickers e roteiros são do estúdio, que os assina quando abre
     const unsubSettings = subscribeTransmissionSettings(
@@ -524,11 +522,25 @@ export default function App() {
     );
 
     return () => {
-      clearTimeout(timer);
-      unsubWebinars();
       unsubSettings();
     };
   }, [user?.uid]);
+
+  // Os webinars, à parte: "Tentar de novo" assina outra vez sem mexer nos canais
+  useEffect(() => {
+    if (!user?.uid) return;
+    setSituacaoDosWebinars((s) => ({ ...s, falhou: false }));
+    return subscribeWebinars(
+      user.uid,
+      (webinarsDaConta, fonte) => {
+        setWebinars(webinarsDaConta);
+        // A cópia do aparelho não apaga a resposta do banco que já chegou
+        setSituacaoDosWebinars((s) => ({ fonte: fonte === 'aparelho' && s.fonte === 'banco' ? 'banco' : fonte, falhou: false }));
+      },
+      () => setSituacaoDosWebinars((s) => ({ ...s, falhou: true })),
+    );
+  }, [user?.uid, tentativaDosWebinars]);
+  const tentarDeNovoOsWebinars = () => setTentativaDosWebinars((n) => n + 1);
 
   // Salva a cor dos gráficos pouco depois de mudar, e só depois de o banco
   // responder às configurações. Os canais saíram daqui: cada mudança neles
@@ -607,6 +619,7 @@ export default function App() {
           <Estudio
             usuario={{ uid: user.uid, name: user.name }}
             limiteDePessoas={getPlan(user.plan)?.participantes ?? 3}
+            contaSemPlano={Boolean(user.isExpired)}
             webinar={webinarNoEstudio}
             canais={destinations}
             onCanais={() => setIsAddChannelsModalOpen(true)}
@@ -641,7 +654,8 @@ export default function App() {
       ) : currentView === 'webinars' ? (
         <WebinarsPagina
           webinars={webinars}
-          carregado={dadosCarregados}
+          situacao={situacaoDosWebinars}
+          onTentarDeNovo={tentarDeNovoOsWebinars}
           onAgendar={() => setIsCreateWebinarOpen(true)}
           onEntrar={entrarNoEstudio}
           onExcluir={(webinar) => handleDeleteWebinar(webinar.id)}
@@ -655,7 +669,10 @@ export default function App() {
       ) : (
         <Dashboard
           webinars={webinars}
-          carregado={dadosCarregados}
+          situacao={situacaoDosWebinars}
+          onTentarDeNovo={tentarDeNovoOsWebinars}
+          contaSemPlano={Boolean(user?.isExpired)}
+          onVerPlanos={() => setCurrentView('billing')}
           canais={destinations}
           onEntrarNoEstudio={entrarNoEstudio}
           onAgendar={() => setIsCreateWebinarOpen(true)}
