@@ -1,36 +1,31 @@
 ---
 name: PwStreamer
-description: Transmissão ao vivo para vários canais a partir do navegador. A casca do app é um lançador em azul-marinho, com a cor reservada à ação da tela e ao ar.
+description: Transmissão ao vivo para vários canais a partir do navegador. Direção D, "Preto limpo": um preto neutro e linhas finas, com a cor reservada à ação da tela, ao acento do que está no programa e ao ar.
 colors:
   navy-0: "#000000"
-  navy-3: "#0A0B0C"
-  navy-6: "#111315"
-  navy-10: "#181B1F"
-  navy-14: "#202429"
-  navy-18: "#282D31"
-  navy-22: "#30363B"
-  navy-28: "#3C4349"
-  navy-36: "#4E565E"
-  navy-46: "#656E77"
-  navy-58: "#838C96"
-  navy-70: "#A2ACB7"
-  navy-80: "#BEC7D1"
-  navy-89: "#D9E1EA"
-  navy-92: "#E3E9F0"
-  navy-96: "#F0F5F9"
-  navy-99: "#FAFCFF"
+  navy-3: "#0B0B0D"
+  navy-6: "#131315"
+  navy-10: "#1B1B1E"
+  navy-14: "#242327"
+  navy-18: "#2C2C30"
+  navy-22: "#353538"
+  navy-28: "#414245"
+  navy-36: "#545558"
+  navy-46: "#6C6C6F"
+  navy-58: "#8A8B8D"
+  navy-70: "#AAAAAD"
+  navy-80: "#C5C6C8"
+  navy-89: "#E0E0E2"
+  navy-92: "#E8E9EB"
+  navy-96: "#F4F4F8"
+  navy-99: "#FBFBFF"
   navy-100: "#FFFFFF"
-  nv-9: "#16191C"
-  nv-12: "#1C1F23"
-  nv-15: "#23262B"
-  nv-19: "#2C2F34"
-  nv-24: "#363A40"
-  nv-32: "#474B51"
   brand: "#4683E0"
   brand-deep: "#2C5FB0"
   brand-lift: "#7FAAEC"
   brand-tint: "#223A66"
   brand-tint-claro: "#DCE6F7"
+  acento: "#7FAAEC"
   tally: "#D91F2D"
   tally-deep: "#A81622"
   tally-lift: "#F4666A"
@@ -74,12 +69,12 @@ typography:
     fontFeature: "tnum"
 rounded:
   focus: "4px"
-  sm: "8px"
-  md: "10px"
-  lg: "12px"
-  xl: "16px"
-  2xl: "20px"
-  3xl: "26px"
+  sm: "6px"
+  md: "8px"
+  lg: "10px"
+  xl: "10px"
+  2xl: "12px"
+  3xl: "16px"
   full: "9999px"
 spacing:
   chip-gap: "8px"
@@ -113,7 +108,7 @@ components:
     rounded: "{rounded.xl}"
     padding: "9px 18px"
   button-ghost-hover:
-    backgroundColor: "{colors.navy-18}"
+    backgroundColor: "{colors.navy-14}"
   button-sm:
     rounded: "{rounded.md}"
     padding: "5px 11px"
@@ -223,7 +218,7 @@ components:
   capture-frame:
     rounded: "{rounded.xl}"
   studio-bar:
-    backgroundColor: "{colors.nv-12}"
+    backgroundColor: "{colors.navy-6}"
     textColor: "{colors.navy-96}"
     height: "48px"
   scene-row:
@@ -234,7 +229,7 @@ components:
     height: "56px"
     padding: "8px"
   scene-row-preview:
-    backgroundColor: "{colors.brand-tint}"
+    backgroundColor: "{colors.navy-14}"
     textColor: "{colors.brand-lift}"
   scene-key-collapsed:
     backgroundColor: "transparent"
@@ -244,13 +239,13 @@ components:
     height: "64px"
     padding: "8px 4px"
   transition-key:
-    backgroundColor: "{colors.nv-19}"
+    backgroundColor: "{colors.navy-14}"
     textColor: "{colors.navy-96}"
     typography: "{typography.button}"
     rounded: "{rounded.xl}"
     height: "56px"
   transition-key-pressed:
-    backgroundColor: "{colors.nv-15}"
+    backgroundColor: "{colors.navy-10}"
   monitor-program:
     backgroundColor: "{colors.navy-14}"
     rounded: "0px"
@@ -260,17 +255,17 @@ components:
     rounded: "0px"
     padding: "2px"
   next-cut:
-    backgroundColor: "{colors.nv-15}"
+    backgroundColor: "{colors.navy-10}"
     textColor: "{colors.navy-89}"
     typography: "{typography.body}"
     rounded: "0px"
     padding: "10px 16px"
   tray-pill:
-    backgroundColor: "{colors.nv-19}"
+    backgroundColor: "{colors.navy-14}"
     rounded: "{rounded.3xl}"
     padding: "8px 12px"
   tray-control-on:
-    backgroundColor: "{colors.brand-tint}"
+    backgroundColor: "{colors.navy-14}"
     textColor: "{colors.brand-lift}"
     typography: "{typography.button}"
     rounded: "{rounded.full}"
@@ -287,13 +282,13 @@ components:
     height: "8px"
     width: "96px"
   tool-tab-active:
-    backgroundColor: "{colors.brand-tint}"
+    backgroundColor: "{colors.navy-14}"
     textColor: "{colors.brand-lift}"
     typography: "{typography.label}"
     rounded: "{rounded.xl}"
     height: "56px"
   corner-picker-selected:
-    backgroundColor: "{colors.nv-19}"
+    backgroundColor: "{colors.navy-14}"
     textColor: "{colors.navy-96}"
     rounded: "{rounded.md}"
     size: "44px"
@@ -312,6 +307,8 @@ components:
 
 ## Overview
 
+**Direção D, "Preto limpo" (fase 3 do redesenho, dezembro de 2026).** A direção escolhida em `audit/07-VISUAL-DIRECTIONS.md` mudou a pele do sistema, e não a sua gramática. A rampa azul-marinho virou um preto neutro na MESMA luminância degrau a degrau (todo contraste medido antes continua valendo), e os papéis desceram um degrau: a página é quase preta, as linhas são finas e apagadas, o campo afunda até o preto. O estúdio usa os mesmos papéis da casca escura; a segunda rampa do console (`nv-*`) saiu. O que está escolhido é branco e neutro (`--sel`, `--sel-ink`, e o contorno `--sel-line` onde precisa se ler de relance); a marca como tinta ficou num papel só, `--acento`, para "No palco" e "no programa". Os raios ficaram mais retos: controles a 10px, campos e menus a 12px, diálogos a 16px. O botão secundário voltou a ser contornado e transparente. A casca e o site ganharam o brilho de canto (`.brilho-de-canto`: a marca dissolvendo no violeta do logo, em cima à direita); o estúdio não. O tema claro é uma página branca com campos e hover em `navy-96`. O que segue foi escrito antes da D: onde um número de cor ou de raio daqui divergir de `src/index.css`, vale o CSS e este parágrafo.
+
 **Creative North Star: "O Lançador"**
 
 A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é "Entrar no estúdio". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Inter e em quatro tamanhos. A estrutura é feita de linhas de 1px nas seções; os controles são tonais, separados por luz.
@@ -320,7 +317,7 @@ A cor é escassa de propósito. O azul da marca preenche só o botão da ação 
 
 O site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é "Criar conta", a única imagem é uma captura real do Painel, e o que ainda não está no ar é dito em "Em breve", em palavras, sem promessa.
 
-A densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo (`[data-surface="console"]`), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies e as linhas dele vão num marinho próprio (`nv-*`), quase neutro (croma OKLCH ≈0,008–0,011) e mais claro que o preto: o palco, que fica no preto puro, é o único preto da tela e salta do console em vez de se fundir nele.
+A densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo (`[data-surface="console"]`), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. Desde a direção D, as superfícies e as linhas dele são as mesmas da casca escura; o palco, no preto puro, se separa pela moldura e, no ar, pelo brilho carmim em volta.
 
 O estúdio corta DIRETO por padrão, como nas referências: um monitor só, o programa, e clicar numa cena já o troca, dissolvendo — gráficos entram no instante em que são ligados. A mesa de corte clássica (preview + Corte/Fusão na caixa do próximo corte) é preferência de quem produz, ligada no menu da saída da barra. A geometria é a dos consoles de referência: o trilho da sala à esquerda (as pessoas da chamada), o programa grande com a fileira de cenas em ícones logo abaixo, a bandeja da captura flutuando numa pílula no pé da coluna, e o chat e as ferramentas à direita. Convidados entram por um link de sala, como numa chamada, e vão ao ar pela cena Grade. O ar existe: "Entrar ao vivo" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o estúdio ganha cor, o carmim do tally no programa, do selo "Ao vivo" e de "Encerrar transmissão" (Regra do Ar). Fora do ar, nenhuma cor, e a bandeja diz em palavras que nada está sendo transmitido. O relatório e a telemetria ficam para depois; a gravação é local, um arquivo baixado neste computador.
 
@@ -330,19 +327,20 @@ O estúdio corta DIRETO por padrão, como nas referências: um monitor só, o pr
 - Linhas de 1px (`--line`) separam seções e linhas de lista; sem cartões na casca.
 - Inter em `text-xs`, `text-sm`, `text-base` e `text-3xl`; mono tabular só para medidas; Poppins só no logotipo.
 - Estado por ícone + texto, sempre com o nome acessível completo.
-- Três escopos de tema sobre a mesma rampa: escuro (padrão), claro e console, que troca as superfícies e as linhas pelo marinho fechado (`nv-*`).
+- Três escopos de tema sobre a mesma rampa neutra: escuro (padrão), claro e console, que fixa o escuro mesmo dentro do tema claro.
 - Um único momento de movimento por página. Na casca, o chip de um canal recém-conectado entra deslizando uma vez; no site público, o contorno desliza sobre a captura do Painel; no estúdio, o programa que sai some na fusão. Diálogos entram só pela primitiva `Modal`.
 - No estúdio, nada que não iria ao ar fica sobre a imagem; na mesa de corte, o preview mostra exatamente o que o corte leva.
 
 ## Colors
 
-Uma rampa azul-marinho de luminância casada carrega quase tudo. Dois acentos cromáticos, cada um com um único lugar.
+Uma rampa neutra (direção D: um preto quase sem matiz, na luminância da antiga rampa azul-marinho) carrega quase tudo. Dois acentos cromáticos, cada um com um único lugar, e a marca como tinta num papel só (`--acento`).
 
 ### Primary
 - **Azul da Marca Profundo** (`brand-deep`): o preenchimento do botão primário (`.btn`). É a única área cromática da casca. Texto branco sobre ele. Há um botão primário por tela: "Entrar no estúdio" (tamanho `lg`) no Painel, "Conectar canal" em Canais, "Agendar webinar" em Webinars (e o envio do diálogo "Novo webinar", com o mesmo verbo) e, no modal de canais, o envio do formulário ("Conectar canal" ou "Salvar alterações"; "Ver planos" quando a plataforma está bloqueada pelo plano). Plano e cobrança e o modal de planos não têm botão primário enquanto a assinatura não abre, e por isso não têm cor nenhuma (ver a Regra da Vitrine sem Balcão). Dados de cadastro não tem cor em repouso: o primário "Salvar nome" só existe enquanto o nome está sendo editado. No site público, o primário é "Criar conta" (`lg`), no herói do início e no fecho da página; Entrar e Criar conta não têm cor, porque a ação delas é o botão do Google, fantasma (ver Buttons). No console do estúdio o primário é "Entrar ao vivo" (e "Entrando ao vivo…"): ir ao ar é a ação da tela desde que o motor de transmissão existe (PR #48). Cortar e montar seguem sendo operação, sem primário.
 - **Azul da Marca** (`brand`): a cor nominal da marca e a ponta inicial do gradiente do logo. Na casca, não é superfície de nada.
 - **Azul da Marca Claro** (`brand-lift`): o anel de foco (`:focus-visible`, 2px, afastado 2px), que precisa ser visível em qualquer superfície — e, no console, a tinta da seleção (`--sel-ink`): o ícone e o texto sobre `--sel`, e "No palco" no trilho da sala (5,67:1 sobre `raise`, 4,75:1 sobre `--sel`). Foco e seleção se distinguem por posição e forma (anel fora, a 2px, contra preenchimento), nunca só pelo matiz.
-- **Marinho da Marca** (`brand-tint`, e `brand-tint-claro` no tema claro): a marca como SUPERFÍCIE, o fundo do que está escolhido (`--sel`): a cena no ar, a ferramenta aberta, o convidado no palco e o controle ligado da pílula. Y 4,3 % no escuro (`--ink-hi` 10,3:1 sobre ele); no claro, um tinte (`brand-deep` 4,9:1 sobre ele). Hoje só o console veste; a casca segue tonal.
+- **Marinho da Marca** (`brand-tint`, `brand-tint-claro`): era o fundo do que está escolhido. Na direção D a seleção é neutra (`--sel` em `navy-14` no escuro e no console, `navy-96` no claro) e nenhum papel aponta para estes dois.
+- **Acento** (`--acento`: `brand-lift` no escuro e no console, `brand-deep` no claro): a marca como tinta. "No palco" no trilho da sala, o ícone e a ação do aviso de informação. Passa 4,5:1 sobre toda superfície e sobre `--sel` (conferido pelo portão).
 
 ### Secondary
 - **Carmim do Tally** (`tally`): o sinal de "no ar". A moldura do programa no ar (`[data-air="on"] .pw-frame--pgm`, com as marcas de canto em `n-92`); hoje nada põe `data-air="on"`, e a moldura nunca acende. E o botão de perigo (`.btn--danger`, 5,02:1 com branco): o fundo do botão de confirmação em diálogos destrutivos (`useConfirm` com `destructive`) e, quando a transmissão existir, o de encerrar.
@@ -352,32 +350,35 @@ Uma rampa azul-marinho de luminância casada carrega quase tudo. Dois acentos cr
 - **Gradiente da Marca** (`brand-grad-from` → `brand-grad-mid` → `brand-grad-to`): existe só dentro do logo (`PwStreamLogo`). As três paradas têm a mesma luminância (Y ≈ 22,9 %), e o gradiente é uma rotação pura de matiz. Não é usado como fundo, borda nem texto fora do logo. No console, o logo vai discreto (`PwStreamLogo` com `discreto`): o gradiente no símbolo e em "Streamer", mas sem o brilho, sem o círculo que pisca e sem a legenda "online studio" — a marca aparece sem disputar com o ar. (`monocromatico`, o desenho em `currentColor`, continua para onde a marca não deve falar.)
 
 ### Neutral
-Os papéis semânticos trocam com o escopo; as primitivas `navy-*` e `nv-*` nunca. Use sempre o papel (`var(--ink)`), nunca a primitiva.
+Os papéis semânticos trocam com o escopo; as primitivas `navy-*` nunca (o nome ficou da rampa marinho; os valores, desde a direção D, são neutros). Use sempre o papel (`var(--ink)`), nunca a primitiva.
 
 | Papel | Uso | Escuro (`:root`) | Claro | Console |
 |---|---|---|---|---|
-| `--well` | fundo de campo de formulário, poço | navy-3 | navy-89 | navy-0 |
-| `--bg` | fundo da página e do cabeçalho | navy-6 | navy-96 | nv-9 |
-| `--surface` | modal, trilha da barra de rolagem | navy-10 | navy-99 | nv-12 |
-| `--panel` | esqueleto de carregamento, trilho do switch desligado, item de menu em hover, linha de lista mestre em hover, destino atual no menu móvel | navy-14 | navy-92 | nv-15 |
-| `--raise` | hover de botão fantasma/ícone/chip, segmento ativo, linha escolhida da lista mestre, fundo do menu | navy-18 | navy-100 | nv-19 |
-| `--sel` | o fundo do que está escolhido (só o console veste hoje): cena no ar, ferramenta aberta, convidado no palco, controle ligado | brand-tint | brand-tint-claro | brand-tint |
-| `--sel-ink` | ícone e texto sobre `--sel`; "No palco"; o ✓ do item atual no menu da saída | brand-lift | brand-deep | brand-lift |
-| `--line` | todas as linhas de estrutura (1px) | navy-22 | navy-80 | nv-24 |
-| `--line-ctl` | borda de controle: chip, segmentado, botão fantasma, campo (abaixo de 3:1; ver a dívida conhecida) | navy-28 | navy-70 | nv-32 |
-| `--ink-hi` | títulos, nomes, destino atual, switch ligado, caixa de seleção marcada, pendência, erro de campo (frase e borda) | navy-96 | navy-6 | navy-96 |
+| `--well` | fundo de campo de formulário, poço | navy-0 | navy-96 | navy-0 |
+| `--bg` | fundo da página e do cabeçalho | navy-3 | navy-100 | navy-3 |
+| `--surface` | modal, trilha da barra de rolagem | navy-6 | navy-100 | navy-6 |
+| `--panel` | esqueleto de carregamento, trilho do switch desligado, item de menu em hover, linha de lista mestre em hover, destino atual no menu móvel | navy-10 | navy-96 | navy-10 |
+| `--raise` | hover de botão fantasma/ícone/chip, segmento ativo, linha escolhida da lista mestre, fundo do menu | navy-14 | navy-100 | navy-14 |
+| `--sel` | o fundo do que está escolhido: cena no ar, ferramenta aberta, convidado no palco, controle ligado | navy-14 | navy-96 | navy-14 |
+| `--sel-ink` | ícone e texto sobre `--sel`; o ✓ do item atual no menu da saída | navy-96 | navy-3 | navy-96 |
+| `--sel-line` | o contorno do escolhido onde ele precisa se ler de relance (a cena no programa) | navy-96 | navy-3 | navy-96 |
+| `--acento` | a marca como tinta: "No palco", o aviso de informação | brand-lift | brand-deep | brand-lift |
+| `--line` | todas as linhas de estrutura (1px) | navy-14 | navy-89 | navy-14 |
+| `--line-ctl` | borda de controle: chip, segmentado, botão fantasma, campo (abaixo de 3:1; ver a dívida conhecida) | navy-22 | navy-80 | navy-22 |
+| `--ink-hi` | títulos, nomes, destino atual, switch ligado, caixa de seleção marcada, pendência, erro de campo (frase e borda) | navy-96 | navy-3 | navy-96 |
 | `--ink` | corpo; a hora em mono | navy-89 | navy-18 | navy-89 |
-| `--ink-lo` | texto secundário, descrições, dicas de campo, ação de texto em repouso, destinos não atuais | navy-80 | navy-28 | navy-80 |
-| `--ink-dim` | placeholder; borda da caixa de seleção desmarcada (3:1 contra toda superfície, conferido pelo portão) | navy-70 | navy-36 | navy-70 |
+| `--ink-lo` | texto secundário, descrições, dicas de campo, ação de texto em repouso, destinos não atuais | navy-70 | navy-36 | navy-70 |
+| `--ink-dim` | placeholder; borda da caixa de seleção desmarcada (3:1 contra toda superfície, conferido pelo portão) | navy-58 | navy-46 | navy-58 |
 | `--stage` | letterbox do vídeo; nunca clareia | navy-0 | navy-0 | navy-0 |
 | `--guia` | as guias sobre a imagem do monitor, em `mix-blend-difference` | — | — | branco a 60 % |
+| `--brilho-1`, `--brilho-2` | o brilho de canto da casca e do site (`.brilho-de-canto`) | marca a 30 %, violeta a 10 % | marca a 10 %, violeta a 6 % | — |
 
-**O marinho do console (`nv-9` a `nv-32`).** Seis primitivas só do console, em `index.css` — a segunda rampa: a primeira era escura demais (o fundo quase empatava com o preto do palco, 1,19:1) e ainda se dizia azul. Nesta, o matiz segue 258° em OKLCH, o croma cai para 0,008–0,011 (um sussurro, quase neutro) e as luminâncias SOBEM (de Y 0,95% no fundo a 6,97% na linha de controle), para o palco em preto puro ser o único preto da tela e saltar do console. Elas vestem só as superfícies e as linhas (`--bg`, `--surface`, `--panel`, `--raise`, `--line`, `--line-ctl`) e a grade dos gráficos. Com os fundos mais claros, as tintas apagadas sobem um degrau no console (`--ink-dim` em navy-70, `--ink-lo` em navy-80; navy-58 caía a 3,94:1 sobre o novo `raise`). `--well` e `--stage` ficam no preto (`navy-0`): vídeo não se tinge. O anel dos monitores (`navy-14` e `navy-89`, direto em `.pw-frame`) também não muda.
+**O fim do marinho do console.** Até a direção D o console tinha uma rampa própria (`nv-9` a `nv-32`), mais clara que a da casca, para o palco em preto puro saltar dele. A D desenhou o estúdio no mesmo preto limpo da casca, e o palco passou a se separar pela moldura e pelo brilho do ar. As primitivas `nv-*` saíram do `index.css`; o console só fixa o escuro, mesmo dentro do tema claro. `--well` e `--stage` ficam no preto (`navy-0`): vídeo não se tinge. O anel dos monitores (`navy-14` e `navy-89`, direto em `.pw-frame`) não muda.
 
-Gráficos usam a rampa por **valor**, nunca por matiz (`--chart-1..5`, `--chart-grid`, `--chart-axis`). A separação sobrevive a protanopia, deuteranopia e escala de cinza. No console, a grade (`--chart-grid`) é `nv-15`; o eixo e as séries ficam na rampa neutra.
+Gráficos usam a rampa por **valor**, nunca por matiz (`--chart-1..5`, `--chart-grid`, `--chart-axis`). A separação sobrevive a protanopia, deuteranopia e escala de cinza. No console, a grade (`--chart-grid`) é `navy-10`; o eixo e as séries ficam na rampa neutra.
 
 ### Named Rules
-**Regra da Voz Única.** Numa tela da casca, só o botão da ação da tela tem cor. Ligado, selecionado, atual e pronto são ditos pela rampa (`--ink-hi`, `--raise`), nunca pelo azul. Switch ligado e caixa marcada são tinta cheia; segmento ativo e linha escolhida sobem um degrau; destino atual ganha um traço de 2px em `--ink-hi`. No console, a Voz Única tem duas vozes além do carmim do ar, numa hierarquia da mais rara à mais comum: (1) carmim = o ar; (2) a marca = a ação da tela ("Entrar ao vivo", preenchido em `brand-deep`) e o que está ESCOLHIDO (fundo `--sel`, tinta `--sel-ink`: a cena no ar, a ferramenta aberta, o convidado no palco, o controle ligado da pílula); (3) a rampa = tudo o mais (pronto, pendência, repouso, Corte/Fusão, switches e segmentados dos painéis). É uma exceção deliberada à casca: o console é uma superfície densa de operação, e "qual é o atual" precisa ser achado de relance. Antes o console não tinha cor nenhuma, porque a ação que a teria — ir ao ar — não existia; ela existe desde o motor de transmissão.
+**Regra da Voz Única.** Numa tela da casca, só o botão da ação da tela tem cor. Ligado, selecionado, atual e pronto são ditos pela rampa (`--ink-hi`, `--raise`), nunca pelo azul. Switch ligado e caixa marcada são tinta cheia; segmento ativo e linha escolhida sobem um degrau; destino atual ganha um traço de 2px em `--ink-hi`. No console, a Voz Única tem duas vozes além do carmim do ar, numa hierarquia da mais rara à mais comum: (1) carmim = o ar; (2) a marca = a ação da tela ("Entrar ao vivo", preenchido em `brand-deep`) e, como tinta, o acento (`--acento`: "No palco"); o que está ESCOLHIDO é branco e neutro desde a direção D (fundo `--sel`, tinta `--sel-ink`, contorno `--sel-line` na cena); (3) a rampa = tudo o mais (pronto, pendência, repouso, Corte/Fusão, switches e segmentados dos painéis). É uma exceção deliberada à casca: o console é uma superfície densa de operação, e "qual é o atual" precisa ser achado de relance. Antes o console não tinha cor nenhuma, porque a ação que a teria — ir ao ar — não existia; ela existe desde o motor de transmissão.
 
 **Regra do Ar.** O carmim é o sinal de "no ar". Fora do ar, aparece só onde algo é apagado ou encerrado. Não entra em pendência, em aviso, em erro de campo, em gráfico nem em ícone de marca. Uma pendência de canal ("sem chave") fica na tinta do nome, com ícone de alerta. No estúdio, o vermelho é só do ar: a moldura do programa, o selo "Ao vivo" e "Encerrar transmissão", e só com um canal de fato recebendo a live; o medidor de áudio perto do limite sobe para `--ink-hi`, não fica vermelho.
 
@@ -473,22 +474,22 @@ Quatro papéis por tema (tingidos de marinho no claro, mais fundos no console; d
 
 ## Shapes
 
-Cantos generosos e consistentes, e uma geometria que distingue controle de estrutura. Os controles são arredondados (botão 16px, botão denso 10px, botão de ícone 16px, campo de formulário 16px, linha da lista mestre 16px, menu 20px com itens de 16px, modal 26px). Chips, switches e o segmentado são pílulas completas (o segmentado é uma calha-pílula em `--well` com a opção ativa elevada). A caixa de seleção é a única exceção abaixo da escala: 20px com 5px de raio, porque os raios nomeados (8px para cima) a fariam ler como botão de rádio. A estrutura (linhas, seções, a divisória do mestre-detalhe) é reta e sem raio. O anel de foco tem 4px de raio.
+Cantos firmes e consistentes (direção D), e uma geometria que distingue controle de estrutura. Os controles são arredondados (botão 10px, botão denso 8px, botão de ícone 10px, campo de formulário 12px, linha da lista mestre 10px, menu 12px com itens de 10px, modal 16px). Chips, switches e o segmentado são pílulas completas (o segmentado é uma calha-pílula em `--well` com a opção ativa elevada). A caixa de seleção é a única exceção abaixo da escala: 20px com 5px de raio, porque os raios nomeados a fariam ler como botão de rádio. A estrutura (linhas, seções, a divisória do mestre-detalhe) é reta e sem raio. O anel de foco tem 4px de raio.
 
 O campo de formulário mantém a borda sólida (`--line-ctl`) — é a gramática do campo. O tracejado é reservado para "adicionar": uma pendência nunca pode parecer uma vaga vazia. O ícone de plataforma na página de Canais fica numa moldura quadrada de 40px, com 16px de raio e borda em `--line`. A captura do Painel fica numa moldura de 16px de raio com borda `--line`, e o contorno dentro dela tem 12px.
 
-No console, a mesa quadrada aposentou-se: os monitores têm canto suave (`--pw-frame-radius: var(--radius-lg)`, 12px — menor que o dos controles, porque moldura de imagem pede discrição; as marcas de canto do tally continuam retas), a caixa do próximo corte é `rounded-2xl` e o trilho do medidor é pílula. Os controles do console seguem a escala: a linha de cena, a tecla de transição, o controle da bandeja e a aba de ferramenta têm 16px.
+No console, a mesa quadrada aposentou-se: os monitores têm canto suave (`--pw-frame-radius: var(--radius-lg)`, 10px — o mesmo dos controles desde a direção D, porque moldura de imagem pede discrição; as marcas de canto do tally continuam retas), a caixa do próximo corte é `rounded-2xl` e o trilho do medidor é pílula. Os controles do console seguem a escala: a linha de cena, a tecla de transição, o controle da bandeja e a aba de ferramenta têm 10px.
 
 ## Components
 
 ### Buttons
 Firmes e sem enfeite. A aparência mora na classe `.btn` do `index.css` (em `@layer base`), e o `<Button>` só escolhe variante e tamanho. Assim, um `<button>` ainda não migrado adota o sistema acrescentando `className="btn"`.
-- **Shape:** cantos generosos (16px); o `sm` usa 10px.
+- **Shape:** cantos firmes (10px); o `sm` usa 8px.
 - **Primary:** preenchimento em `brand-deep` com texto branco, 9px × 18px, 14px/600, ícone a 8px do rótulo. Uma ação primária por tela, e nunca dois primários no mesmo viewport. O rótulo é o verbo do que ele faz ao objeto à vista ("Conectar canal" para um canal novo, "Salvar alterações" para um existente), e não o título do diálogo. A exceção medida é o início do site: "Criar conta" aparece no herói e no fecho da página. É a mesma ação, e os dois nunca aparecem no mesmo viewport.
 - **Large (`lg`):** 13px × 24px, 16px. Reservado à ação da tela, com seta à direita: "Entrar no estúdio" no Painel e "Criar conta" no início do site.
 - **Hover / Focus / Active:** só `filter` anima: `brightness(1.1)` no hover e `0.93` no pressionado, 110ms linear. O foco é o anel global em `brand-lift`. Desabilitado fica a 45 % de opacidade. `loading` desabilita **e** marca `aria-busy`, trocando o ícone por um spinner.
 - **Indisponível, mas focável (`aria-disabled="true"`):** a mesma aparência do desabilitado (45 %, `cursor: not-allowed`, sem `filter`), e nem o hover nem o aperto reagem; o fantasma também não sobe para `--raise`. É o botão que existe para dizer por que não age: fica no Tab, o motivo vai num `aria-describedby`, e o clique o repete. `disabled` o tiraria do Tab, e quem usa teclado não ouviria o motivo. Hoje só o "Entrar ao vivo" do estúdio o usa (ver Console do estúdio e a dívida conhecida).
-- **Ghost (secundário):** transparente, texto `--ink`, borda `--line-ctl`, hover em `--raise`. Usado em "Entrar" nas linhas de webinar (`sm`), no atalho "Estúdio" do cabeçalho, em "Cancelar" nos diálogos e em "Criar conta" no cabeçalho público, onde a cor é da ação da tela. No estúdio, toda ação é fantasma (`sm` na barra e nos painéis).
+- **Ghost (secundário):** transparente, texto `--ink-hi`, borda `--line-ctl`, hover em `--raise`, sem sombra. Usado em "Entrar" nas linhas de webinar (`sm`), no atalho "Estúdio" do cabeçalho, em "Cancelar" nos diálogos e em "Criar conta" no cabeçalho público, onde a cor é da ação da tela. No estúdio, toda ação é fantasma (`sm` na barra e nos painéis).
 - **Botão do Google:** fantasma, na largura toda da coluna, com alvo de 44px (`min-h-11`) e o G nas cores do Google (16px) antes do rótulo: "Entrar com Google" em Entrar e "Criar conta com Google" em Criar conta. É a ação dessas telas, e não tem cor (ver a Regra da Marca Monocromática). O clique leva a página ao Google (`loginWithGoogle`, o redirecionamento do Supabase, sem janela por cima), e o botão fica em `loading` até a página sair. Antes de sair, confere se o login com Google está ligado no projeto; se não está, fica e diz. As falhas vão numa linha `role="alert"` acima do botão: `CircleAlert` (16px) e uma frase em `text-sm` `--ink-hi` com `text-pretty`, a mesma da falha ao salvar, tirada de `FRASE_DA_FALHA_AO_ENTRAR` pelo motivo (`FalhaAoEntrar`): "O login com Google ainda não está ligado neste ambiente.", "Sem conexão agora. Confira a internet e tente de novo." ou "Não deu para entrar. Tente de novo." A volta do Google sem sessão (`?error=` ou `#error=` no endereço) abre Entrar com "Não deu para entrar com o Google. Tente de novo." e limpa o endereço. O formulário de e-mail e senha, só em desenvolvimento, diz as falhas pelo mesmo mapa.
 - **Danger:** preenchimento carmim, para confirmar exclusões e, quando a transmissão existir, encerrá-la.
 - **Botão de ícone (`BotaoDeIcone`):** 44 × 44px, sem fundo, hover em `--raise`. O nome acessível (`rotulo`) é obrigatório na assinatura.

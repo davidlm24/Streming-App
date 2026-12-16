@@ -110,7 +110,9 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
 // A caixa de seleção desmarcada é só a borda: tem de aparecer contra toda
 // superfície em que pousa. (A borda dos campos, --line-ctl, fica abaixo de
 // 3:1 e não entra aqui: o campo se lê pelo preenchimento e pelo rótulo.)
-const BORDAS_DE_ESTADO = ['--ink-dim'];
+// O contorno do escolhido (--sel-line, direção D) também carrega o estado
+// sozinho: a cena no programa se distingue das outras por ele.
+const BORDAS_DE_ESTADO = ['--ink-dim', '--sel-line'];
 for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
   if (!Object.keys(scopeDecls).length) continue;
   const merged = { ...SCOPES['escuro (:root)'], ...scopeDecls };
@@ -128,10 +130,11 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
   }
 }
 
-// ── a seleção: a marca como fundo (--sel) e como tinta (--sel-ink) ────────
-// --sel-ink é texto e ícone sobre --sel (a aba aberta, o azulejo da cena) e
-// sobre as superfícies do console (o "No palco" do trilho); --ink-hi também
-// pousa sobre --sel. Texto normal, 4,5:1, nos três escopos.
+// ── a seleção (--sel, --sel-ink) e o acento (--acento) ────────────────────
+// --sel-ink é texto e ícone sobre --sel (a aba aberta, o azulejo da cena);
+// --ink-hi também pousa sobre --sel. --acento é a marca como tinta ("No
+// palco", "no programa", o aviso de informação), sobre qualquer superfície e
+// sobre --sel. Texto normal, 4,5:1, nos três escopos.
 const PARES_DA_SELECAO = [
   ['--sel-ink', '--sel'],
   ['--ink-hi', '--sel'],
@@ -139,6 +142,11 @@ const PARES_DA_SELECAO = [
   ['--sel-ink', '--surface'],
   ['--sel-ink', '--panel'],
   ['--sel-ink', '--raise'],
+  ['--acento', '--sel'],
+  ['--acento', '--bg'],
+  ['--acento', '--surface'],
+  ['--acento', '--panel'],
+  ['--acento', '--raise'],
 ];
 for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
   if (!Object.keys(scopeDecls).length) continue;

@@ -6,9 +6,10 @@ import { AJUSTES_PADRAO, dentroDoQuadro, type AjustesDaCamera } from '../lib/cam
 import { useRoteiro } from '../lib/useRoteiro';
 import { useListaDaConta } from '../lib/useListaDaConta';
 import { EVENTOS_DO_PLAYER, ajustarPlayer, criarPlayer, desenhaATela, situacaoDoClipe, soltarPlayer, tocar, type PlayerDoClipe } from '../lib/playerDoClipe';
-import { estadoDoCanal, nomeDaPlataforma } from '../lib/canais';
+import { estadoDoCanal } from '../lib/canais';
 import { desistirDaTransmissao, pedirTransmissao } from '../lib/transmissao';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
+import { impedimentoDoAr } from '../lib/prontidao';
 import { comecarTransmissao, type TransmissaoEmCurso } from '../lib/palco/transmissor';
 import { leituraDoCanal, mudarCanal, resumoDosCanais, type CanalDaLive } from '../lib/canaisDaLive';
 import { formatarTempo, juntar } from '../lib/graficos';
@@ -56,6 +57,7 @@ import {
 } from './Teleprompter';
 import { useToast } from './ui/Toast';
 import { useConfirm } from './ui/ConfirmDialog';
+import { ConfirmarAoVivo } from './ConfirmarAoVivo';
 
 /** Uma preferência do estúdio guardada neste navegador (posições, velocidades, ajustes da câmera). */
 function usePreferencia<T>(chave: string, inicial: T, aoLer: (salvo: T) => T = (v) => v) {
@@ -110,8 +112,15 @@ interface EstudioProps {
   usuario: { uid: string; name?: string };
   /** Pessoas na tela no máximo, contando quem opera (plans.participantes). */
   limiteDePessoas: number;
-  /** O webinar pelo qual se entrou no estúdio, quando houver. O roteiro é dele. */
-  webinar?: { id: string; title: string };
+  /** A conta está sem plano ativo: o servidor recusa a live, e o estúdio diz isso antes de confirmar. */
+  contaSemPlano: boolean;
+  /**
+   * O webinar pelo qual se entrou no estúdio, quando houver. O roteiro é dele,
+   * e `channels` (os nomes das plataformas planejadas) é o que a confirmação de
+   * "Entrar ao vivo" compara com quem de fato recebe. `removido`: foi excluído
+   * com o estúdio aberto.
+   */
+  webinar?: { id: string; title: string; channels?: string[]; removido?: boolean };
   canais: Destination[];
   onCanais: () => void;
   onSair: () => void;
@@ -139,6 +148,7 @@ interface EstudioProps {
 export function Estudio({
   usuario,
   limiteDePessoas,
+  contaSemPlano,
   webinar,
   canais,
   onCanais,
@@ -930,14 +940,12 @@ export function Estudio({
   const canaisProntos = canais.filter((d) => d.selected && estadoDoCanal(d) === 'pronto');
   // Sem o motor no servidor, nenhum canal adianta: esse impedimento vem antes
   const transmissaoDisponivel = useTransmissaoDisponivel();
-  const impedimento =
-    transmissaoDisponivel === false
-      ? 'A transmissão para os canais ainda não está configurada neste servidor.'
-      : canaisProntos.length === 0
-        ? canais.some((d) => d.selected)
-          ? 'Falta o servidor ou a chave de um canal ligado. Complete o canal em Canais.'
-          : 'Nenhum canal ligado. Ligue um canal com servidor e chave em Canais.'
-        : null;
+  const impedimento = impedimentoDoAr({
+    transmissaoDisponivel,
+    contaSemPlano,
+    canaisProntos: canaisProntos.length,
+    algumLigado: canais.some((d) => d.selected),
+  });
   const canaisNoAr = transmissao?.canais.filter((c) => c.estado === 'no-ar').length ?? 0;
   const canaisQueDesistiram = transmissao?.canais.filter((c) => c.estado === 'falhou').length ?? 0;
   // Um canal "conectando" vira "sem resposta" com o tempo, sem evento do motor:
@@ -995,30 +1003,34 @@ export function Estudio({
     setResolucao({ saida });
   };
 
+  const [pedidoAoVivo, setPedidoAoVivo] = useState<{ avisos: string[]; resolver: (canais: Destination[] | null) => void } | null>(null);
+  // Um webinar excluído com o estúdio aberto: a live segue, sem plano para comparar
+  const avisouRemocao = useRef(false);
+  useEffect(() => {
+    if (!webinar?.removido || avisouRemocao.current) return;
+    avisouRemocao.current = true;
+    toast.info('O webinar foi excluído', 'O estúdio continua aberto. A confirmação de entrar ao vivo não tem mais canais planejados para comparar.');
+  }, [webinar?.removido, toast]);
+
   const entrarAoVivo = async () => {
     if (faseDoAr !== 'parada' || impedimento || !compositor.stream) return;
-    const nomes = canaisProntos.map((c) => c.name || nomeDaPlataforma(c.platform));
     // O que o público vai receber de errado, dito antes e não depois: entrar mudo
     // ou sem câmera é o erro mais comum de uma primeira live
-    const faltas = [
+    const avisos = [
       !leitura.microfone ? 'Sem microfone: o público não vai ouvir você.' : mudo ? 'O microfone está mudo.' : null,
       !leitura.camera ? 'Sem câmera: o programa mostra só o seu nome.' : null,
-    ].filter(Boolean);
-    const ok = await confirm({
-      title: canaisProntos.length === 1 ? `Entrar ao vivo em ${nomes[0]}?` : `Entrar ao vivo em ${canaisProntos.length} canais?`,
-      description: [
-        ...faltas,
-        `O programa começa a ir para ${juntar(nomes)} assim que a conexão abrir.${direto ? '' : ' O que está no preview continua fora do ar até o corte.'}`,
-      ].join(' '),
-      confirmLabel: faltas.length ? 'Entrar mesmo assim' : 'Entrar ao vivo',
-    });
-    if (!ok || faseDoAr !== 'parada') return;
+    ].filter((a): a is string => a !== null);
+    // A confirmação mostra quem recebe e devolve exatamente essa lista: é ela
+    // que vai à API, e não os canais prontos de depois do clique
+    const confirmados = await new Promise<Destination[] | null>((resolver) => setPedidoAoVivo({ avisos, resolver }));
+    setPedidoAoVivo(null);
+    if (!confirmados || confirmados.length === 0 || faseDoAr !== 'parada') return;
     setFaseDoAr('entrando');
     let autorizada: Awaited<ReturnType<typeof pedirTransmissao>> | null = null;
     try {
       // O clique na confirmação é o gesto que libera o som
       const comSom = await compositor.prepararSom();
-      autorizada = await pedirTransmissao(canais, webinar?.title, webinar?.id);
+      autorizada = await pedirTransmissao(confirmados, webinar?.title, webinar?.id);
       if (!compositor.stream) throw new Error('O programa não está mais disponível.');
       const registrada = autorizada;
       const curso = await comecarTransmissao({
@@ -1616,6 +1628,19 @@ export function Estudio({
           </div>
         </JanelaDoTeleprompter>
       )}
+      <ConfirmarAoVivo
+        aberto={pedidoAoVivo !== null}
+        canais={canais}
+        planejadas={webinar?.removido ? undefined : webinar?.channels}
+        avisos={pedidoAoVivo?.avisos ?? []}
+        direto={direto}
+        onConfirmar={(lista) => pedidoAoVivo?.resolver(lista)}
+        onCancelar={() => pedidoAoVivo?.resolver(null)}
+        onRevisarCanais={() => {
+          pedidoAoVivo?.resolver(null);
+          onCanais();
+        }}
+      />
       <CanaisDaLive
         aberto={canaisDaLiveAbertos && !!transmissao}
         onFechar={() => setCanaisDaLiveAbertos(false)}

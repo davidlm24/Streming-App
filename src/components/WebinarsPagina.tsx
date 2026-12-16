@@ -3,11 +3,16 @@ import { Button } from './ui/Button';
 import { useConfirm } from './ui/ConfirmDialog';
 import { useFocoNaLista } from './ui/Menu';
 import { CabecalhoDePagina, Pagina } from './ui/Pagina';
-import { WebinarLinha, ordenarPorHorario, type WebinarResumo } from './WebinarLista';
+import { WebinarLinha, type WebinarResumo } from './WebinarLista';
+import { organizarAgenda } from '../lib/agenda';
+import type { SituacaoDosWebinars } from '../lib/dadosDaConta';
+import { AvisoDeCopiaDosWebinars, FalhaAoCarregarWebinars } from './FalhaDosWebinars';
 
 interface WebinarsPaginaProps {
   webinars: WebinarResumo[];
-  carregado: boolean;
+  /** De onde veio a lista e se a busca falhou: antes de uma resposta, nada é afirmado. */
+  situacao: SituacaoDosWebinars;
+  onTentarDeNovo: () => void;
   onAgendar: () => void;
   onEntrar: (webinar: WebinarResumo) => void;
   onExcluir: (webinar: WebinarResumo) => void;
@@ -15,11 +20,20 @@ interface WebinarsPaginaProps {
 }
 
 /** Todos os webinars. No painel ficavam espremidos, com um "Ver todos" que não levava a lugar nenhum. */
-export function WebinarsPagina({ webinars, carregado, onAgendar, onEntrar, onExcluir, onEditar }: WebinarsPaginaProps) {
+export function WebinarsPagina({ webinars, situacao, onTentarDeNovo, onAgendar, onEntrar, onExcluir, onEditar }: WebinarsPaginaProps) {
   const confirmar = useConfirm();
   // O webinar excluído sai da lista na hora, junto com a confirmação que
   // fecha: o foco vai ao "⋯" do vizinho, ou ao título
   const foco = useFocoNaLista();
+  const carregado = situacao.fonte !== 'nenhuma';
+  // Próximas (a mais cedo primeiro), sem data (texto antigo, sem palpite) e anteriores (a mais recente
+  // primeiro), numa lista só: o foco volta à linha vizinha quando um webinar sai, e o título de cada grupo é uma linha
+  const agenda = organizarAgenda(webinars);
+  const grupos = [
+    { id: 'proximos', titulo: 'Próximos', itens: agenda.proxima && !agenda.proximaSemData ? [agenda.proxima, ...agenda.proximos] : agenda.proximos },
+    { id: 'sem-data', titulo: 'Sem data confirmada', itens: agenda.proxima && agenda.proximaSemData ? [agenda.proxima, ...agenda.semData] : agenda.semData },
+    { id: 'anteriores', titulo: 'Anteriores', itens: agenda.anteriores },
+  ].filter((g) => g.itens.length > 0);
 
   const excluirComConfirmacao = async (webinar: WebinarResumo) => {
     const ok = await confirmar({
@@ -44,7 +58,17 @@ export function WebinarsPagina({ webinars, carregado, onAgendar, onEntrar, onExc
         }
       />
 
-      {!carregado ? (
+      {carregado && situacao.falhou && (
+        <div className="mt-8">
+          <AvisoDeCopiaDosWebinars onTentarDeNovo={onTentarDeNovo} />
+        </div>
+      )}
+
+      {!carregado && situacao.falhou ? (
+        <div className="mt-12 border-t border-[var(--line)] pt-6">
+          <FalhaAoCarregarWebinars titulo="p" onTentarDeNovo={onTentarDeNovo} />
+        </div>
+      ) : !carregado ? (
         <div className="mt-12 space-y-4 border-t border-[var(--line)] pt-6" aria-busy="true">
           <span className="sr-only">Carregando seus webinars…</span>
           {[0, 1, 2].map((i) => (
@@ -56,16 +80,15 @@ export function WebinarsPagina({ webinars, carregado, onAgendar, onEntrar, onExc
           Nenhum webinar agendado. Agende um para guardar o horário, os canais e o roteiro da próxima live.
         </p>
       ) : (
-        <ul {...foco.lista} className="mt-12 divide-y divide-[var(--line)] border-y border-[var(--line)]">
-          {ordenarPorHorario(webinars).map((w) => (
-            <WebinarLinha
-              key={w.id}
-              webinar={w}
-              onEntrar={onEntrar}
-              onExcluir={excluirComConfirmacao}
-              onEditar={onEditar}
-            />
-          ))}
+        <ul {...foco.lista} aria-label="Webinars" className="mt-8 [&>li]:border-b [&>li]:border-[var(--line)]">
+          {grupos.flatMap(({ id, titulo, itens }) => [
+            <li key={`titulo-${id}`} className="border-b border-[var(--line)] pb-2 pt-8">
+              <h2 className="text-xs font-medium text-[var(--ink-dim)]">{titulo}</h2>
+            </li>,
+            ...itens.map((w) => (
+              <WebinarLinha key={w.id} webinar={w} onEntrar={onEntrar} onExcluir={excluirComConfirmacao} onEditar={onEditar} />
+            )),
+          ])}
         </ul>
       )}
     </Pagina>

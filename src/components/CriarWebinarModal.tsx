@@ -341,9 +341,9 @@ export function CriarWebinarModal({ isOpen, onClose, canais, onAgendar, onSair, 
         </div>
 
         <fieldset aria-describedby="webinar-canais-dica">
-          <legend className="text-sm font-medium text-[var(--ink-hi)]">Canais</legend>
-          <p id="webinar-canais-dica" className="mt-2 text-xs text-[var(--ink-lo)]">
-            Para onde a live vai.
+          <legend className="text-sm font-medium text-[var(--ink-hi)]">Canais planejados</legend>
+          <p id="webinar-canais-dica" className="mt-2 text-xs text-[var(--ink-lo)] text-pretty">
+            Para onde você pretende levar esta live. O agendamento guarda o plano; quem recebe de fato são os canais ligados e prontos em Canais, e o estúdio mostra os dois antes de você entrar ao vivo.
           </p>
           <ul className="mt-2 grid grid-cols-2 gap-x-3 sm:gap-x-4">
             {PLATAFORMAS_NOMEADAS.map((plataforma) => (
