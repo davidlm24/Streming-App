@@ -170,12 +170,70 @@
    "title": "C · Estúdio · celular",
    "page": "direcoes"
   },
+  "D-Inicio.dc.html": {
+   "x": 0,
+   "y": 12200,
+   "w": 1440,
+   "h": 3500,
+   "title": "D · Início do site",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "D-Painel.dc.html": {
+   "x": 1520,
+   "y": 12200,
+   "w": 1440,
+   "h": 760,
+   "title": "D · Painel",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "D-Estudio.dc.html": {
+   "x": 3040,
+   "y": 12200,
+   "w": 1440,
+   "h": 900,
+   "title": "D · Estúdio",
+   "page": "direcoes"
+  },
+  "D-Inicio-celular.dc.html": {
+   "x": 4560,
+   "y": 12200,
+   "w": 390,
+   "h": 2000,
+   "title": "D · Início · celular",
+   "page": "direcoes"
+  },
+  "D-Painel-celular.dc.html": {
+   "x": 5030,
+   "y": 12200,
+   "w": 390,
+   "h": 1260,
+   "title": "D · Painel · celular",
+   "page": "direcoes"
+  },
+  "D-Estudio-celular.dc.html": {
+   "x": 5500,
+   "y": 12200,
+   "w": 390,
+   "h": 844,
+   "title": "D · Estúdio · celular",
+   "page": "direcoes"
+  },
   "Palco.dc.html": {
    "x": 0,
    "y": 0,
    "w": 1280,
    "h": 720,
    "title": "Palco de exemplo (o mesmo nas três direções)",
+   "page": "pecas"
+  },
+  "Palco2.dc.html": {
+   "x": 0,
+   "y": 840,
+   "w": 1280,
+   "h": 720,
+   "title": "Palco de exemplo, neutro (direção D)",
    "page": "pecas"
   }
  },
@@ -198,7 +256,14 @@
   "C-Inicio-celular.dc.html",
   "C-Painel-celular.dc.html",
   "C-Estudio-celular.dc.html",
-  "Palco.dc.html"
+  "D-Inicio.dc.html",
+  "D-Painel.dc.html",
+  "D-Estudio.dc.html",
+  "D-Inicio-celular.dc.html",
+  "D-Painel-celular.dc.html",
+  "D-Estudio-celular.dc.html",
+  "Palco.dc.html",
+  "Palco2.dc.html"
  ],
  "notes": {
   "titulo-a": {
@@ -221,6 +286,14 @@
    "x": 0,
    "y": 7730,
    "text": "C · Palco aberto",
+   "kind": "title1",
+   "maxW": 5890,
+   "page": "direcoes"
+  },
+  "titulo-d": {
+   "x": 0,
+   "y": 11880,
+   "text": "D · Preto limpo",
    "kind": "title1",
    "maxW": 5890,
    "page": "direcoes"

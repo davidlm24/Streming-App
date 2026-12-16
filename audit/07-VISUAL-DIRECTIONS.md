@@ -1,12 +1,12 @@
-# PwStreamer redesign: three visual directions
+# PwStreamer redesign: visual directions
 
 **Phase 2 of the [redesign brief](05-PRODUCT-REDESIGN-BRIEF.md) (step 2 of 7) · 16 December 2026 · Baseline [22f2677](https://github.com/davidlm24/Streming-App/commit/22f267748fe19ffcc940ea16a98dcafe49eb9798)**
 
-Three directions for the homepage, the dashboard and the studio, each shown on desktop and phone. They are mockups: no application code changed. One direction is to be picked before step 3 applies it to the shared primitives and tokens.
+Four directions for the homepage, the dashboard and the studio, each shown on desktop and phone. A, B and C came first; D was drawn from the owner's feedback on them. They are mockups: no application code changed. One direction is to be picked before step 3 applies it to the shared primitives and tokens.
 
 The mockups live on a design canvas, private to the account owner: <https://claude.ai/artifact/PrSqLxiHs5VjgG1E1ZeQCD>. The canvas sources are kept in [07-directions/](07-directions/) as a record. They are the canvas's own files and do not open on their own in a browser.
 
-## What is the same in all three
+## What is the same in A, B and C
 
 - **Identity.** The existing name, logo, Inter for text, Poppins inside the logo only, and the colour tokens of `src/index.css`. The brand blue fills the one action of a screen, and carmine means on air.
 - **Scenario.** One webinar, "Aula aberta: precificação para confeitaria", today at 20:00. It was planned for YouTube and Facebook, and Facebook has no stream key. A guest is on stage, a PDF slide is in the program and a QR offer is showing. All of it is sample data.
@@ -49,9 +49,20 @@ Written for the host who is not a producer: numbered steps, labels under every c
 - **Against:** the lowest density, so more scrolling and fewer things visible at once in the studio. Icon-only tool tabs hide four of the five group names.
 - **Rule changes it needs:** cards and shadows replace the line-not-card rule, the body size rises from 14px to 16–17px (a fifth size), and the light theme becomes the default.
 
+### D · Preto limpo (added after feedback)
+
+Feedback on A–C, 16 December: the colour palette did not please, B's squarer shapes did, and the result should be darker, cleaner and more current in layout, effect and structure, with a more streamlined interface.
+
+- **Palette.** A true near-black with neutral greys replaces the blue-grey ramp. Selection is white on a faint white fill, not a blue fill, so colour is left to the one action and to the on-air red. The accent is a switch on the canvas (brand blue, violet, green or white).
+- **Shape.** 6px controls, 8–10px containers, as in B.
+- **Structure.** No boxed panels with header bars: regions are split by faint lines and labelled in small text. The studio has two columns, not B's three, so the stage is larger. B's channel panel and footer become one status line.
+- **Effect.** A translucent control bar with blur, a soft glow around the stage while on air, a spotlight behind the homepage hero and a hairline gradient border on the poster.
+- **Sample show.** D uses a neutral stage picture (`Palco2.dc.html`) in place of the beige and orange one.
+- **Against:** it moves furthest from the shipped tokens. The neutral ramp, the white selection and the 6px radius are all new, so step 3 would rewrite the colour tokens of all three themes. Its light workspace theme is drawn only for the dashboard.
+
 ## What the mockups do not show
 
-- The homepage shows the hero, the walkthrough and four or five sections. Estúdio, Ferramentas and the full FAQ follow the same pattern in each direction.
+- Each homepage shows the hero, the walkthrough and four or five sections. Estúdio, Ferramentas and the full FAQ follow the same pattern in each direction.
 - The dashboards have a light/dark switch (the canvas's Tweaks). The studios have an on-air/rehearsal switch. Other states (loading, failure, empty account) are not drawn.
 - The presenter and guest are drawn silhouettes, standing in for real camera pictures.
 - Checked by looking at the rendered canvas in Chromium at desktop width. The phone dashboards and two of the phone homepages were checked only at overview scale. Contrast was chosen from the token pairs the repository already verifies, and was not measured again.

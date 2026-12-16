@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>D · Painel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+a{color:var(--lo);text-decoration:none}a:hover{color:var(--hi)}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.escuro{--bg:#09090B;--surf:#0F0F11;--raise:#1C1C20;--line:#1F1F23;--line2:#2A2A2F;--hi:#FAFAFA;--ink:#D4D4D8;--lo:#A1A1AA;--dim:#8B8B94}
+.claro{--bg:#FFFFFF;--surf:#FAFAFA;--raise:#F4F4F5;--line:#E4E4E7;--line2:#D4D4D8;--hi:#09090B;--ink:#27272A;--lo:#52525B;--dim:#63636B}
+.g{height:34px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:transparent;color:var(--hi);font-size:13px;font-weight:500}
+.col{flex:1 1 340px;min-width:0;padding:24px 28px 28px;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.l{font-size:12px;font-weight:500;color:var(--dim)}
+.row{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+</style>
+</helmet>
+<div class="{{tema}}" style="min-height: 100vh; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="dp-yt" viewBox="0 0 24 24"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path><path d="m10 15 5-3-5-3z"></path></symbol>
+  <symbol id="dp-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></symbol>
+  <symbol id="dp-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+  <symbol id="dp-al" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
+  <symbol id="dp-mi" viewBox="0 0 24 24"><path d="M5 12h14"></path></symbol>
+</svg>
+
+<header style="border-bottom: 1px solid var(--line)">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; gap: 32px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="24" height="24" viewBox="0 0 100 100" fill="none" aria-hidden="true"><defs><linearGradient id="dp-lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4683E0"></stop><stop offset="0.5" stop-color="#9669F2"></stop><stop offset="1" stop-color="#EC407A"></stop></linearGradient></defs><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#111827" stroke="url(#dp-lg)" stroke-width="4" stroke-linejoin="round"></path><path d="M44 38 62 50 44 62z" fill="url(#dp-lg)" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+      <div style="font-family: Poppins, Inter, sans-serif; font-weight: 900; font-size: 17px; letter-spacing: -0.02em; color: var(--hi)">Pw<span style="background: linear-gradient(90deg, #4683E0, #9669F2, #EC407A); -webkit-background-clip: text; background-clip: text; color: transparent">Streamer</span></div>
+    </div>
+    <nav aria-label="Principal" style="display: flex; gap: 24px; align-self: stretch">
+      <a href="#painel" aria-current="page" style="display: flex; align-items: center; color: var(--hi); font-weight: 500; box-shadow: inset 0 -2px 0 var(--hi)">Painel</a>
+      <a href="#webinars" style="display: flex; align-items: center">Webinars</a>
+      <a href="#canais" style="display: flex; align-items: center">Canais</a>
+      <a href="#config" style="display: flex; align-items: center">Configurações</a>
+    </nav>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+      <button class="g">Agendar webinar</button>
+      <button aria-label="Conta de Marina Duarte" style="width: 34px; height: 34px; border: 0; border-radius: 6px; background: var(--raise); color: var(--hi); font-size: 12px; font-weight: 600">MD</button>
+    </div>
+  </div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 0 24px 72px">
+  <section aria-label="Próximo webinar" style="padding: 56px 0 48px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px 48px">
+    <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <span class="l">Próximo webinar</span>
+      <h1 style="margin: 0; font-size: clamp(30px, 3.2vw, 46px); font-weight: 600; line-height: 1.06; letter-spacing: -0.04em; color: var(--hi); text-wrap: balance">Aula aberta: precificação para confeitaria</h1>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--lo)"><span>Hoje, às <span class="m" style="color: var(--hi)">20:00</span> · horário de Brasília</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg class="i" aria-hidden="true"><use href="#dp-yt"></use></svg>YouTube</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg class="i" aria-hidden="true"><use href="#dp-fb"></use></svg>Facebook</span></div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+      <span style="color: var(--lo)">Começa em <span class="m" style="font-size: 15px; font-weight: 500; color: var(--hi)">02:14:00</span></span>
+      <div style="display: flex; gap: 8px"><button style="height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: {{accent}}; color: {{onAccent}}; font-size: 15px; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2)">Preparar no estúdio</button><button class="g" style="height: 44px">Editar</button><button class="g" style="height: 44px">Reagendar</button></div>
+      <span style="font-size: 12px; color: var(--dim)">Abrir o estúdio não começa a transmissão.</span>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line)">
+    <section class="col">
+      <div style="display: flex; align-items: baseline; padding-bottom: 6px"><h2 class="l" style="margin: 0; flex: 1">Antes de entrar no ar</h2><span style="font-size: 12px; color: var(--hi)">1 pendência</span></div>
+      <div class="row"><svg class="i" aria-hidden="true" style="margin-top: 3px; color: var(--hi)"><use href="#dp-al"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: var(--hi)">Canais planejados</div><div style="color: var(--ink)">1 de 2 prontos. Falta a chave do Facebook.</div></div><button class="g" style="height: 30px; padding: 0 10px">Consertar</button></div>
+      <div class="row"><svg class="i" aria-hidden="true" style="margin-top: 3px; color: var(--lo)"><use href="#dp-ok"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: var(--hi)">Servidor de transmissão</div><div style="color: var(--lo)">Disponível. A entrega só se confirma no ar.</div></div></div>
+      <div class="row" style="border-bottom: 0"><svg class="i" aria-hidden="true" style="margin-top: 3px; color: var(--lo)"><use href="#dp-mi"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: var(--hi)">Câmera e microfone</div><div style="color: var(--lo)">Conferidos dentro do estúdio, onde o navegador pede o acesso.</div></div></div>
+    </section>
+
+    <section class="col">
+      <div style="display: flex; align-items: baseline; padding-bottom: 6px"><h2 class="l" style="margin: 0; flex: 1">Quem recebe esta live</h2><a href="#canais" style="font-size: 12px">Revisar canais</a></div>
+      <div class="row" style="align-items: center"><svg class="i" aria-hidden="true" style="color: var(--hi)"><use href="#dp-yt"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: var(--hi)">YouTube</div><div style="font-size: 13px; color: var(--lo)">Doces da Marina · pronto</div></div><span style="font-weight: 500; color: var(--hi)">Recebe</span></div>
+      <div class="row" style="align-items: center"><svg class="i" aria-hidden="true" style="color: var(--hi)"><use href="#dp-fb"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: var(--hi)">Facebook</div><div style="font-size: 13px; color: var(--hi)">Marina Duarte · sem chave</div></div><span style="color: var(--lo)">Não recebe</span></div>
+      <p style="margin: 14px 0 0; font-size: 13px; color: var(--lo); text-wrap: pretty">Você planejou os dois. Entrando ao vivo agora, só o YouTube recebe.</p>
+    </section>
+
+    <section class="col">
+      <div style="display: flex; align-items: baseline; padding-bottom: 6px"><h2 class="l" style="margin: 0; flex: 1">Agenda</h2><a href="#webinars" style="font-size: 12px">Ver todos</a></div>
+      <div class="row"><span class="m" style="width: 96px; flex: none; white-space: nowrap; color: var(--hi)">18/12 19:30</span><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: var(--hi)">Mentoria: vitrine de Páscoa</div><div style="font-size: 13px; color: var(--lo)">Quinta-feira · YouTube</div></div></div>
+      <div class="row"><span class="m" style="width: 96px; flex: none; white-space: nowrap; color: var(--hi)">22/12 20:00</span><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: var(--hi)">Perguntas e respostas da turma</div><div style="font-size: 13px; color: var(--lo)">Segunda-feira · YouTube e Facebook</div></div></div>
+      <div class="row" style="border-bottom: 0"><span class="m" style="width: 96px; flex: none; white-space: nowrap; color: var(--dim)">09/12 20:00</span><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: var(--lo)">Aula aberta: bolos de pote</div><div style="font-size: 13px; color: var(--dim)">Anterior · YouTube</div></div></div>
+    </section>
+  </div>
+
+  <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px">
+    <button class="g">Abrir o estúdio sem agenda</button>
+    <button class="g">Conectar canal</button>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"claro":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#2C5FB0","options":["#2C5FB0","#6246D6","#0B7D56","#F4F4F5"]},"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+const claro = this.props.claro ?? false;
+let accent = String(this.props.accent ?? '#2C5FB0');
+const branco = accent.toUpperCase() === '#F4F4F5';
+return {
+tema: claro ? 'claro' : 'escuro',
+accent: branco && claro ? '#09090B' : accent,
+onAccent: branco && !claro ? '#09090B' : '#FFFFFF'
+};
+}
+}
+</script>
+</body>
+</html>
