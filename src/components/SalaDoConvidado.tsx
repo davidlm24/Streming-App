@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Video, VideoOff } from 'lucide-react';
+import { LogOut, Mic, MicOff, Video, VideoOff } from 'lucide-react';
 import { getSupabaseBrowserClient } from '../lib/supabase';
 import { MalhaDaSala, TOKEN_DE_SALA, type PessoaDaSala } from '../lib/sala/malha';
 import { ASSINATURA_DA_SALA, obterIceDaSala } from '../lib/sala/ice';
@@ -50,9 +50,10 @@ export function SomDe({ stream }: { stream: MediaStream | null }) {
   );
 }
 
-function Azulejo({ nome, children, rodape }: { nome: string; children: React.ReactNode; rodape?: React.ReactNode }) {
+function Azulejo({ nome, children, rodape, noAr = false }: { nome: string; children: React.ReactNode; rodape?: React.ReactNode; noAr?: boolean }) {
   return (
-    <figure className="relative aspect-video min-w-0 overflow-hidden rounded-2xl bg-[var(--stage)]">
+    // No ar, a moldura do próprio convidado acende no vermelho do ar: o mesmo sinal da faixa, onde ele está olhando
+    <figure className={`relative aspect-video min-w-0 overflow-hidden rounded-2xl bg-[var(--stage)] ${noAr ? 'ring-2 ring-[var(--color-sig)]' : ''}`}>
       {children}
       <figcaption className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-lg bg-black/55 px-2 py-0.5 text-xs text-white">
         {nome}
@@ -203,6 +204,10 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
     return (
       <Moldura>
         <h1 className="text-xl font-semibold text-[var(--ink-hi)]">Pronto para entrar?</h1>
+        {/* O que acontece ao entrar, antes de entrar: a sala é o bastidor, e o ar é decisão de quem convidou */}
+        <p className="mt-2 max-w-sm text-pretty text-sm text-[var(--ink-lo)]">
+          Você entra nos bastidores. Só aparece na live quando quem convidou puser você no ar, e esta página avisa na hora.
+        </p>
         <div className="mt-4 w-full max-w-sm overflow-hidden rounded-2xl bg-[var(--stage)]">
           <div className="aspect-video">
             {stream && !semVideo ? <Video16x9 stream={stream} espelho /> : <Silhueta nome={nome || 'Você'} />}
@@ -298,7 +303,7 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
               />
             </Azulejo>
           ))}
-          <Azulejo nome={`${nome.trim() || 'Você'} (você)${noAr ? ' · no ar' : ''}`} rodape={mudo && <MicOff size={12} aria-label="mudo" />}>
+          <Azulejo nome={`${nome.trim() || 'Você'} (você)${noAr ? ' · no ar' : ''}`} noAr={noAr} rodape={mudo && <MicOff size={12} aria-label="mudo" />}>
             {stream && !semVideo ? <Video16x9 stream={stream} espelho /> : <Silhueta nome={nome || 'Você'} />}
           </Azulejo>
           {pessoas.map((p) => (
@@ -333,7 +338,8 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
         >
           {temCamera ? (semVideo ? 'Câmera desligada' : 'Câmera') : 'Sem câmera'}
         </Button>
-        <Button variant="danger" onClick={sairDaSala} className="min-h-11">
+        {/* Sair da sala não é uma ação sobre o ar: o vermelho é só do ar */}
+        <Button variant="ghost" onClick={sairDaSala} icon={<LogOut size={16} aria-hidden="true" />} className="min-h-11">
           Sair da sala
         </Button>
       </footer>

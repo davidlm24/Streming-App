@@ -94,7 +94,7 @@ const ESCOLHA_INICIAL: EscolhaDosGraficos = {
 // ficarem sem espaço; o padrão é o de antes do divisor (14rem e 23rem).
 const COLUNAS = {
   cenas: { minimo: 192, maximo: 320, padrao: 224, tetoNaJanela: 0.22 },
-  painel: { minimo: 304, maximo: 520, padrao: 368, tetoNaJanela: 0.36 },
+  painel: { minimo: 312, maximo: 528, padrao: 376, tetoNaJanela: 0.36 },
 } as const;
 
 interface Colunas {
@@ -1207,7 +1207,7 @@ export function Estudio({
     painelRecolhido: c.painelRecolhido === true,
   }));
   const larguraDasColunas = {
-    '--col-painel': colunas.painelRecolhido ? '4.5rem' : `min(${colunas.painel}px, ${COLUNAS.painel.tetoNaJanela * 100}vw)`,
+    '--col-painel': colunas.painelRecolhido ? '6rem' : `min(${colunas.painel}px, ${COLUNAS.painel.tetoNaJanela * 100}vw)`,
   } as CSSProperties;
   const areaDoEstudioRef = useRef<HTMLElement>(null);
   const previewRef = useRef<HTMLElement>(null);
@@ -1496,29 +1496,18 @@ export function Estudio({
 
       {/* O console, como nas referências: o programa com os controles da
           captura logo abaixo, o preview com as cenas em ícones sob ele, o
-          Corte e a Fusão na caixa do próximo corte, e o chat e as ferramentas
-          à direita. Abaixo de lg vira uma coluna que rola, e o painel da
+          Corte e a Fusão na caixa do próximo corte, a faixa da sala embaixo
+          e os cinco grupos de ferramentas à direita (duas colunas, direção D:
+          o palco fica com a largura). Abaixo de lg vira uma coluna que rola, e o painel da
           ferramenta cresce com ela: numa caixa de altura fixa, metade de
           Gráficos ficava numa rolagem dentro da rolagem. */}
       <main
         ref={areaDoEstudioRef}
         style={larguraDasColunas}
-        className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[auto_minmax(0,1fr)_var(--col-painel)] lg:overflow-hidden"
+        className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_var(--col-painel)] lg:overflow-hidden"
       >
-        {/* O trilho da esquerda, como nas referências — só que de gente, não de cenas */}
-        <TrilhoDaSala
-          localStream={localStream}
-          nome={nome}
-          cameraDesligada={cameraDesligada}
-          mudo={mudo}
-          pessoas={pessoasDaSala}
-          noPalco={convidadosNoPalco}
-          limiteDePessoas={limiteDePessoas}
-          onPalco={porNoPalco}
-          onConvidar={() => void convidar()}
-          onAbrirSala={() => abrirFerramenta('convidados')}
-        />
-        <div className="order-1 min-w-0 p-3 sm:p-4 lg:order-none lg:min-h-0">
+        <div className="order-1 flex min-w-0 flex-col lg:order-none lg:min-h-0">
+          <div className="min-h-0 flex-1 p-3 sm:p-4">
           <MesaDeMonitores
             cenaDoPrograma={cenaPeloId(programa.sceneId)?.nome ?? ''}
             programaAoVivo={aoVivo}
@@ -1557,6 +1546,8 @@ export function Estudio({
                 gravandoSemSom={gravacao !== null && !gravacao.comSom}
                 onAlternarGravacao={() => void alternarGravacao()}
                 onConvidar={() => void convidar()}
+                onOferta={() => abrirFerramenta('qr')}
+                ofertaNoPrograma={!!programa.graficos.qr}
                 microfoneIndisponivel={!leitura.microfone}
                 cameraIndisponivel={!leitura.camera}
                 onAparelhoIndisponivel={() => abrirFerramenta('preparar')}
@@ -1575,6 +1566,20 @@ export function Estudio({
             }
             unico={monitorUnico}
             refDoPreview={previewRef}
+          />
+          </div>
+            {/* A faixa da sala, sob o palco: gente, não cenas (só em telas largas) */}
+          <TrilhoDaSala
+            localStream={localStream}
+            nome={nome}
+            cameraDesligada={cameraDesligada}
+            mudo={mudo}
+            pessoas={pessoasDaSala}
+            noPalco={convidadosNoPalco}
+            limiteDePessoas={limiteDePessoas}
+            onPalco={porNoPalco}
+            onConvidar={() => void convidar()}
+            onAbrirSala={() => abrirFerramenta('convidados')}
           />
         </div>
 

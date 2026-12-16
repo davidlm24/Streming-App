@@ -39,7 +39,8 @@ export function SecaoDoPainel({
         {acao}
       </div>
       {estado}
-      {dica && <p className="mt-1 text-pretty text-xs text-[var(--ink-lo)]">{dica}</p>}
+      {/* div, e não p: a dica pode ser um parágrafo ou um aviso inteiro (o Roteiro manda os dois) */}
+      {dica && <div className="mt-1 text-pretty text-xs text-[var(--ink-lo)]">{dica}</div>}
       {children && <div className="mt-3 space-y-3">{children}</div>}
     </section>
   );
