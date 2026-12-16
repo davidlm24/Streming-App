@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A · Painel no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111315}
+button{font:inherit;cursor:pointer}
+a{color:#BEC7D1;text-decoration:none}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; background: #111315; color: #D9E1EA; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="apm-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></symbol>
+  <symbol id="apm-yt" viewBox="0 0 24 24"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path><path d="m10 15 5-3-5-3z"></path></symbol>
+  <symbol id="apm-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></symbol>
+  <symbol id="apm-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+  <symbol id="apm-al" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
+  <symbol id="apm-mi" viewBox="0 0 24 24"><path d="M5 12h14"></path></symbol>
+</svg>
+
+<header style="height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #30363B">
+  <svg width="28" height="28" viewBox="0 0 100 100" fill="none" role="img" aria-label="PwStreamer"><defs><linearGradient id="apm-lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4683E0"></stop><stop offset="0.5" stop-color="#9669F2"></stop><stop offset="1" stop-color="#EC407A"></stop></linearGradient></defs><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#111827" stroke="url(#apm-lg)" stroke-width="4" stroke-linejoin="round"></path><path d="M44 38 62 50 44 62z" fill="url(#apm-lg)" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+  <span style="font-weight: 600; color: #F0F5F9">Painel</span>
+  <button aria-label="Menu de navegação" style="margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: #F0F5F9; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true" style="width: 18px; height: 18px"><use href="#apm-menu"></use></svg></button>
+</header>
+
+<main style="padding: 36px 20px 56px; display: flex; flex-direction: column">
+  <p style="margin: 0; font-size: 14px; color: #BEC7D1">Próximo webinar</p>
+  <h1 style="margin: 10px 0 0; font-size: 32px; font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; color: #F0F5F9; text-wrap: balance">Aula aberta: precificação para confeitaria</h1>
+  <p style="margin: 14px 0 0; font-size: 17px">Hoje, às <span class="m" style="color: #F0F5F9">20:00</span> · horário de Brasília</p>
+  <div style="margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: #BEC7D1">
+    <span style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; background: #282D31; color: #F0F5F9"><svg class="i" aria-hidden="true"><use href="#apm-yt"></use></svg>YouTube</span>
+    <span style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; background: #282D31; color: #F0F5F9"><svg class="i" aria-hidden="true"><use href="#apm-fb"></use></svg>Facebook</span>
+    <span>planejados</span>
+  </div>
+  <button style="margin-top: 28px; height: 52px; border-radius: 999px; border: 0; background: #2C5FB0; color: #FFFFFF; font-size: 16px; font-weight: 600">Preparar no estúdio</button>
+  <div style="margin-top: 6px; display: flex; justify-content: center; gap: 32px; font-weight: 500"><a href="#editar" style="padding: 12px 4px">Editar</a><a href="#reagendar" style="padding: 12px 4px">Reagendar</a></div>
+
+  <section aria-label="Antes de entrar no ar" style="margin-top: 28px">
+    <div style="border-top: 1px solid #30363B; padding: 18px 0; display: flex; gap: 12px">
+      <svg class="i" aria-hidden="true" style="margin-top: 3px; color: #F0F5F9"><use href="#apm-al"></use></svg>
+      <div style="display: flex; flex-direction: column; gap: 4px"><div style="font-weight: 600; color: #F0F5F9">Canais: 1 de 2 prontos</div>
+        <div style="font-size: 14px; color: #F0F5F9; text-wrap: pretty">Hoje só o YouTube receberia a live: falta a chave do Facebook.</div>
+        <a href="#chave" style="margin-top: 2px; padding: 10px 0; font-size: 14px; font-weight: 500; color: #F0F5F9; text-decoration: underline; text-underline-offset: 3px">Pôr a chave do Facebook</a></div>
+    </div>
+    <div style="border-top: 1px solid #30363B; padding: 18px 0; display: flex; gap: 12px">
+      <svg class="i" aria-hidden="true" style="margin-top: 3px; color: #BEC7D1"><use href="#apm-ok"></use></svg>
+      <div style="display: flex; flex-direction: column; gap: 4px"><div style="font-weight: 600; color: #F0F5F9">Transmissão: disponível</div><div style="font-size: 14px; color: #BEC7D1; text-wrap: pretty">A entrega em cada canal só se confirma depois de entrar ao vivo.</div></div>
+    </div>
+    <div style="border-top: 1px solid #30363B; border-bottom: 1px solid #30363B; padding: 18px 0; display: flex; gap: 12px">
+      <svg class="i" aria-hidden="true" style="margin-top: 3px; color: #BEC7D1"><use href="#apm-mi"></use></svg>
+      <div style="display: flex; flex-direction: column; gap: 4px"><div style="font-weight: 600; color: #F0F5F9">Câmera e microfone: no estúdio</div><div style="font-size: 14px; color: #BEC7D1; text-wrap: pretty">O navegador só pede acesso quando você abre o estúdio.</div></div>
+    </div>
+  </section>
+
+  <section style="margin-top: 40px">
+    <div style="display: flex; align-items: baseline"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 600; color: #F0F5F9">Próximos</h2><a href="#agendar" style="font-size: 14px; font-weight: 500; padding: 10px 0">Agendar webinar</a></div>
+    <ul style="margin: 0; padding: 0; list-style: none">
+      <li style="padding: 14px 0; border-top: 1px solid #30363B; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500; color: #F0F5F9">Mentoria: vitrine de Páscoa</span><span style="font-size: 14px; color: #BEC7D1">Quinta-feira, 18 de dezembro, às <span class="m" style="color: #D9E1EA">19:30</span> · YouTube</span></li>
+      <li style="padding: 14px 0; border-top: 1px solid #30363B; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500; color: #F0F5F9">Perguntas e respostas da turma</span><span style="font-size: 14px; color: #BEC7D1">Segunda-feira, 22 de dezembro, às <span class="m" style="color: #D9E1EA">20:00</span> · YouTube e Facebook</span></li>
+    </ul>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

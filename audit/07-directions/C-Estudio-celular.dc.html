@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>C · Estúdio no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.b{border:0;border-radius:14px;background:#2C2F34;color:#F0F5F9;font-size:15px;font-weight:600}
+.t{flex:1;border:0;background:transparent;color:#BEC7D1;font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:5px}
+.t span{width:48px;height:48px;border-radius:50%;background:#2C2F34;color:#D9E1EA;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: #16191C; color: #D9E1EA; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="cem-prep" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></symbol>
+  <symbol id="cem-pes" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+  <symbol id="cem-apr" viewBox="0 0 24 24"><path d="M2 3h20"></path><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path><path d="m7 21 5-5 5 5"></path></symbol>
+  <symbol id="cem-per" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></symbol>
+  <symbol id="cem-com" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></symbol>
+  <symbol id="cem-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+  <symbol id="cem-cam" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></symbol>
+  <symbol id="cem-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><rect x="9" y="9" width="6" height="6" rx="1"></rect></symbol>
+  <symbol id="cem-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path></symbol>
+</svg>
+
+<header style="height: 52px; flex: none; border-radius: 999px; background: #1C1F23; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 6px">
+  <span style="height: 40px; padding: 0 14px; border-radius: 999px; background: rgba(217,31,45,0.16); display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #F4666A"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: #D91F2D"></span>No ar há 12:47</span>
+  <button style="margin-left: auto; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #D91F2D; color: #FFFFFF; font-size: 14px; font-weight: 600">Encerrar</button>
+  <button class="b" style="height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px">Sair</button>
+</header>
+
+<div style="flex: none; border-radius: 18px; overflow: hidden; border: 3px solid #D91F2D">
+  <dc-import name="Palco" hint-size="370px,208px"></dc-import>
+</div>
+<p role="status" style="margin: 0 6px; flex: none; font-size: 14px; color: #D9E1EA; text-wrap: pretty">Você está no ar no YouTube. O Facebook ficou de fora: sem chave.</p>
+
+<div style="flex: none; border-radius: 22px; background: #1C1F23; padding: 10px 6px 8px; display: flex">
+  <button class="t" aria-pressed="true" style="color: #F0F5F9"><span style="background: #223A66; color: #7FAAEC"><svg class="i" aria-hidden="true"><use href="#cem-mic"></use></svg></span>Microfone</button>
+  <button class="t" aria-pressed="true" style="color: #F0F5F9"><span style="background: #223A66; color: #7FAAEC"><svg class="i" aria-hidden="true"><use href="#cem-cam"></use></svg></span>Câmera</button>
+  <button class="t" aria-pressed="true" style="color: #F0F5F9"><span style="background: #223A66; color: #F0F5F9"><svg class="i" aria-hidden="true"><use href="#cem-rec"></use></svg></span>Gravando</button>
+  <button class="t"><span><svg class="i" aria-hidden="true"><use href="#cem-qr"></use></svg></span>Oferta</button>
+</div>
+
+<section aria-label="Apresentar" style="flex: 1; min-height: 0; border-radius: 22px; background: #1C1F23; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+  <div style="display: flex; align-items: baseline"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 700; color: #F0F5F9">Seus slides</h2><span style="font-size: 13px; font-weight: 600; color: #7FAAEC">no programa</span></div>
+  <div style="font-size: 14px; color: #BEC7D1">Página 4 de 18</div>
+  <div style="display: flex; gap: 8px"><button class="b" style="flex: 1; height: 56px; font-size: 16px">Voltar</button><button class="b" style="flex: 1; height: 56px; font-size: 16px; background: #3A3F46">Avançar</button></div>
+  <div style="border-radius: 16px; background: #23262B; padding: 12px 12px 12px 14px; display: flex; align-items: center; gap: 10px"><div style="flex: 1; min-width: 0"><div style="font-weight: 700; color: #F0F5F9">Sua oferta</div><div style="font-size: 13px; color: #7FAAEC; font-weight: 600">aparecendo agora</div></div><button class="b" style="height: 44px; padding: 0 16px; background: #3A3F46">Esconder</button></div>
+</section>
+
+<nav aria-label="Ferramentas" style="flex: none; display: flex; gap: 4px; padding: 4px; border-radius: 20px; background: #1C1F23">
+  <button aria-label="Preparar" style="flex: 1; height: 52px; border: 0; border-radius: 16px; background: transparent; color: #BEC7D1; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#cem-prep"></use></svg></button>
+  <button aria-label="Pessoas" style="flex: 1; height: 52px; border: 0; border-radius: 16px; background: transparent; color: #BEC7D1; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#cem-pes"></use></svg></button>
+  <button aria-pressed="true" style="flex: 2.4; height: 52px; border: 0; border-radius: 16px; background: #223A66; color: #F0F5F9; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" aria-hidden="true" style="color: #7FAAEC"><use href="#cem-apr"></use></svg>Apresentar</button>
+  <button aria-label="Personalizar" style="flex: 1; height: 52px; border: 0; border-radius: 16px; background: transparent; color: #BEC7D1; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#cem-per"></use></svg></button>
+  <button aria-label="Conversa" style="flex: 1; height: 52px; border: 0; border-radius: 16px; background: transparent; color: #BEC7D1; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#cem-com"></use></svg></button>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
