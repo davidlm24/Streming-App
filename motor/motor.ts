@@ -234,6 +234,14 @@ async function atender(ws: WebSocket) {
       void terminar();
       return;
     }
+    // Pedidos sobre um canal desta live: um id que a sessão não tem é ignorado, sem derrubar a conexão
+    if (tipo === 'religar' || tipo === 'tirar') {
+      const alvo = (mensagem as { id?: unknown }).id;
+      if (!sessao || typeof alvo !== 'string' || alvo.length > 64) return;
+      const feito = tipo === 'religar' ? sessao.religar(alvo) : sessao.tirar(alvo);
+      if (feito) registrar(id, `${tipo === 'religar' ? 'religar' : 'tirar'} pedido para ${alvo}`);
+      return;
+    }
     if (tipo !== 'comecar') return recusar(ws, 'Mensagem desconhecida.');
     if (sessao || comecando) return recusar(ws, 'A transmissão já começou nesta conexão.');
     if (!pedidoValido(mensagem)) return recusar(ws, 'O pedido de transmissão está incompleto.');

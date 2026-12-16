@@ -43,6 +43,10 @@ export interface TransmissaoEmCurso {
   inicioEm: number;
   /** Pede o fim ao motor. `confirmado` diz se o motor respondeu que encerrou (ou se a conexão já estava fechada, ou 5 s passaram). */
   parar(): Promise<{ confirmado: boolean }>;
+  /** Pede que um canal caído tente de novo. A resposta chega como estado do canal (`aoDestino`). */
+  religar(id: string): void;
+  /** Tira um canal desta live; os outros seguem. A resposta chega como `parado` em `aoDestino`. */
+  tirar(id: string): void;
 }
 
 /** Abre a transmissão. Rejeita se o motor recusar antes de aceitar vídeo; depois disso, só avisa por `aoEncerrar`. */
@@ -152,6 +156,8 @@ export function comecarTransmissao(pedido: PedidoDeTransmissao): Promise<Transmi
         const inicioEm = Date.now();
         resolve({
           inicioEm,
+          religar: (id) => enviar({ tipo: 'religar', id }),
+          tirar: (id) => enviar({ tipo: 'tirar', id }),
           parar: () =>
             new Promise<{ confirmado: boolean }>((pronto) => {
               encerradaAPedido = true;

@@ -31,6 +31,24 @@ export interface PessoaDaSala {
   camera: MediaStream | null;
   /** A tela compartilhada (só o anfitrião compartilha hoje). */
   tela: MediaStream | null;
+  /** Só de quem opera: quem está no palco e no programa, e se o programa está no ar. */
+  palco: PalcoDaSala | null;
+}
+
+/**
+ * O que quem opera conta à sala sobre o palco, pela presença: o convidado
+ * só sabe se está no ar por aqui. Os ids são os da presença (o `id` da
+ * malha de cada um).
+ */
+export interface PalcoDaSala {
+  /** Quem foi posto no palco (entra na Grade). */
+  noPalco: string[];
+  /** Quem o programa mostra agora: é o que vai aos canais e à gravação. */
+  noPrograma: string[];
+  /** O programa está chegando a pelo menos um canal. */
+  aoVivo: boolean;
+  /** O programa está sendo gravado. */
+  gravando: boolean;
 }
 
 export interface EstadoDaMalha {
@@ -45,6 +63,7 @@ interface Meta {
   semVideo: boolean;
   /** O id do MediaStream da tela, para o outro lado saber qual trilha é tela. */
   tela: string | null;
+  palco: PalcoDaSala | null;
   [chave: string]: unknown;
 }
 
@@ -73,7 +92,21 @@ function sanearMeta(bruta: unknown): Meta | null {
     mudo: m.mudo === true,
     semVideo: m.semVideo === true,
     tela: typeof m.tela === 'string' ? m.tela.slice(0, 80) : null,
+    palco: sanearPalco(m.palco),
   };
+}
+
+/** Listas curtas de ids curtos: o teto da sala (MAX_PARES) e o tamanho de um UUID com folga. */
+function idsSaneados(bruto: unknown): string[] {
+  if (!Array.isArray(bruto)) return [];
+  return bruto.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 64).slice(0, MAX_PARES);
+}
+
+/** O palco vem de outro navegador como qualquer meta: sem a forma certa, não existe. */
+export function sanearPalco(bruto: unknown): PalcoDaSala | null {
+  if (!bruto || typeof bruto !== 'object') return null;
+  const p = bruto as Record<string, unknown>;
+  return { noPalco: idsSaneados(p.noPalco), noPrograma: idsSaneados(p.noPrograma), aoVivo: p.aoVivo === true, gravando: p.gravando === true };
 }
 
 /**
@@ -113,7 +146,7 @@ export class MalhaDaSala {
     readonly id: string,
     opcoes: { nome: string; anfitriao: boolean; aoMudar: (estado: EstadoDaMalha) => void },
   ) {
-    this.minhaMeta = { nome: opcoes.nome, anfitriao: opcoes.anfitriao, mudo: false, semVideo: false, tela: null };
+    this.minhaMeta = { nome: opcoes.nome, anfitriao: opcoes.anfitriao, mudo: false, semVideo: false, tela: null, palco: null };
     this.aoMudar = opcoes.aoMudar;
   }
 
@@ -183,6 +216,13 @@ export class MalhaDaSala {
   /** O estado que os outros mostram ao lado do nome (o som e o vídeo seguem pela trilha, habilitada ou não). */
   setEstado(estado: { mudo?: boolean; semVideo?: boolean }) {
     this.retrack(estado);
+  }
+
+  /** Quem opera conta à sala o que o palco mostra; repetir o mesmo retrato não gasta mensagem. */
+  setPalco(palco: PalcoDaSala) {
+    if (!this.minhaMeta.anfitriao) return;
+    if (JSON.stringify(palco) === JSON.stringify(this.minhaMeta.palco)) return;
+    this.retrack({ palco });
   }
 
   private retrack(parte: Partial<Meta>) {
@@ -361,6 +401,8 @@ export class MalhaDaSala {
         semVideo: par.meta?.semVideo === true,
         camera,
         tela,
+        // O palco só vale de quem opera: um convidado não diz quem está no ar
+        palco: par.meta?.anfitriao === true ? par.meta.palco : null,
       });
     }
     return lista.sort((a, b) => (a.anfitriao === b.anfitriao ? a.nome.localeCompare(b.nome) : a.anfitriao ? -1 : 1));

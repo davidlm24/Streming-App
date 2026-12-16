@@ -26,6 +26,13 @@ const ACUMULO_MAXIMO_DO_CODIFICADOR = 16 * 1024 * 1024;
 const QUEDAS_ATE_DESISTIR = 5;
 /** Quanto tempo no ar faz uma queda anterior deixar de contar: cair logo depois de conectar é a mesma queda. */
 const TEMPO_PARA_ZERAR_QUEDAS_MS = 60_000;
+/**
+ * Quanto uma tentativa pode levar para chegar ao ar. Sem prazo, um servidor
+ * que não responde (endereço errado, firewall que descarta) deixa o ffmpeg
+ * preso no connect do TCP pelo tempo do sistema, minutos, e o canal fica
+ * "conectando" sem nunca contar uma queda.
+ */
+const PRAZO_PARA_CONECTAR_MS = 20_000;
 /** O tempo para o ffmpeg terminar sozinho antes do SIGKILL, e o teto absoluto da espera. */
 const PRAZO_PARA_SAIR_MS = 5000;
 
@@ -43,6 +50,10 @@ interface Empurrador {
   religar: ReturnType<typeof setTimeout> | null;
   /** Conta o tempo no ar; disparado, as quedas anteriores deixam de contar. */
   estavel: ReturnType<typeof setTimeout> | null;
+  /** O prazo da tentativa em curso para chegar ao ar (PRAZO_PARA_CONECTAR_MS). */
+  prazoDeConexao: ReturnType<typeof setTimeout> | null;
+  /** Quem opera tirou este canal da live: uma queda não o religa mais. */
+  tirado: boolean;
 }
 
 /**
@@ -102,6 +113,8 @@ export class Sessao {
       motivoDaProximaQueda: null,
       religar: null,
       estavel: null,
+      prazoDeConexao: null,
+      tirado: false,
     }));
     try {
       for (const e of this.empurradores) this.ligarEmpurrador(e);
@@ -110,6 +123,47 @@ export class Sessao {
       void this.encerrar('O servidor de transmissão não conseguiu iniciar um canal.');
       throw erro;
     }
+  }
+
+  /**
+   * Quem opera pediu que um canal caído tente de novo: as quedas voltam a
+   * zero e uma tentativa começa agora, com o mesmo servidor e a mesma chave.
+   * Só vale para um canal que o motor já desistiu (`falhou`): nos outros
+   * estados o motor já está tentando, e uma tentativa a mais só duplicaria.
+   */
+  religar(id: string): boolean {
+    const e = this.empurradores.find((x) => x.destino.id === id);
+    if (this.encerrando || !e || e.estado !== 'falhou' || e.processo || e.tirado) return false;
+    e.quedas = 0;
+    this.mudarEstado(e, 'conectando');
+    this.ligarEmpurrador(e);
+    return true;
+  }
+
+  /**
+   * Quem opera tirou um canal da live: o empurrador fecha (a entrada acaba e
+   * o ffmpeg encerra a publicação), não religa mais, e o canal fica `parado`.
+   * Os outros seguem; sem nenhum canal recebendo ou tentando, a live acaba.
+   */
+  tirar(id: string): boolean {
+    const e = this.empurradores.find((x) => x.destino.id === id);
+    if (this.encerrando || !e || e.tirado || e.estado === 'parado') return false;
+    e.tirado = true;
+    for (const prazo of [e.religar, e.estavel, e.prazoDeConexao]) if (prazo) clearTimeout(prazo);
+    e.religar = null;
+    e.estavel = null;
+    e.prazoDeConexao = null;
+    const processo = e.processo;
+    // Sem o processo no empurrador, a saída dele não conta como queda
+    e.processo = null;
+    if (processo) {
+      if (!processo.stdin.destroyed) processo.stdin.end();
+      void esperarSaida(processo);
+    }
+    this.ambiente.registrar(`${e.destino.nome} tirado da live por quem opera`);
+    this.mudarEstado(e, 'parado', 'Tirado desta live.');
+    if (this.empurradores.every((x) => x.estado === 'parado' || x.estado === 'falhou')) void this.encerrar('Nenhum canal ficou na live.');
+    return true;
   }
 
   /** Um pedaço WebM do navegador. */
@@ -141,8 +195,10 @@ export class Sessao {
       for (const e of this.empurradores) {
         if (e.religar) clearTimeout(e.religar);
         if (e.estavel) clearTimeout(e.estavel);
+        if (e.prazoDeConexao) clearTimeout(e.prazoDeConexao);
         e.religar = null;
         e.estavel = null;
+        e.prazoDeConexao = null;
       }
       const codificador = this.codificador;
       if (codificador) {
@@ -181,7 +237,7 @@ export class Sessao {
   }
 
   private ligarEmpurrador(e: Empurrador) {
-    if (this.encerrando) return;
+    if (this.encerrando || e.tirado) return;
     const { url, chave } = e.destino;
     const processo = spawn(this.ambiente.ffmpeg, argumentosDoEmpurrador(url, chave), { stdio: ['pipe', 'pipe', 'pipe'] });
     e.processo = processo;
@@ -190,12 +246,23 @@ export class Sessao {
       if (erro.code !== 'EPIPE') this.ambiente.registrar(`${e.destino.nome}: entrada: ${erro.code ?? erro.message}`);
     });
     processo.stdout.resume();
+    // Sem chegar ao ar no prazo, a tentativa conta como queda, com o motivo dito
+    if (e.prazoDeConexao) clearTimeout(e.prazoDeConexao);
+    e.prazoDeConexao = setTimeout(() => {
+      e.prazoDeConexao = null;
+      if (e.processo !== processo || this.encerrando) return;
+      this.ambiente.registrar(`${e.destino.nome}: sem resposta em ${PRAZO_PARA_CONECTAR_MS / 1000} s; desistindo da tentativa`);
+      e.motivoDaProximaQueda = `O servidor do canal não respondeu em ${PRAZO_PARA_CONECTAR_MS / 1000} s.`;
+      processo.kill('SIGKILL');
+    }, PRAZO_PARA_CONECTAR_MS);
     processo.stderr.setEncoding('utf8');
     processo.stderr.on('data', (texto: string) => {
       const limpo = semAChave(texto, chave);
       for (const linha of limpo.split('\n')) if (linha.trim()) e.ultimasLinhas.push(linha.trim());
       if (e.ultimasLinhas.length > 12) e.ultimasLinhas.splice(0, e.ultimasLinhas.length - 12);
       if (e.estado !== 'no-ar' && LINHA_DE_NO_AR.test(limpo)) {
+        if (e.prazoDeConexao) clearTimeout(e.prazoDeConexao);
+        e.prazoDeConexao = null;
         this.mudarEstado(e, 'no-ar');
         // Só uma conexão que durou conta como recuperação; cair logo depois de conectar é a mesma queda
         if (e.estavel) clearTimeout(e.estavel);
@@ -209,7 +276,9 @@ export class Sessao {
       if (e.processo !== processo) return;
       e.processo = null;
       if (e.estavel) clearTimeout(e.estavel);
+      if (e.prazoDeConexao) clearTimeout(e.prazoDeConexao);
       e.estavel = null;
+      e.prazoDeConexao = null;
       if (this.encerrando) return;
       e.quedas += 1;
       const detalhe = e.motivoDaProximaQueda ?? motivoDaQueda(e.ultimasLinhas);
@@ -218,7 +287,7 @@ export class Sessao {
       if (e.quedas >= QUEDAS_ATE_DESISTIR) {
         this.mudarEstado(e, 'falhou', detalhe);
         // Sem canal nenhum, a live vai para ninguém: melhor dizer isso que seguir gastando
-        if (this.empurradores.every((x) => x.estado === 'falhou')) void this.encerrar('Nenhum canal aceitou a live.');
+        if (this.empurradores.every((x) => x.estado === 'falhou' || x.estado === 'parado')) void this.encerrar('Nenhum canal aceitou a live.');
         return;
       }
       this.mudarEstado(e, e.estado === 'conectando' && e.quedas === 1 ? 'conectando' : 'reconectando', detalhe);
@@ -245,7 +314,8 @@ export class Sessao {
 /** A frase do ffmpeg que explica a queda, em português quando a conhecemos. */
 function motivoDaQueda(linhas: string[]): string {
   const texto = linhas.join('\n');
-  if (/Connection refused|Connection timed out|Failed to resolve hostname|No route to host/i.test(texto)) {
+  // -110 e -138 são o ETIMEDOUT do Linux e do Windows, quando o ffmpeg só dá o número
+  if (/Connection refused|Connection timed out|Failed to resolve hostname|No route to host|Error number -(110|138) occurred/i.test(texto)) {
     return 'O servidor do canal não respondeu.';
   }
   if (/Server error|NetStream\.Publish\.BadName|Stream.*(not found|invalid)|403|401/i.test(texto)) {
