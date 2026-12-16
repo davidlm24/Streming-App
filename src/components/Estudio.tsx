@@ -6,22 +6,24 @@ import { AJUSTES_PADRAO, dentroDoQuadro, type AjustesDaCamera } from '../lib/cam
 import { useRoteiro } from '../lib/useRoteiro';
 import { useListaDaConta } from '../lib/useListaDaConta';
 import { EVENTOS_DO_PLAYER, ajustarPlayer, criarPlayer, desenhaATela, situacaoDoClipe, soltarPlayer, tocar, type PlayerDoClipe } from '../lib/playerDoClipe';
-import { PALAVRA_DO_CANAL, estadoDoCanal } from '../lib/canais';
+import { estadoDoCanal } from '../lib/canais';
 import { desistirDaTransmissao, pedirTransmissao } from '../lib/transmissao';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
 import { impedimentoDoAr } from '../lib/prontidao';
 import { comecarTransmissao, type TransmissaoEmCurso } from '../lib/palco/transmissor';
-import type { EstadoDoDestino } from '../server/protocoloDoMotor';
+import { leituraDoCanal, mudarCanal, resumoDosCanais, type CanalDaLive } from '../lib/canaisDaLive';
 import { formatarTempo, juntar } from '../lib/graficos';
 import { salvarBanners, salvarTickers, subscribeBanners, subscribeTickers } from '../lib/dadosDaConta';
 import { useMidiaDoEstudio } from '../context/MidiaDoEstudio';
 import { ModoDireto } from '../context/ModoDaMesa';
 import { getSupabaseBrowserClient } from '../lib/supabase';
 import { MalhaDaSala, guardarTokenDaSala, lerOuCriarTokenDaSala, novoTokenDeSala, type PessoaDaSala } from '../lib/sala/malha';
+import { avisoDeSaida } from '../lib/sala/palco';
 import { assinarSala, obterIceDaSala } from '../lib/sala/ice';
 import { PainelConvidados } from './PainelConvidados';
 import { SomDe } from './SalaDoConvidado';
 import { BarraDoEstudio, type ResolucaoDoPrograma } from './BarraDoEstudio';
+import { CanaisDaLive } from './CanaisDaLive';
 import { PalcoDoPrograma } from './PalcoDoPrograma';
 import { CompositorDoPrograma, type SaidaDaFusao } from '../lib/palco/compositor';
 import { baixarGravacao, comecarGravacao, type GravacaoEmCurso } from '../lib/palco/gravador';
@@ -173,6 +175,7 @@ export function Estudio({
   const [tokenDaSala, setTokenDaSala] = useState(() => lerOuCriarTokenDaSala(usuario.uid));
   const [pessoasDaSala, setPessoasDaSala] = useState<PessoaDaSala[]>([]);
   const [salaConectada, setSalaConectada] = useState(false);
+  const trocandoOLinkRef = useRef(false);
   const criarMalha = (token: string) =>
     new MalhaDaSala(getSupabaseBrowserClient(), token, crypto.randomUUID(), {
       nome,
@@ -188,6 +191,8 @@ export function Estudio({
     const token = novoTokenDeSala();
     guardarTokenDaSala(usuario.uid, token);
     setTokenDaSala(token);
+    // Quem opera pediu a troca e confirmou que todos saem: não há o que avisar
+    trocandoOLinkRef.current = true;
     setPessoasDaSala([]);
     setMalha(criarMalha(token)); // o efeito sai da malha antiga e entra na nova
   };
@@ -212,8 +217,40 @@ export function Estudio({
   const linkDaSala = `${window.location.origin}/sala/${tokenDaSala}${assinaturaDaSala ? `/${assinaturaDaSala}` : ''}`;
   /** Quem está no palco entra nas cenas com convidados (a Grade); sair da sala tira do palco. */
   const [convidadosNoPalco, setConvidadosNoPalco] = useState<string[]>([]);
+  /** Quem saiu da sala nesta sessão, para o painel dizer "saiu" em vez de só sumir com a pessoa. */
+  const [saidasDaSala, setSaidasDaSala] = useState<{ id: string; nome: string; em: number }[]>([]);
+  // A lista anterior de verdade (não uma flag de "já montou", que o StrictMode engana)
+  const pessoasAntesRef = useRef<PessoaDaSala[]>([]);
+  // O programa e o modo, lidos no instante da saída (o efeito não depende deles)
+  const saidaDaSalaRef = useRef({ noPrograma: [] as string[], direto: true, aoVivo: false });
   useEffect(() => {
+    const antes = pessoasAntesRef.current;
+    pessoasAntesRef.current = pessoasDaSala;
+    const foram = antes.filter((a) => !pessoasDaSala.some((p) => p.id === a.id));
+    // convidadosNoPalco aqui ainda é o de antes da saída: o filtro abaixo é que o atualiza
+    const ficaramNoPalco = convidadosNoPalco.filter((id) => pessoasDaSala.some((p) => p.id === id)).length;
+    const { noPrograma, direto: diretoAgora, aoVivo: aoVivoAgora } = saidaDaSalaRef.current;
+    const avisar = !trocandoOLinkRef.current;
+    trocandoOLinkRef.current = false;
+    for (const pessoa of avisar ? foram : []) {
+      const aviso = avisoDeSaida({
+        nome: pessoa.nome,
+        estavaNoPalco: convidadosNoPalco.includes(pessoa.id),
+        estavaNoPrograma: noPrograma.includes(pessoa.id),
+        direto: diretoAgora,
+        ficaramNoPalco,
+        aoVivo: aoVivoAgora,
+      });
+      if (aviso) toast.info(aviso.titulo, aviso.frase);
+    }
+    setSaidasDaSala((atuais) => {
+      // Quem voltou (pelo mesmo link, com outro id) deixa de constar como saída
+      const semQuemVoltou = atuais.filter((s) => !pessoasDaSala.some((p) => p.nome === s.nome));
+      const novas = avisar ? foram.map((p) => ({ id: p.id, nome: p.nome, em: Date.now() })) : [];
+      return novas.length || semQuemVoltou.length !== atuais.length ? [...novas, ...semQuemVoltou].slice(0, 5) : atuais;
+    });
     setConvidadosNoPalco((atuais) => atuais.filter((id) => pessoasDaSala.some((p) => p.id === id)));
+    // Reage só à sala mudar; o programa e o palco são lidos no instante
   }, [pessoasDaSala]);
 
   const participantes: Participant[] = useMemo(
@@ -886,13 +923,12 @@ export function Estudio({
   // Pedir à API (que registra e assina o bilhete), abrir o motor, mandar o
   // vídeo. O estado de cada canal vem do motor e mora aqui para a barra, a
   // bandeja e os avisos; o carmim do ar só acende com um canal de fato no ar.
-  interface CanalNoAr { id: string; nome: string; estado: EstadoDoDestino; detalhe?: string }
   const [faseDoAr, setFaseDoAr] = useState<'parada' | 'entrando' | 'no-ar' | 'encerrando'>('parada');
-  const [transmissao, setTransmissao] = useState<{ id: string; curso: TransmissaoEmCurso; canais: CanalNoAr[] } | null>(null);
+  const [transmissao, setTransmissao] = useState<{ id: string; curso: TransmissaoEmCurso; canais: CanalDaLive[] } | null>(null);
   // O ref é a verdade entre um render e outro: é preenchido antes do setState
   // (um fim que chega nesse meio tempo não pode se perder) e zerado por quem
   // encerra (o setState vem depois e não o repõe)
-  const transmissaoRef = useRef<{ id: string; curso: TransmissaoEmCurso; canais: CanalNoAr[] } | null>(null);
+  const transmissaoRef = useRef<{ id: string; curso: TransmissaoEmCurso; canais: CanalDaLive[] } | null>(null);
   /** O estúdio ainda está montado: uma transmissão que só chegou depois de sair é encerrada na hora. */
   const montadoRef = useRef(true);
   useEffect(() => {
@@ -912,6 +948,40 @@ export function Estudio({
   });
   const canaisNoAr = transmissao?.canais.filter((c) => c.estado === 'no-ar').length ?? 0;
   const canaisQueDesistiram = transmissao?.canais.filter((c) => c.estado === 'falhou').length ?? 0;
+  // Um canal "conectando" vira "sem resposta" com o tempo, sem evento do motor:
+  // enquanto algum não estiver no ar, a barra se relê a cada segundo
+  const [agoraDaLive, setAgoraDaLive] = useState(() => Date.now());
+  const algumForaDoAr = !!transmissao?.canais.some((c) => c.estado === 'conectando' || c.estado === 'reconectando');
+  useEffect(() => {
+    if (!algumForaDoAr) return;
+    const id = window.setInterval(() => setAgoraDaLive(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [algumForaDoAr]);
+  const canaisComProblema = transmissao ? resumoDosCanais(transmissao.canais, agoraDaLive).comProblema : 0;
+  // No ar, "os canais" são os desta live (o que o motor diz de cada um); fora, o formulário de Canais
+  const [canaisDaLiveAbertos, setCanaisDaLiveAbertos] = useState(false);
+  useEffect(() => {
+    if (!transmissao) setCanaisDaLiveAbertos(false);
+  }, [transmissao]);
+  const abrirCanais = () => (transmissao ? setCanaisDaLiveAbertos(true) : onCanais());
+  // Tirar um canal que está no ar corta o público dele: pergunta antes. Um que só tentava, sai direto
+  const tirarCanalDaLive = async (id: string) => {
+    const canal = transmissaoRef.current?.canais.find((c) => c.id === id);
+    if (!canal) return false;
+    if (canal.estado === 'no-ar') {
+      const ok = await confirm({
+        title: `Tirar ${canal.nome} da live?`,
+        description: `O público de ${canal.nome} deixa de receber a live agora, e ele não volta nesta transmissão. Os outros canais seguem.`,
+        confirmLabel: 'Tirar da live',
+        destructive: true,
+      });
+      if (!ok) return false;
+    }
+    const atual = transmissaoRef.current;
+    if (!atual) return false;
+    atual.curso.tirar(id);
+    return true;
+  };
   const aoVivo = faseDoAr !== 'parada' && canaisNoAr > 0;
 
   // ── A resolução da saída (gravação E live) ───────────────────────────────
@@ -972,7 +1042,7 @@ export function Estudio({
         aoDestino: (id, estado, detalhe) => {
           const atual = transmissaoRef.current;
           if (atual?.id === registrada.id) {
-            atual.canais = atual.canais.map((c) => (c.id === id ? { ...c, estado, detalhe } : c));
+            atual.canais = atual.canais.map((c) => (c.id === id ? mudarCanal(c, estado, detalhe, Date.now()) : c));
             setTransmissao({ ...atual });
           }
           const canal = registrada.destinos.find((d) => d.id === id);
@@ -994,7 +1064,7 @@ export function Estudio({
         void curso.parar();
         return;
       }
-      transmissaoRef.current = { id: registrada.id, curso, canais: registrada.destinos.map((d) => ({ id: d.id, nome: d.nome, estado: 'conectando' })) };
+      transmissaoRef.current = { id: registrada.id, curso, canais: registrada.destinos.map((d) => ({ id: d.id, nome: d.nome, estado: 'conectando', desde: Date.now() })) };
       setTransmissao(transmissaoRef.current);
       setFaseDoAr('no-ar');
       if (!comSom) toast.info('Entrando no ar sem som', 'O navegador não liberou o áudio. O programa vai aos canais só com a imagem.');
@@ -1052,10 +1122,19 @@ export function Estudio({
   const pararTransmissaoRef = useRef(pararTransmissao);
   pararTransmissaoRef.current = pararTransmissao;
 
+  // O palco contado à sala: é por aqui que o convidado sabe se está no ar
+  const noProgramaDaSala = programa.activeParticipantIds.filter((id) => id.startsWith('g-')).map((id) => id.slice(2));
+  saidaDaSalaRef.current = { noPrograma: noProgramaDaSala, direto, aoVivo };
+  const chaveDoPalco = JSON.stringify([convidadosNoPalco, noProgramaDaSala, aoVivo, gravacao !== null]);
+  useEffect(() => {
+    malha.setPalco({ noPalco: convidadosNoPalco, noPrograma: noProgramaDaSala, aoVivo, gravando: gravacao !== null });
+    // A chave resume as quatro coisas que o palco conta
+  }, [malha, chaveDoPalco]);
+
   const fraseDoAr = transmissao
     ? (() => {
         const noAr = transmissao.canais.filter((c) => c.estado === 'no-ar').map((c) => c.nome);
-        const outros = transmissao.canais.filter((c) => c.estado !== 'no-ar').map((c) => `${c.nome}: ${PALAVRA_DO_CANAL[c.estado]}`);
+        const outros = transmissao.canais.filter((c) => c.estado !== 'no-ar').map((c) => `${c.nome}: ${leituraDoCanal(c, agoraDaLive).palavra}`);
         const todosDesistiram = transmissao.canais.every((c) => c.estado === 'falhou');
         return [noAr.length ? `No ar em ${juntar(noAr)}` : todosDesistiram ? 'Nenhum canal no ar' : 'Conectando aos canais', ...outros].join(' · ');
       })()
@@ -1228,7 +1307,7 @@ export function Estudio({
             canaisProntos={canaisProntos.length}
             impedimento={impedimento}
             noAr={faseDoAr !== 'parada'}
-            onCanais={onCanais}
+            onCanais={abrirCanais}
             onAbrir={setFerramenta}
             mesaDeCorte={monitores.sempreDois}
             falhaDaCamera={falhas.camera}
@@ -1319,6 +1398,7 @@ export function Estudio({
             conectada={salaConectada}
             pessoas={pessoasDaSala}
             noPalco={convidadosNoPalco}
+            saidas={saidasDaSala}
             limiteDePessoas={limiteDePessoas}
             onPalco={porNoPalco}
           />
@@ -1393,10 +1473,10 @@ export function Estudio({
         sessao={webinar?.title}
         canaisLigados={ligados.length}
         canaisProntos={canaisProntos.length}
-        onCanais={onCanais}
+        onCanais={abrirCanais}
         transmissao={
           faseDoAr === 'no-ar' && transmissao
-            ? { fase: 'no-ar', inicioEm: transmissao.curso.inicioEm, canaisNoAr, canaisQueDesistiram, canaisTotal: transmissao.canais.length }
+            ? { fase: 'no-ar', inicioEm: transmissao.curso.inicioEm, canaisNoAr, canaisQueDesistiram, canaisComProblema, canaisTotal: transmissao.canais.length }
             : { fase: faseDoAr === 'no-ar' ? 'entrando' : faseDoAr }
         }
         impedimento={impedimento}
@@ -1560,6 +1640,14 @@ export function Estudio({
           pedidoAoVivo?.resolver(null);
           onCanais();
         }}
+      />
+      <CanaisDaLive
+        aberto={canaisDaLiveAbertos && !!transmissao}
+        onFechar={() => setCanaisDaLiveAbertos(false)}
+        canais={transmissao?.canais ?? []}
+        onConfigurar={onCanais}
+        onTentarDeNovo={(id) => transmissaoRef.current?.curso.religar(id)}
+        onTirar={tirarCanalDaLive}
       />
     </ModoDireto.Provider>
   );

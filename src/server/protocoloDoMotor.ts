@@ -31,7 +31,11 @@ export interface VideoDaTransmissao {
 /** Navegador → motor. */
 export type MensagemDoNavegador =
   | { tipo: 'comecar'; bilhete: string; comSom: boolean; video: VideoDaTransmissao; destinos: DestinoDaTransmissao[] }
-  | { tipo: 'parar' };
+  | { tipo: 'parar' }
+  /** Um canal caído (`falhou`) tenta de novo, com as quedas zeradas. Os mesmos servidor e chave do começo. */
+  | { tipo: 'religar'; id: string }
+  /** Um canal sai desta live (vira `parado`); os outros seguem. Sem nenhum canal, a live acaba. */
+  | { tipo: 'tirar'; id: string };
 
 /** Motor → navegador. */
 export type MensagemDoMotor =
