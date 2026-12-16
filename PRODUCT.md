@@ -63,7 +63,7 @@ O produto dá certo quando o operador passa a live inteira sem precisar sair del
 
 **Não existe prova social real.** O produto está em alfa: sem clientes, sem depoimentos, sem métricas de uso, sem logos de clientes e sem imprensa. Nada disso pode ser inventado. Números, audiências e equipes fictícias já foram removidos do app.
 
-A única imagem do site público é uma captura real do Painel, com dados de exemplo ditos na legenda (`src/assets/site/painel-exemplo.png`, com a proveniência embutida no PNG). A página de Recursos saiu: repetia o que o início já diz, com promessas que o produto não cumpre.
+O site público mostra o produto por demonstrações da interface com dados de exemplo (a aula de confeitaria, Marina e o convidado Rafael), cada uma dizendo que é demonstração; nenhuma pessoa nelas é real (são silhuetas). O filme de 40 segundos do estúdio de verdade ainda não foi gravado. A página de Recursos saiu: repetia o que o início já diz, com promessas que o produto não cumpre.
 
 ## Product Principles
 

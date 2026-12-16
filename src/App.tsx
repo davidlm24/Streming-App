@@ -1,29 +1,17 @@
 import { AcaoDeTexto } from './components/ui/AcaoDeTexto';
 import { apiFetch } from './lib/apiFetch';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { AppHeader, type VisaoDoApp } from './components/AppHeader';
-import { Dashboard } from './components/Dashboard';
-import { CanaisPagina, type MudancaNoCanal, type SituacaoDoCanal } from './components/CanaisPagina';
-import { WebinarsPagina } from './components/WebinarsPagina';
-import { CriarWebinarModal } from './components/CriarWebinarModal';
+import type { MudancaNoCanal, SituacaoDoCanal } from './components/CanaisPagina';
 import { rotuloDoHorario } from './lib/horario';
-import { ConfiguracoesPagina } from './components/ConfiguracoesPagina';
-import { Estudio } from './components/Estudio';
 import { AuthAndPricing } from './components/AuthAndPricing';
 import { desligarEntradaAutomatica, entrarSozinho } from './lib/loginDeDesenvolvimento';
-import { SuperAdminPanel } from './components/SuperAdminPanel';
-import { PlansModal } from './components/PlansModal';
-import { PlanoPagina } from './components/PlanoPagina';
-import { CadastroPagina } from './components/CadastroPagina';
-import { AddChannelsModal } from './components/AddChannelsModal';
-import { MidiaDoEstudioProvider } from './context/MidiaDoEstudio';
 
 import { Destination, Comment } from './types';
 import { INITIAL_DESTINATIONS, INITIAL_COMMENTS } from './data';
 import { LegalModal } from './components/LegalModals';
 import { useToast } from './components/ui/Toast';
 import { limiteDeCanaisLigados, getPlan } from './lib/plans';
-import { SalaDoConvidado } from './components/SalaDoConvidado';
 import { cabeLigado } from './lib/canais';
 import { COR_PADRAO } from './lib/graficos';
 import {
@@ -39,6 +27,22 @@ import {
   type FalhaAoSalvar,
   type SituacaoDosWebinars,
 } from './lib/dadosDaConta';
+
+// O site público não leva o app: o estúdio, o PDF e as telas da conta vêm em
+// pedaços à parte, baixados só por quem entrou (ou abriu a sala de convidado).
+const Dashboard = lazy(() => import('./components/Dashboard').then((m) => ({ default: m.Dashboard })));
+const WebinarsPagina = lazy(() => import('./components/WebinarsPagina').then((m) => ({ default: m.WebinarsPagina })));
+const CriarWebinarModal = lazy(() => import('./components/CriarWebinarModal').then((m) => ({ default: m.CriarWebinarModal })));
+const ConfiguracoesPagina = lazy(() => import('./components/ConfiguracoesPagina').then((m) => ({ default: m.ConfiguracoesPagina })));
+const Estudio = lazy(() => import('./components/Estudio').then((m) => ({ default: m.Estudio })));
+const SuperAdminPanel = lazy(() => import('./components/SuperAdminPanel').then((m) => ({ default: m.SuperAdminPanel })));
+const PlansModal = lazy(() => import('./components/PlansModal').then((m) => ({ default: m.PlansModal })));
+const PlanoPagina = lazy(() => import('./components/PlanoPagina').then((m) => ({ default: m.PlanoPagina })));
+const CadastroPagina = lazy(() => import('./components/CadastroPagina').then((m) => ({ default: m.CadastroPagina })));
+const AddChannelsModal = lazy(() => import('./components/AddChannelsModal').then((m) => ({ default: m.AddChannelsModal })));
+const MidiaDoEstudioProvider = lazy(() => import('./context/MidiaDoEstudio').then((m) => ({ default: m.MidiaDoEstudioProvider })));
+const SalaDoConvidado = lazy(() => import('./components/SalaDoConvidado').then((m) => ({ default: m.SalaDoConvidado })));
+const CanaisPagina = lazy(() => import('./components/CanaisPagina').then((m) => ({ default: m.CanaisPagina })));
 
 /** O que a tela diz quando um webinar não saiu do banco, com a saída. */
 const FRASE_DA_EXCLUSAO: Record<FalhaAoSalvar, string> = {
@@ -69,6 +73,20 @@ export default function App() {
     subscriptionStatus?: 'trial' | 'active' | 'past_due' | 'canceled' | 'expired';
     trialEndsAt?: string;
   } | null>(null);
+
+  // Com a conta aberta, os pedaços do app descem em segundo plano: trocar de
+  // tela (o estúdio, sobretudo) não espera a rede nem pisca o carregamento
+  const contaAberta = Boolean(user);
+  useEffect(() => {
+    if (!contaAberta) return;
+    void import('./components/Estudio');
+    void import('./context/MidiaDoEstudio');
+    void import('./components/CanaisPagina');
+    void import('./components/WebinarsPagina');
+    void import('./components/ConfiguracoesPagina');
+    void import('./components/PlanoPagina');
+    void import('./components/CadastroPagina');
+  }, [contaAberta]);
 
   const [isPlansModalOpen, setIsPlansModalOpen] = useState(false);
   const [isAddChannelsModalOpen, setIsAddChannelsModalOpen] = useState(false);
@@ -601,7 +619,11 @@ export default function App() {
   // O link pode levar a assinatura do servidor (/sala/<token>/<assinatura>), que dá o TURN
   const sala = window.location.pathname.match(/^\/sala\/([^/]+)(?:\/([^/]+))?\/?$/);
   if (sala) {
-    return <SalaDoConvidado token={sala[1]} assinatura={sala[2]} />;
+    return (
+      <Suspense fallback={null}>
+        <SalaDoConvidado token={sala[1]} assinatura={sala[2]} />
+      </Suspense>
+    );
   }
 
   if (!user) {
@@ -622,6 +644,7 @@ export default function App() {
       data-surface={currentView === 'studio' ? 'console' : undefined}
       className={`bg-[var(--bg)] font-sans text-[var(--ink-hi)] flex flex-col ${currentView === 'studio' ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'brilho-de-canto min-h-[100dvh]'}`}>
       
+      <Suspense fallback={<div className="flex-1" />}>
       {/* O estúdio tem a própria barra, dentro dele. As outras telas, a casca do app. */}
       {currentView !== 'studio' && (
         <AppHeader user={user} currentView={currentView} onNavigate={setCurrentView} onLogout={handleLogout} />
@@ -786,6 +809,7 @@ export default function App() {
           reason={plansModalReason}
         />
       )}
+      </Suspense>
     </div>
   );
 }

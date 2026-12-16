@@ -1,17 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CircleAlert } from 'lucide-react';
 import { LegalModal } from './LegalModals';
-import { InicioPublico } from './InicioPublico';
-import { PublicHeader, type VisaoPublica } from './PublicHeader';
+import { PublicHeader, type SecaoDoInicio, type VisaoPublica } from './PublicHeader';
 import { ErroAoEntrar, formasDeEntrar, loginWithGoogle, loginWithEmail, registerWithEmail, type FalhaAoEntrar } from '../lib/dadosDaConta';
 import { entradaAutomaticaDesligada, religarEntradaAutomatica } from '../lib/loginDeDesenvolvimento';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 
+import { InicioPublico } from './InicioPublico';
+
 /** Vite remove o ramo inteiro no build de produção. */
 const IS_DEV = import.meta.env.DEV;
 
 /** O título de cada tela, que recebe o foco quando a tela troca. */
+/** O título de cada seção que o cabeçalho alcança: recebe o foco depois da rolagem. */
+const TITULO_DA_SECAO: Record<SecaoDoInicio, string> = {
+  produto: 'inicio-titulo',
+  recursos: 'canais-titulo',
+  planos: 'inicio-planos',
+};
+
 const TITULO_DA_VISAO: Record<VisaoPublica, string> = {
   landing: 'inicio-titulo',
   login: 'entrar-titulo',
@@ -185,40 +193,52 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
   // "primeira vez"): no StrictMode o efeito roda duas vezes ao montar, e a
   // segunda punha o foco no título do início logo ao abrir o site.
   const telaAnterior = useRef(view);
-  const irAosPlanosDepois = useRef(false);
+  const secaoDepois = useRef<SecaoDoInicio | null>(null);
 
-  const mostrarPlanos = () => {
-    const titulo = document.getElementById('inicio-planos');
-    if (!titulo) return;
-    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    titulo.closest('section')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
-    titulo.focus({ preventScroll: true });
+  // O início vem num pedaço à parte: logo depois de trocar de tela, o título
+  // ainda pode não existir. Espera alguns quadros por ele antes de desistir.
+  const quandoExistir = (id: string, fazer: (el: HTMLElement) => void) => {
+    let quadros = 0;
+    const tentar = () => {
+      const el = document.getElementById(id);
+      if (el) fazer(el);
+      else if (quadros++ < 180) requestAnimationFrame(tentar);
+    };
+    tentar();
   };
+
+  const mostrarSecao = (secao: SecaoDoInicio) =>
+    quandoExistir(TITULO_DA_SECAO[secao], (titulo) => {
+      const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      titulo.closest('section')?.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+      titulo.focus({ preventScroll: true });
+    });
 
   const irPara = (destino: VisaoPublica) => {
     setAuthError('');
     setView(destino);
   };
 
-  const irAosPlanos = () => {
+  const irASecao = (secao: SecaoDoInicio) => {
     if (view === 'landing') {
-      mostrarPlanos();
+      mostrarSecao(secao);
       return;
     }
-    irAosPlanosDepois.current = true;
+    secaoDepois.current = secao;
     irPara('landing');
   };
 
   useEffect(() => {
     if (telaAnterior.current === view) return;
     telaAnterior.current = view;
-    if (irAosPlanosDepois.current) {
-      irAosPlanosDepois.current = false;
-      mostrarPlanos();
+    if (secaoDepois.current) {
+      const secao = secaoDepois.current;
+      secaoDepois.current = null;
+      mostrarSecao(secao);
       return;
     }
     window.scrollTo(0, 0);
-    document.getElementById(TITULO_DA_VISAO[view])?.focus({ preventScroll: true });
+    quandoExistir(TITULO_DA_VISAO[view], (titulo) => titulo.focus({ preventScroll: true }));
   }, [view]);
 
   // As falhas ficam acima do botão do Google, que é a ação da tela.
@@ -238,7 +258,7 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
 
   return (
     <div className="brilho-de-canto flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]" id="auth-pricing-panel">
-      <PublicHeader atual={view} onNavegar={irPara} onPlanos={irAosPlanos} />
+      <PublicHeader atual={view} onNavegar={irPara} onSecao={irASecao} />
 
       {view === 'landing' && <InicioPublico onCriarConta={() => irPara('register')} onEntrar={() => irPara('login')} />}
 
