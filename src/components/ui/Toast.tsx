@@ -46,7 +46,7 @@ const TONE: Record<ToastKind, string> = {
   success: 'text-emerald-400',
   error: 'text-[var(--color-sig-lift)]',
   // A tinta da marca que troca com o tema: brand-lift no escuro, brand-deep no claro
-  info: 'text-[var(--sel-ink)]',
+  info: 'text-[var(--acento)]',
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -183,7 +183,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => { t.action!.onClick(); dismiss(t.id); }}
-                    className="mt-1.5 inline-flex min-h-8 items-center text-xs font-semibold text-[var(--sel-ink)] underline-offset-4 hover:underline cursor-pointer"
+                    className="mt-1.5 inline-flex min-h-8 items-center text-xs font-semibold text-[var(--acento)] underline-offset-4 hover:underline cursor-pointer"
                   >
                     {t.action.label}
                   </button>

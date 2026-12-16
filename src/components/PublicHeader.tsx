@@ -26,7 +26,7 @@ interface PublicHeaderProps {
  */
 export function PublicHeader({ atual, onNavegar, onPlanos }: PublicHeaderProps) {
   return (
-    <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--line)] bg-[var(--bg)]">
+    <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <button
           type="button"

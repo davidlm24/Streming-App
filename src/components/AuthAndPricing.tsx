@@ -237,7 +237,7 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
   const classeDoRotulo = 'block text-sm font-medium text-[var(--ink-hi)]';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]" id="auth-pricing-panel">
+    <div className="brilho-de-canto flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]" id="auth-pricing-panel">
       <PublicHeader atual={view} onNavegar={irPara} onPlanos={irAosPlanos} />
 
       {view === 'landing' && <InicioPublico onCriarConta={() => irPara('register')} onEntrar={() => irPara('login')} />}

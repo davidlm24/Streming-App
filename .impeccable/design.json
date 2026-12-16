@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-16T09:59:33.975Z",
+  "generatedAt": "2026-12-16T12:30:00.000Z",
   "title": "Design System: PwStreamer",
   "extensions": {
     "colorMeta": {
@@ -91,47 +91,107 @@
       },
       "navy-6": {
         "role": "neutral",
-        "displayName": "Marinho Noite (fundo, escuro)",
-        "canonical": "#111315",
+        "displayName": "Preto Limpo (antigo fundo, escuro)",
+        "canonical": "#131315",
         "tonalRamp": [
           "#000000",
-          "#0A0B0C",
-          "#111315",
-          "#181B1F",
-          "#202429",
-          "#282D31",
-          "#30363B",
-          "#3C4349",
-          "#4E565E",
-          "#656E77",
-          "#838C96",
-          "#A2ACB7",
-          "#BEC7D1",
-          "#D9E1EA",
-          "#E3E9F0",
-          "#F0F5F9",
-          "#FAFCFF",
+          "#0B0B0D",
+          "#131315",
+          "#1B1B1E",
+          "#242327",
+          "#2C2C30",
+          "#353538",
+          "#414245",
+          "#545558",
+          "#6C6C6F",
+          "#8A8B8D",
+          "#AAAAAD",
+          "#C5C6C8",
+          "#E0E0E2",
+          "#E8E9EB",
+          "#F4F4F8",
+          "#FBFBFF",
           "#FFFFFF"
         ]
       },
       "navy-22": {
         "role": "neutral",
         "displayName": "Linha (escuro)",
-        "canonical": "#30363B"
+        "canonical": "#353538",
+        "tonalRamp": [
+          "#000000",
+          "#0B0B0D",
+          "#131315",
+          "#1B1B1E",
+          "#242327",
+          "#2C2C30",
+          "#353538",
+          "#414245",
+          "#545558",
+          "#6C6C6F",
+          "#8A8B8D",
+          "#AAAAAD",
+          "#C5C6C8",
+          "#E0E0E2",
+          "#E8E9EB",
+          "#F4F4F8",
+          "#FBFBFF",
+          "#FFFFFF"
+        ]
       },
       "navy-96": {
         "role": "neutral",
         "displayName": "Tinta Alta (escuro)",
-        "canonical": "#F0F5F9"
+        "canonical": "#F4F4F8",
+        "tonalRamp": [
+          "#000000",
+          "#0B0B0D",
+          "#131315",
+          "#1B1B1E",
+          "#242327",
+          "#2C2C30",
+          "#353538",
+          "#414245",
+          "#545558",
+          "#6C6C6F",
+          "#8A8B8D",
+          "#AAAAAD",
+          "#C5C6C8",
+          "#E0E0E2",
+          "#E8E9EB",
+          "#F4F4F8",
+          "#FBFBFF",
+          "#FFFFFF"
+        ]
       },
       "navy-80": {
         "role": "neutral",
         "displayName": "Tinta Baixa (escuro)",
-        "canonical": "#BEC7D1"
+        "canonical": "#C5C6C8",
+        "tonalRamp": [
+          "#000000",
+          "#0B0B0D",
+          "#131315",
+          "#1B1B1E",
+          "#242327",
+          "#2C2C30",
+          "#353538",
+          "#414245",
+          "#545558",
+          "#6C6C6F",
+          "#8A8B8D",
+          "#AAAAAD",
+          "#C5C6C8",
+          "#E0E0E2",
+          "#E8E9EB",
+          "#F4F4F8",
+          "#FBFBFF",
+          "#FFFFFF"
+        ]
       },
       "brand-tint": {
         "role": "primary",
-        "displayName": "Marinho da Marca",
+        "displayName": "Marinho da Marca (fora de uso na direção D)",
         "canonical": "#223A66",
         "tonalRamp": [
           "#0E1F3B",
@@ -142,6 +202,21 @@
           "#7FAAEC",
           "#B3CCF4",
           "#DCE6F7"
+        ]
+      },
+      "acento": {
+        "role": "primary",
+        "displayName": "Acento (a marca como tinta)",
+        "canonical": "#7FAAEC",
+        "tonalRamp": [
+          "#0E1F3B",
+          "#16305B",
+          "#1F437F",
+          "#2C5FB0",
+          "#4683E0",
+          "#7FAAEC",
+          "#B3CCF4",
+          "#E1EBFB"
         ]
       }
     },
@@ -941,7 +1016,7 @@
   ],
   "narrative": {
     "northStar": "O Lançador",
-    "overview": "A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é \"Entrar no estúdio\". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Poppins e em quatro tamanhos. A estrutura é feita de linhas de 1px.\n\nA cor é escassa de propósito. O azul da marca preenche só o botão da ação da tela, e o vermelho do tally pertence ao ar (e, como texto, às ações que apagam algo). Todo o resto, inclusive os estados \"ligado\", \"selecionado\" e \"atual\", sobe ou desce na rampa neutra. O estado é dito por ícone e palavra, e não por matiz. A rampa foi gerada com luminância casada contra o cinza neutro, e por isso o marinho não custa contraste.\n\nO site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é \"Criar conta\", a única imagem é uma captura real do Painel, e o que ainda não está no ar é dito em \"Em breve\", em palavras, sem promessa.\n\nA densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo ([data-surface=\"console\"]), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies e as linhas dele vão num marinho próprio (nv-*), mais escuro que a rampa e com um tom discreto de azul, para o console ler como a sala escura do produto e não como grafite; o palco continua preto.\n\nO estúdio é uma mesa de corte para montar e ensaiar o programa, na geometria dos consoles de referência: o programa grande com os controles da captura logo abaixo, o preview sob eles com as cenas em ícones, o Corte e a Fusão na caixa do próximo corte, e o chat e as ferramentas à direita. Escolher uma cena a leva ao preview; \"Corte\" ou \"Fusão\" leva o preview ao programa. Convidados entram por um link de sala, como numa chamada, e vão ao ar pela cena Grade. O ar existe: \"Entrar ao vivo\" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o estúdio ganha cor, o carmim do tally no programa, do selo \"Ao vivo\" e de \"Encerrar transmissão\" (Regra do Ar). Fora do ar, nenhuma cor, e a bandeja diz em palavras que nada está sendo transmitido. O relatório e a telemetria ficam para depois; a gravação é local, um arquivo baixado neste computador.",
+    "overview": "Direção D, \"Preto limpo\" (dezembro de 2026): a rampa azul-marinho virou um preto neutro na mesma luminância, os papéis desceram um degrau, a seleção é branca e neutra, a marca como tinta mora em --acento, os raios ficaram mais retos (controles 10px, campos e menus 12px, diálogos 16px) e a casca ganhou o brilho de canto; o estúdio usa os mesmos papéis da casca escura. A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é \"Entrar no estúdio\". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Poppins e em quatro tamanhos. A estrutura é feita de linhas de 1px.\n\nA cor é escassa de propósito. O azul da marca preenche só o botão da ação da tela, e o vermelho do tally pertence ao ar (e, como texto, às ações que apagam algo). Todo o resto, inclusive os estados \"ligado\", \"selecionado\" e \"atual\", sobe ou desce na rampa neutra. O estado é dito por ícone e palavra, e não por matiz. A rampa foi gerada com luminância casada contra o cinza neutro, e por isso o marinho não custa contraste.\n\nO site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é \"Criar conta\", a única imagem é uma captura real do Painel, e o que ainda não está no ar é dito em \"Em breve\", em palavras, sem promessa.\n\nA densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo ([data-surface=\"console\"]), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies e as linhas dele vão num marinho próprio (nv-*), mais escuro que a rampa e com um tom discreto de azul, para o console ler como a sala escura do produto e não como grafite; o palco continua preto.\n\nO estúdio é uma mesa de corte para montar e ensaiar o programa, na geometria dos consoles de referência: o programa grande com os controles da captura logo abaixo, o preview sob eles com as cenas em ícones, o Corte e a Fusão na caixa do próximo corte, e o chat e as ferramentas à direita. Escolher uma cena a leva ao preview; \"Corte\" ou \"Fusão\" leva o preview ao programa. Convidados entram por um link de sala, como numa chamada, e vão ao ar pela cena Grade. O ar existe: \"Entrar ao vivo\" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o estúdio ganha cor, o carmim do tally no programa, do selo \"Ao vivo\" e de \"Encerrar transmissão\" (Regra do Ar). Fora do ar, nenhuma cor, e a bandeja diz em palavras que nada está sendo transmitido. O relatório e a telemetria ficam para depois; a gravação é local, um arquivo baixado neste computador.",
     "keyCharacteristics": [
       "Uma ação colorida por tela; o resto em tinta neutra.",
       "Vermelho = ar. Não entra em gráfico, em alerta, em erro de campo nem em decoração.",
