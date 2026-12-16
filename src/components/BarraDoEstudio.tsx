@@ -6,6 +6,7 @@ import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 import { Menu, type ItemDeMenu } from './ui/Menu';
 import { useToast } from './ui/Toast';
+import { PularParaOConteudo } from './ui/PularParaOConteudo';
 
 /** O que a barra sabe da transmissão. */
 export type TransmissaoNaBarra =
@@ -149,6 +150,7 @@ export function BarraDoEstudio({
         {faseFalada}
       </p>
       <header className="flex h-12 shrink-0 items-center gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-3 sm:px-4">
+        <PularParaOConteudo />
         <button
           type="button"
           onClick={onSair}
@@ -164,7 +166,7 @@ export function BarraDoEstudio({
           </span>
         </button>
 
-        <h1 className="min-w-0 shrink-0 truncate text-sm font-medium text-[var(--ink-hi)]">
+        <h1 id="estudio-titulo" tabIndex={-1} className="min-w-0 shrink-0 truncate text-sm font-medium text-[var(--ink-hi)]">
           Estúdio
           {sessao && <span className="font-normal text-[var(--ink-lo)]"> · {sessao}</span>}
         </h1>
@@ -267,7 +269,10 @@ export function BarraDoEstudio({
             </AcaoDeTexto>
           </span>
         ) : (
-          <span>{mostrarVoltaAosAjustes ? 'Ensaio local · não está no ar.' : 'Ensaio local · nada está sendo transmitido.'}</span>
+          // Abaixo de lg não há "Entrar ao vivo": a faixa diz onde ele fica, em vez de só que não há live
+          <span className="py-2 text-center text-pretty">
+            {mostrarVoltaAosAjustes ? 'Ensaio local · não está no ar.' : 'Ensaio local · para entrar ao vivo, abra o estúdio num computador.'}
+          </span>
         )}
         {mostrarVoltaAosAjustes && (
           <AcaoDeTexto ref={botaoVoltarRef} tamanho="xs" sublinhada className="-mb-px min-h-11 shrink-0 whitespace-nowrap" onClick={onVoltarAosAjustes}>

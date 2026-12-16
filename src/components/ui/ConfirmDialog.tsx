@@ -66,11 +66,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             </Button>
           </>
         }
-      >
-        {/* O texto vive em `description`, no cabeçalho, ligado por
-            aria-describedby. O corpo fica vazio de propósito. */}
-        <span className="sr-only">{options?.description}</span>
-      </Modal>
+      />
     </ConfirmContext.Provider>
   );
 }

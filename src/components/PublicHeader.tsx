@@ -3,6 +3,7 @@ import { PwStreamLogo } from './PwStreamLogo';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 import { Menu } from './ui/Menu';
+import { PularParaOConteudo } from './ui/PularParaOConteudo';
 
 export type VisaoPublica = 'landing' | 'login' | 'register';
 
@@ -33,6 +34,7 @@ interface PublicHeaderProps {
 export function PublicHeader({ atual, onNavegar, onSecao }: PublicHeaderProps) {
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--line)] bg-[var(--bg)]/80 backdrop-blur-md">
+      <PularParaOConteudo />
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:gap-8 sm:px-6">
         <button
           type="button"
@@ -40,7 +42,13 @@ export function PublicHeader({ atual, onNavegar, onSecao }: PublicHeaderProps) {
           aria-label="PwStreamer, início"
           className="flex shrink-0 items-center cursor-pointer"
         >
-          <PwStreamLogo iconSize={28} textSize="sm" />
+          {/* Abaixo de 360 px o nome não cabe ao lado de "Criar conta" e do menu: fica o ícone */}
+          <span className="hidden min-[360px]:inline-flex">
+            <PwStreamLogo iconSize={28} textSize="sm" />
+          </span>
+          <span className="inline-flex min-[360px]:hidden">
+            <PwStreamLogo iconSize={28} showText={false} />
+          </span>
         </button>
 
         <nav aria-label="Seções do início" className="hidden items-center gap-6 md:flex">

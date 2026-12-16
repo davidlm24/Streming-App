@@ -62,8 +62,10 @@ export function PainelPreparo({
   canaisLigados,
   canaisProntos,
   impedimento,
+  falhaAoEntrar = null,
   noAr,
   onCanais,
+  onRevisarCanais,
   onAbrir,
   mesaDeCorte,
   falhaDaCamera,
@@ -85,9 +87,14 @@ export function PainelPreparo({
   canaisProntos: number;
   /** Por que "Entrar ao vivo" não age agora (o mesmo texto da barra), ou null. */
   impedimento: string | null;
+  /** Por que a última tentativa de entrar ao vivo não entrou, até a próxima. */
+  falhaAoEntrar?: string | null;
   /** Há uma transmissão em curso. */
   noAr: boolean;
+  /** O formulário de Canais: conectar ou consertar. */
   onCanais: () => void;
+  /** Quem vai receber a live, com os canais prontos. */
+  onRevisarCanais: () => void;
   /** Abre a ferramenta dos ajustes finos (Câmera ou Áudio). */
   onAbrir: (ferramenta: 'camera' | 'audio') => void;
   /** A mesa de corte (preview + Corte/Fusão) ligada — muda a explicação do fim. */
@@ -161,7 +168,7 @@ export function PainelPreparo({
                 : {
                     situacao: 'ok' as const,
                     frase: `${canaisLigados === 1 ? 'O canal ligado está pronto' : `Os ${canaisLigados} canais ligados estão prontos`}.`,
-                    acao: { rotulo: 'Ver', onClick: onCanais },
+                    acao: { rotulo: 'Ver', onClick: onRevisarCanais },
                   })}
           />
           <Item
@@ -170,11 +177,13 @@ export function PainelPreparo({
               ? { situacao: 'ok' as const, frase: 'No ar. "Encerrar transmissão", no alto, tira o programa dos canais.' }
               : impedimento
                 ? { situacao: 'atencao' as const, frase: `${impedimento} Até lá, o estúdio ensaia e grava neste computador.` }
-                : !microfone
-                  ? { situacao: 'atencao' as const, frase: 'Os canais estão prontos, mas sem microfone o público não vai ouvir você.' }
-                  : !camera
-                    ? { situacao: 'atencao' as const, frase: 'Os canais estão prontos, mas sem câmera o público vê só o seu nome.' }
-                    : { situacao: 'ok' as const, frase: 'Pronta. "Entrar ao vivo", no alto, leva o programa aos canais prontos.' })}
+                : falhaAoEntrar
+                  ? { situacao: 'atencao' as const, frase: `A última tentativa não entrou no ar: ${falhaAoEntrar} "Entrar ao vivo" tenta de novo.` }
+                  : !microfone
+                    ? { situacao: 'atencao' as const, frase: 'Os canais estão prontos, mas sem microfone o público não vai ouvir você.' }
+                    : !camera
+                      ? { situacao: 'atencao' as const, frase: 'Os canais estão prontos, mas sem câmera o público vê só o seu nome.' }
+                      : { situacao: 'ok' as const, frase: 'Pronta. "Entrar ao vivo", no alto, leva o programa aos canais prontos.' })}
           />
         </ul>
       </section>

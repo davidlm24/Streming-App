@@ -8,6 +8,7 @@ import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 
 import { InicioPublico } from './InicioPublico';
+import { limiteDeCanaisLigados } from '../lib/plans';
 
 /** Vite remove o ramo inteiro no build de produção. */
 const IS_DEV = import.meta.env.DEV;
@@ -52,7 +53,15 @@ const FRASE_DA_FALHA_AO_ENTRAR: Record<FalhaAoEntrar, string> = {
   outra: 'Não deu para entrar. Tente de novo.',
 };
 
-const fraseDaFalha = (err: unknown) => FRASE_DA_FALHA_AO_ENTRAR[err instanceof ErroAoEntrar ? err.motivo : 'outra'];
+const fraseDaFalha = (err: unknown) => {
+  const motivo = err instanceof ErroAoEntrar ? err.motivo : 'outra';
+  // A página carregou, então a internet de quem visita costuma estar bem: sem
+  // resposta com o navegador on-line, quem não respondeu foi o serviço de login
+  if (motivo === 'sem-conexao' && typeof navigator !== 'undefined' && navigator.onLine !== false) {
+    return 'O serviço de login não respondeu. Tente de novo em instantes.';
+  }
+  return FRASE_DA_FALHA_AO_ENTRAR[motivo];
+};
 
 interface AuthAndPricingProps {
   onAuthSuccess: (user: {
@@ -347,8 +356,7 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
               Criar conta
             </h1>
             <p className="mt-2 text-pretty text-sm text-[var(--ink-lo)]">
-              30&nbsp;dias grátis, sem cartão. O PwStreamer está em acesso antecipado: transmitir para os canais ainda
-              não está no&nbsp;ar.
+              30&nbsp;dias grátis, sem cartão. No teste, a live vai para até {limiteDeCanaisLigados('Free Trial')}&nbsp;canais ao mesmo tempo.
             </p>
 
             {avisos}

@@ -17,9 +17,13 @@ import { PlataformaIcone } from './ui/PlataformaIcone';
  * vista é a lista enviada (`onConfirmar` devolve exatamente esses canais), e
  * se ela mudar com o diálogo aberto, o botão pede para conferir de novo antes
  * de entrar.
+ *
+ * Em `revisao`, é a mesma lista sem a pergunta: o "Ver" dos canais no estúdio
+ * mostra quem vai receber, em vez de abrir o formulário de conectar canal.
  */
 export function ConfirmarAoVivo({
   aberto,
+  revisao = false,
   canais,
   planejadas,
   avisos,
@@ -29,6 +33,8 @@ export function ConfirmarAoVivo({
   onRevisarCanais,
 }: {
   aberto: boolean;
+  /** Só mostrar quem recebe, sem entrar ao vivo. */
+  revisao?: boolean;
   /** Os canais da conta, ao vivo: a confirmação acompanha cada mudança. */
   canais: Destination[];
   /** O que o webinar planejou; sem webinar (ou sem canais nele), não há comparação. */
@@ -49,7 +55,7 @@ export function ConfirmarAoVivo({
     // Só ao abrir: depois, a diferença entre `vista` e a assinatura atual é o aviso
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto]);
-  const mudou = aberto && vista !== assinatura;
+  const mudou = aberto && !revisao && vista !== assinatura;
   const n = resumo.recebem.length;
   const divergencia = fraseDaDivergencia(resumo);
   const extras = new Set(resumo.extras.map((e) => e.id));
@@ -66,21 +72,34 @@ export function ConfirmarAoVivo({
     <Modal
       isOpen={aberto}
       onClose={onCancelar}
-      title={n === 1 ? `Entrar ao vivo em ${resumo.recebem[0].nome}?` : `Entrar ao vivo em ${n} canais?`}
-      description={`O programa começa a ir para os canais abaixo assim que a conexão abrir.${direto ? '' : ' O que está no preview continua fora do ar até o corte.'}`}
+      title={revisao ? 'Quem recebe a live' : n === 1 ? `Entrar ao vivo em ${resumo.recebem[0].nome}?` : `Entrar ao vivo em ${n} canais?`}
+      description={
+        revisao
+          ? 'Os canais que vão receber o programa quando você entrar ao vivo.'
+          : `O programa começa a ir para os canais abaixo assim que a conexão abrir.${direto ? '' : ' O que está no preview continua fora do ar até o corte.'}`
+      }
       size="lg"
       footer={
-        <>
-          <Button variant="ghost" onClick={onCancelar}>
-            Cancelar
-          </Button>
-          <Button variant="ghost" onClick={onRevisarCanais}>
-            Revisar canais
-          </Button>
-          <Button onClick={confirmar} disabled={n === 0}>
-            {mudou ? 'Conferir a nova lista' : avisos.length || (resumo.temPlano && !resumo.confere) ? 'Entrar mesmo assim' : 'Entrar ao vivo'}
-          </Button>
-        </>
+        revisao ? (
+          <>
+            <Button variant="ghost" onClick={onRevisarCanais}>
+              Configurar canais
+            </Button>
+            <Button onClick={onCancelar}>Fechar</Button>
+          </>
+        ) : (
+          <>
+            <Button variant="ghost" onClick={onCancelar}>
+              Cancelar
+            </Button>
+            <Button variant="ghost" onClick={onRevisarCanais}>
+              Revisar canais
+            </Button>
+            <Button onClick={confirmar} disabled={n === 0}>
+              {mudou ? 'Conferir a nova lista' : avisos.length || (resumo.temPlano && !resumo.confere) ? 'Entrar mesmo assim' : 'Entrar ao vivo'}
+            </Button>
+          </>
+        )
       }
     >
       {mudou && (
@@ -90,7 +109,7 @@ export function ConfirmarAoVivo({
         </p>
       )}
 
-      <h3 className="text-xs font-medium text-[var(--ink-dim)]">Vão receber a live</h3>
+      <h3 className="text-xs font-medium text-[var(--ink-dim)]">{revisao ? 'Vão receber' : 'Vão receber a live'}</h3>
       {n === 0 ? (
         <p className="mt-2 text-sm text-[var(--ink-hi)]">Nenhum canal ligado está pronto.</p>
       ) : (
@@ -126,10 +145,10 @@ export function ConfirmarAoVivo({
         </>
       )}
 
-      {(divergencia || avisos.length > 0) && (
+      {(divergencia || (!revisao && avisos.length > 0)) && (
         <div className="mt-4 space-y-1.5 text-sm text-[var(--ink-hi)] text-pretty">
           {divergencia && <p>{divergencia}</p>}
-          {avisos.map((a) => (
+          {!revisao && avisos.map((a) => (
             <p key={a}>{a}</p>
           ))}
         </div>

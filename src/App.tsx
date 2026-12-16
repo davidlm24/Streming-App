@@ -5,6 +5,7 @@ import { AppHeader, type VisaoDoApp } from './components/AppHeader';
 import type { MudancaNoCanal, SituacaoDoCanal } from './components/CanaisPagina';
 import { rotuloDoHorario } from './lib/horario';
 import { AuthAndPricing } from './components/AuthAndPricing';
+import { PaginaNaoEncontrada, enderecoConhecido } from './components/PaginaNaoEncontrada';
 import { desligarEntradaAutomatica, entrarSozinho } from './lib/loginDeDesenvolvimento';
 
 import { Destination, Comment } from './types';
@@ -14,6 +15,7 @@ import { useToast } from './components/ui/Toast';
 import { limiteDeCanaisLigados, getPlan } from './lib/plans';
 import { cabeLigado } from './lib/canais';
 import { COR_PADRAO } from './lib/graficos';
+import { focarNoConteudo } from './components/ui/PularParaOConteudo';
 import {
   ErroAoSalvar,
   sairDaConta,
@@ -192,6 +194,19 @@ export default function App() {
   }, []);
 
   const [currentView, setCurrentView] = useState<VisaoDoApp>('dashboard');
+  // Ao sair do estúdio, o botão que o abriu já não existe e o foco caía no <body>:
+  // ele vai para o título da tela de volta. Compara com a vista anterior de
+  // verdade (não com uma flag de montagem, que o StrictMode dispara à toa).
+  const vistaAnterior = useRef<VisaoDoApp>(currentView);
+  useEffect(() => {
+    const anterior = vistaAnterior.current;
+    vistaAnterior.current = currentView;
+    if (anterior !== 'studio' || currentView === 'studio') return;
+    const id = window.requestAnimationFrame(() => {
+      if (!document.activeElement || document.activeElement === document.body) focarNoConteudo();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [currentView]);
 
   // Handle direct URL route navigation for /admin or #admin
   useEffect(() => {
@@ -625,6 +640,9 @@ export default function App() {
       </Suspense>
     );
   }
+
+  // Um endereço que o app não conhece diz isso, com ou sem conta, em vez de abrir o início calado
+  if (!enderecoConhecido(window.location.pathname)) return <PaginaNaoEncontrada />;
 
   if (!user) {
     return (
