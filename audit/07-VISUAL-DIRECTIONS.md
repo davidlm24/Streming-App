@@ -67,6 +67,6 @@ Feedback on A–C, 16 December: the colour palette did not please, B's squarer s
 - The presenter and guest are drawn silhouettes, standing in for real camera pictures.
 - Checked by looking at the rendered canvas in Chromium at desktop width. The phone dashboards and two of the phone homepages were checked only at overview scale. Contrast was chosen from the token pairs the repository already verifies, and was not measured again.
 
-## Next
+## Decision
 
-Pick one direction, or name the parts to combine. Step 3 then applies it to the shared primitives and tokens and documents both workspace themes and the console.
+**Direction D was chosen on 16 December 2026.** Step 3 applies it to the shared primitives and tokens and documents both workspace themes and the console. The landing page tools are in [08-LANDING-TOOLS.md](08-LANDING-TOOLS.md).

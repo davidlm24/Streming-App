@@ -220,6 +220,16 @@
    "title": "D · Estúdio · celular",
    "page": "direcoes"
   },
+  "D-Demo.dc.html": {
+   "x": 1520,
+   "y": 13100,
+   "w": 1440,
+   "h": 1060,
+   "title": "D · Demonstração interativa (landing)",
+   "page": "direcoes",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Palco.dc.html": {
    "x": 0,
    "y": 0,
@@ -262,6 +272,7 @@
   "D-Inicio-celular.dc.html",
   "D-Painel-celular.dc.html",
   "D-Estudio-celular.dc.html",
+  "D-Demo.dc.html",
   "Palco.dc.html",
   "Palco2.dc.html"
  ],
