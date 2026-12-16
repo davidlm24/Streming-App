@@ -1,3 +1,4 @@
+import type React from 'react';
 import { MicOff, UserPlus } from 'lucide-react';
 import type { PessoaDaSala } from '../lib/sala/malha';
 import { useModoDireto } from '../context/ModoDaMesa';
@@ -5,11 +6,12 @@ import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 
 /**
- * O trilho da sala, na borda esquerda do console (como a coluna das
- * referências, mas de GENTE): quem está na chamada, começando por quem
- * opera. Clicar num convidado o põe no palco ou o tira — a conversa continua
- * de qualquer jeito; palco é quem entra nas cenas. Só existe em telas
- * largas: no celular as pessoas moram na ferramenta Sala.
+ * A faixa da sala, sob o palco (direção D): quem está na chamada, começando
+ * por quem opera. Era uma coluna na borda esquerda; virou faixa para o
+ * console ter duas colunas e o palco ganhar a largura. Clicar num convidado
+ * o põe no palco ou o tira — a conversa continua de qualquer jeito; palco é
+ * quem entra nas cenas. Só existe em telas largas: no celular as pessoas
+ * moram na ferramenta Pessoas.
  */
 interface TrilhoDaSalaProps {
   /** A câmera de quem opera, para o tile "Você". */
@@ -29,9 +31,9 @@ interface TrilhoDaSalaProps {
   onAbrirSala: () => void;
 }
 
-function Miniatura({ stream, semVideo, inicial }: { stream: MediaStream | null; semVideo: boolean; inicial: string }) {
+function Miniatura({ stream, semVideo, inicial, children }: { stream: MediaStream | null; semVideo: boolean; inicial: string; children?: React.ReactNode }) {
   return (
-    <span className="block aspect-video w-full overflow-hidden rounded-lg bg-[var(--stage)]">
+    <span className="relative block aspect-video w-28 overflow-hidden rounded-lg bg-[var(--stage)]">
       {stream && !semVideo ? (
         <video
           ref={(el) => {
@@ -45,6 +47,12 @@ function Miniatura({ stream, semVideo, inicial }: { stream: MediaStream | null; 
       ) : (
         <span aria-hidden="true" className="flex h-full w-full items-center justify-center text-sm font-medium text-[var(--ink-lo)]">
           {inicial}
+        </span>
+      )}
+      {/* O nome sobre a imagem, como numa chamada: a faixa fica baixa e o palco fica com a altura */}
+      {children && (
+        <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-1 pt-3 text-xs text-white">
+          {children}
         </span>
       )}
     </span>
@@ -66,24 +74,19 @@ export function TrilhoDaSala({
   const direto = useModoDireto();
   const lugares = Math.max(0, limiteDePessoas - 1 - noPalco.length);
   return (
-    <aside aria-label="Pessoas na chamada" className="hidden w-36 min-h-0 shrink-0 flex-col gap-3 overflow-y-auto border-r border-[var(--line)] bg-[var(--surface)] p-2.5 lg:flex">
-      <Button variant="ghost" size="sm" icon={<UserPlus size={14} aria-hidden="true" />} onClick={onConvidar} className="w-full">
-        Convidar
-      </Button>
-
+    <aside aria-label="Pessoas na chamada" className="hidden shrink-0 items-center gap-3 overflow-x-auto border-t border-[var(--line)] px-4 py-2.5 lg:flex">
       {/* Quem opera abre a fila: a câmera dele está sempre nas cenas */}
-      <div>
-        <Miniatura stream={localStream} semVideo={cameraDesligada} inicial={nome.charAt(0).toUpperCase() || 'V'} />
-        <p className="mt-1 flex items-center gap-1 text-xs text-[var(--ink)]">
+      <div className="shrink-0 p-1">
+        <Miniatura stream={localStream} semVideo={cameraDesligada} inicial={nome.charAt(0).toUpperCase() || 'V'}>
           <span className="truncate">Você</span>
-          {mudo && <MicOff size={12} aria-label="mudo" className="shrink-0 text-[var(--ink-lo)]" />}
-        </p>
+          {mudo && <MicOff size={12} aria-label="mudo" className="shrink-0" />}
+        </Miniatura>
       </div>
 
       {pessoas.length === 0 ? (
-        <p className="text-pretty text-xs text-[var(--ink-lo)]">Convide alguém: quem abrir o link entra aqui.</p>
+        <p className="max-w-56 shrink-0 text-pretty text-xs text-[var(--ink-lo)]">Convide alguém: quem abrir o link entra aqui.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="flex shrink-0 gap-2">
           {pessoas.map((p) => {
             const estaNoPalco = noPalco.includes(p.id);
             const semLugar = !estaNoPalco && lugares === 0;
@@ -103,16 +106,15 @@ export function TrilhoDaSala({
                           ? `Pôr ${p.nome} no programa agora (a cena muda para a Grade)`
                           : `Pôr ${p.nome} no palco (entra na Grade, no preview)`
                   }
-                  className={`relative block w-full rounded-xl p-1 text-left transition-colors duration-150 ${
-                    estaNoPalco ? 'bg-[var(--sel)] shadow-[var(--shadow-ctl)]' : 'hover:bg-[var(--panel)]'
+                  className={`relative block rounded-xl p-1 text-left outline-offset-2 transition-colors duration-150 ${
+                    estaNoPalco ? 'bg-[var(--sel)] ring-1 ring-[var(--sel-line)]' : 'hover:bg-[var(--panel)]'
                   } ${semLugar ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
                 >
-                  <Miniatura stream={p.camera} semVideo={!!p.semVideo} inicial={p.nome.charAt(0).toUpperCase()} />
-                  <span className="mt-1 flex items-center gap-1 text-xs text-[var(--ink)]">
+                  <Miniatura stream={p.camera} semVideo={!!p.semVideo} inicial={p.nome.charAt(0).toUpperCase()}>
                     <span className="truncate">{p.nome}</span>
-                    {p.mudo && <MicOff size={12} aria-label="mudo" className="shrink-0 text-[var(--ink-lo)]" />}
-                  </span>
-                  <span className={`block text-xs ${estaNoPalco ? 'text-[var(--acento)]' : 'text-[var(--ink-lo)]'}`}>{estaNoPalco ? 'No palco' : 'Na conversa'}</span>
+                    {p.mudo && <MicOff size={12} aria-label="mudo" className="shrink-0" />}
+                  </Miniatura>
+                  <span className={`mt-1 block text-xs ${estaNoPalco ? 'font-medium text-[var(--ink-hi)]' : 'text-[var(--ink-lo)]'}`}>{estaNoPalco ? 'No palco' : 'Na conversa'}</span>
                 </button>
               </li>
             );
@@ -120,9 +122,14 @@ export function TrilhoDaSala({
         </ul>
       )}
 
-      <AcaoDeTexto tamanho="xs" sublinhada onClick={onAbrirSala} className="mt-auto min-h-8 shrink-0">
-        Abrir a sala
-      </AcaoDeTexto>
+      <span className="ml-auto flex shrink-0 items-center gap-3">
+        <AcaoDeTexto tamanho="xs" sublinhada onClick={onAbrirSala} className="min-h-11">
+          Abrir a sala
+        </AcaoDeTexto>
+        <Button variant="ghost" size="sm" icon={<UserPlus size={14} aria-hidden="true" />} onClick={onConvidar}>
+          Convidar
+        </Button>
+      </span>
     </aside>
   );
 }

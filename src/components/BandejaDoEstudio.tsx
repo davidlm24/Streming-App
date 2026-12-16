@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Camera, CameraOff, ChevronDown, Circle, CircleAlert, Grid3x3, Mic, MicOff, MonitorUp, MonitorX, Square, UserPlus } from 'lucide-react';
+import { Camera, CameraOff, ChevronDown, Circle, CircleAlert, Grid3x3, Mic, MicOff, MonitorUp, MonitorX, QrCode, Square, UserPlus } from 'lucide-react';
 import { formatarTempo } from '../lib/graficos';
 import { MedidorDeAudio } from './MedidorDeAudio';
 import { Button } from './ui/Button';
@@ -28,6 +28,10 @@ interface BandejaDoEstudioProps {
   onAlternarGravacao: () => void;
   /** Copia o link da sala de convidados (a pílula é o lugar mais à mão de convidar). */
   onConvidar: () => void;
+  /** O atalho da oferta: abre o editor do QR code, em Personalizar. */
+  onOferta: () => void;
+  /** A oferta está no programa agora. */
+  ofertaNoPrograma: boolean;
   /** Não há trilha viva do aparelho (o navegador não liberou, não existe, outro programa o prendeu). */
   microfoneIndisponivel: boolean;
   cameraIndisponivel: boolean;
@@ -135,6 +139,8 @@ export function BandejaDoEstudio({
   gravandoSemSom,
   onAlternarGravacao,
   onConvidar,
+  onOferta,
+  ofertaNoPrograma,
   microfoneIndisponivel,
   cameraIndisponivel,
   onAparelhoIndisponivel,
@@ -268,6 +274,17 @@ export function BandejaDoEstudio({
       <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
 
       {/* Convidar à mão, como nas referências: copia o link da sala; a ferramenta Sala tem o resto */}
+      <Button
+        variant="ghost"
+        title={ofertaNoPrograma ? 'Oferta no programa: abrir o editor do QR code' : 'Oferta: abrir o editor do QR code'}
+        aria-pressed={ofertaNoPrograma}
+        onClick={onOferta}
+        icon={<QrCode size={16} aria-hidden="true" />}
+        // No celular a bandeja não cabe mais um botão; lá a oferta fica a um toque, em Personalizar
+        className={`${CONTROLE} max-sm:hidden`}
+      >
+        <Palavra>{ofertaNoPrograma ? 'Oferta no programa' : 'Oferta'}</Palavra>
+      </Button>
       <Button
         variant="ghost"
         title="Convidar para a sala (copia o link)"
