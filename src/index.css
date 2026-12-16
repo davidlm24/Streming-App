@@ -813,3 +813,32 @@ html { scrollbar-gutter: stable; }
     min-width: 44px;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SITE PÚBLICO (fase 6 do redesenho)
+   As seções sobem ao entrar na tela, pela própria rolagem (CSS scroll-driven:
+   sem JavaScript, no compositor). Sem suporte, ou com reduzir movimento,
+   elas já estão no lugar. O Firefox só roda a animação com duração não zero.
+   ══════════════════════════════════════════════════════════════════════════ */
+@keyframes revelar {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .revelar {
+      animation: revelar 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+/* Nos exemplos do site, um botão fantasma ligado (aria-pressed) fica no
+   branco da seleção D, como os controles ligados do estúdio */
+.site .btn--ghost[aria-pressed="true"] {
+  background: var(--sel);
+  color: var(--sel-ink);
+  border-color: var(--sel-line);
+}

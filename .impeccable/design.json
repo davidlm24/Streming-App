@@ -343,9 +343,9 @@
         "purpose": "O único movimento de entrada no conteúdo da casca: chip de canal recém-conectado, uma vez, motion-safe."
       },
       {
-        "name": "contorno-da-captura",
-        "value": "left, top, width, height, opacity 300ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "O único movimento do site público: o contorno desliza entre as regiões da captura do Painel e some no lugar. Só com pointerType mouse; a pista na legenda só com pointer-fine; prefers-reduced-motion zera pela regra global."
+        "name": "vitrine-do-inicio",
+        "value": "palco 450ms cubic-bezier(0.16, 1, 0.3, 1); painéis 220ms fade + 8px; .revelar 24px por animation-timeline: view()",
+        "purpose": "O movimento do site público: as demonstrações respondem ao que a pessoa aciona e as seções sobem ao entrar na tela. Motion só no pedaço do início; prefers-reduced-motion corta tudo (MotionConfig com duração zero; .revelar só com no-preference)."
       },
       {
         "name": "modal-enter",
@@ -615,13 +615,13 @@
     "publicSite": {
       "source": "src/components/InicioPublico.tsx, src/components/AuthAndPricing.tsx, src/components/PublicHeader.tsx",
       "column": "max-w-6xl, px 16px (24px a partir de sm), base 96px; a mesma do cabeçalho e do rodapé",
-      "hero": "grade de 12 colunas a partir de lg: 5 de texto, 7 da captura, centradas, gap 48px (40px empilhadas); topo 48px (64px a partir de sm)",
-      "sectionGap": "64px entre seções, cada uma aberta por linha de 1px e 24px até o título",
-      "jaFuncionaEmBreve": "duas colunas a partir de md, gap 48px, cada uma com lista divide-y; empilhada, a segunda abre com a própria linha 40px abaixo",
-      "planos": "4 + 8 colunas a partir de lg; ListaDePlanos com semLinhaInicial e -mt-4 (subida 16px) em lg; abaixo de lg a lista ganha a linha de cima de volta",
-      "fecho": "em linha a partir de sm: título e frase à esquerda, primário lg à direita",
+      "hero": "centrado, título text-4xl/6xl/7xl com tracking -0.045em, frase text-lg, duas ações lg; a demonstração do estúdio 40px abaixo, na largura do conteúdo (max-w-6xl)",
+      "sectionGap": "112px entre seções (144px a partir de sm), cada uma aberta pela cabeça de seção: rótulo, título e frase de apoio",
+      "jaFuncionaEmBreve": "saiu na fase 6: cada recurso virou uma seção com demonstração",
+      "planos": "cabeça de seção, seletor de período e ListaDePlanos com semLinhaInicial sob uma linha",
+      "fecho": "centrado: título text-4xl/5xl, frase, \"Começar grátis\" lg e \"Já tenho conta\" em texto",
       "contas": "Entrar e Criar conta numa coluna max-w-sm (384px), topo 48px (64px a partir de sm)",
-      "primario": "\"Criar conta\" lg no herói e no fecho: a mesma ação, nunca no mesmo viewport. No cabeçalho, fantasma; \"Entrar\" é ação de texto.",
+      "primario": "\"Começar grátis\" lg no herói e no fecho; no cabeçalho, \"Criar conta\" fantasma e \"Entrar\" em texto (no celular, no menu)",
       "captura": {
         "file": "src/assets/site/painel-exemplo.png (1280 × 912), proveniência embutida no PNG",
         "scope": "data-surface=\"console\": moldura e contorno escuros também no tema claro",
@@ -933,7 +933,7 @@
       "name": "Captura do Painel com contorno",
       "kind": "custom",
       "refersTo": "capture-frame",
-      "description": "A única imagem do site: captura real do Painel no escopo console, com legenda que diz \"dados de exemplo\". O contorno de 2px em --ink-hi desliza entre regiões (300ms, cubic-bezier(0.16,1,0.3,1)) e escurece o resto, só com mouse.",
+      "description": "Saiu na fase 6 (o início virou a vitrine com demonstrações em src/components/site/). Fica registrado como histórico: a captura real do Painel com contorno sob o mouse, que só funcionava com mouse.",
       "html": "<figure class=\"ds-cap\"><div class=\"ds-cap-f\" data-surface=\"console\"><div class=\"ds-cap-img\" role=\"img\" aria-label=\"Captura do Painel com dados de exemplo\"></div><div class=\"ds-cap-c\" aria-hidden=\"true\"></div></div><figcaption class=\"ds-cap-l\">O Painel de verdade, com dados de exemplo.<span class=\"ds-cap-pista\"> Passe o mouse em “Já funciona”, abaixo, para ver cada parte nele.</span></figcaption></figure>",
       "css": ".ds-cap { margin: 0; max-width: 560px; font-family: Poppins, system-ui, sans-serif; } .ds-cap-f { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--line, #30363B); } .ds-cap-img { aspect-ratio: 1280 / 912; background: #0A0B0C; } .ds-cap-c { position: absolute; left: 11.2%; top: 48.8%; width: 77.6%; height: 14.1%; border-radius: 12px; outline: 2px solid var(--ink-hi, #F0F5F9); box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55); opacity: 0; pointer-events: none; transition: left 300ms cubic-bezier(0.16, 1, 0.3, 1), top 300ms cubic-bezier(0.16, 1, 0.3, 1), width 300ms cubic-bezier(0.16, 1, 0.3, 1), height 300ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-cap:hover .ds-cap-c { opacity: 1; } .ds-cap-l { margin-top: 12px; font-size: 12px; line-height: 16px; color: var(--ink-lo, #BEC7D1); text-wrap: pretty; } .ds-cap-pista { display: none; } @media (pointer: fine) { .ds-cap-pista { display: inline; } } @media (prefers-reduced-motion: reduce) { .ds-cap-c { transition: none; } }"
     },
@@ -1016,7 +1016,7 @@
   ],
   "narrative": {
     "northStar": "O Lançador",
-    "overview": "Direção D, \"Preto limpo\" (dezembro de 2026): a rampa azul-marinho virou um preto neutro na mesma luminância, os papéis desceram um degrau, a seleção é branca e neutra, a marca como tinta mora em --acento, os raios ficaram mais retos (controles 10px, campos e menus 12px, diálogos 16px) e a casca ganhou o brilho de canto; o estúdio usa os mesmos papéis da casca escura. A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é \"Entrar no estúdio\". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Poppins e em quatro tamanhos. A estrutura é feita de linhas de 1px.\n\nA cor é escassa de propósito. O azul da marca preenche só o botão da ação da tela, e o vermelho do tally pertence ao ar (e, como texto, às ações que apagam algo). Todo o resto, inclusive os estados \"ligado\", \"selecionado\" e \"atual\", sobe ou desce na rampa neutra. O estado é dito por ícone e palavra, e não por matiz. A rampa foi gerada com luminância casada contra o cinza neutro, e por isso o marinho não custa contraste.\n\nO site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é \"Criar conta\", a única imagem é uma captura real do Painel, e o que ainda não está no ar é dito em \"Em breve\", em palavras, sem promessa.\n\nA densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo ([data-surface=\"console\"]), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies e as linhas dele vão num marinho próprio (nv-*), mais escuro que a rampa e com um tom discreto de azul, para o console ler como a sala escura do produto e não como grafite; o palco continua preto.\n\nO estúdio é uma mesa de corte para montar e ensaiar o programa, na geometria dos consoles de referência: o programa grande com os controles da captura logo abaixo, o preview sob eles com as cenas em ícones, o Corte e a Fusão na caixa do próximo corte, e o chat e as ferramentas à direita. Escolher uma cena a leva ao preview; \"Corte\" ou \"Fusão\" leva o preview ao programa. Convidados entram por um link de sala, como numa chamada, e vão ao ar pela cena Grade. O ar existe: \"Entrar ao vivo\" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o estúdio ganha cor, o carmim do tally no programa, do selo \"Ao vivo\" e de \"Encerrar transmissão\" (Regra do Ar). Fora do ar, nenhuma cor, e a bandeja diz em palavras que nada está sendo transmitido. O relatório e a telemetria ficam para depois; a gravação é local, um arquivo baixado neste computador.",
+    "overview": "Direção D, \"Preto limpo\" (dezembro de 2026): a rampa azul-marinho virou um preto neutro na mesma luminância, os papéis desceram um degrau, a seleção é branca e neutra, a marca como tinta mora em --acento, os raios ficaram mais retos (controles 10px, campos e menus 12px, diálogos 16px) e a casca ganhou o brilho de canto; o estúdio usa os mesmos papéis da casca escura. A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é \"Entrar no estúdio\". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Poppins e em quatro tamanhos. A estrutura é feita de linhas de 1px.\n\nA cor é escassa de propósito. O azul da marca preenche só o botão da ação da tela, e o vermelho do tally pertence ao ar (e, como texto, às ações que apagam algo). Todo o resto, inclusive os estados \"ligado\", \"selecionado\" e \"atual\", sobe ou desce na rampa neutra. O estado é dito por ícone e palavra, e não por matiz. A rampa foi gerada com luminância casada contra o cinza neutro, e por isso o marinho não custa contraste.\n\nO site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é \"Começar grátis\" (criar a conta), e o produto aparece funcionando, em demonstrações da interface com dados de exemplo que dizem ser demonstração (Vitrine do início).\n\nA densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo ([data-surface=\"console\"]), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies e as linhas dele vão num marinho próprio (nv-*), mais escuro que a rampa e com um tom discreto de azul, para o console ler como a sala escura do produto e não como grafite; o palco continua preto.\n\nO estúdio é uma mesa de corte para montar e ensaiar o programa, na geometria dos consoles de referência: o programa grande com os controles da captura logo abaixo, o preview sob eles com as cenas em ícones, o Corte e a Fusão na caixa do próximo corte, e o chat e as ferramentas à direita. Escolher uma cena a leva ao preview; \"Corte\" ou \"Fusão\" leva o preview ao programa. Convidados entram por um link de sala, como numa chamada, e vão ao ar pela cena Grade. O ar existe: \"Entrar ao vivo\" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o estúdio ganha cor, o carmim do tally no programa, do selo \"Ao vivo\" e de \"Encerrar transmissão\" (Regra do Ar). Fora do ar, nenhuma cor, e a bandeja diz em palavras que nada está sendo transmitido. O relatório e a telemetria ficam para depois; a gravação é local, um arquivo baixado neste computador.",
     "keyCharacteristics": [
       "Uma ação colorida por tela; o resto em tinta neutra.",
       "Vermelho = ar. Não entra em gráfico, em alerta, em erro de campo nem em decoração.",
@@ -1024,7 +1024,7 @@
       "Poppins em text-xs, text-sm, text-base e text-3xl; mono tabular só para medidas.",
       "Estado por ícone + texto, sempre com o nome acessível completo.",
       "Três escopos de tema sobre a mesma rampa: escuro (padrão), claro e console, que troca as superfícies e as linhas pelo marinho fechado (nv-*).",
-      "Um único momento de movimento por página. Na casca, o chip de um canal recém-conectado entra deslizando uma vez; no site público, o contorno desliza sobre a captura do Painel; no estúdio, o programa que sai some na fusão. Diálogos entram só pela primitiva Modal.",
+      "Movimento só onde ele explica. Na casca, o chip de um canal recém-conectado entra deslizando uma vez; no site público, as demonstrações respondem ao que a pessoa aciona (Motion, só no pedaço do início) e as seções sobem ao entrar na tela (CSS scroll-driven); no estúdio, o programa que sai some na fusão. Diálogos entram só pela primitiva Modal.",
       "No estúdio, o preview mostra exatamente o que o corte leva, e nada que não iria ao ar fica sobre a imagem."
     ],
     "rules": [
@@ -1104,8 +1104,8 @@
         "section": "components"
       },
       {
-        "name": "Regra da Captura de Verdade",
-        "body": "O site mostra o produto só por captura real do app, nunca por ilustração, espaço reservado ou tela montada. Os dados de exemplo são ditos na legenda. As datas na captura são absolutas (\"sábado, 14 de novembro\"), nunca \"Hoje\" ou \"Amanhã\", que num raster viram mentira no dia seguinte (Regra do Horário Derivado). A proveniência vai embutida no PNG (commit, janela, escala, tema e dados). Ao refazer a captura, as REGIOES do contorno são medidas de novo.",
+        "name": "Regra da Demonstração Dita",
+        "body": "O site mostra o produto por capturas reais ou por demonstrações da interface com dados de exemplo, e cada uma diz o que é (\"Demonstração: nada sai desta página.\"). Nunca números de uso, depoimentos ou integrações que não existem. O que a demonstração faz, o produto faz; o que ela simula (a entrada ao vivo, a gravação) é dito como simulação.",
         "section": "components"
       },
       {

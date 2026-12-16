@@ -1,33 +1,39 @@
+import { Menu as IconeDoMenu } from 'lucide-react';
 import { PwStreamLogo } from './PwStreamLogo';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
+import { Menu } from './ui/Menu';
 
 export type VisaoPublica = 'landing' | 'login' | 'register';
+
+/** As seções do início que o cabeçalho alcança. */
+export type SecaoDoInicio = 'produto' | 'recursos' | 'planos';
+
+const SECOES: { id: SecaoDoInicio; rotulo: string }[] = [
+  { id: 'produto', rotulo: 'Produto' },
+  { id: 'recursos', rotulo: 'Recursos' },
+  { id: 'planos', rotulo: 'Planos' },
+];
 
 interface PublicHeaderProps {
   /** A tela aberta: a ação que leva a ela sai do cabeçalho. */
   atual: VisaoPublica;
   onNavegar: (visao: VisaoPublica) => void;
-  /** Leva à seção de planos do início. */
-  onPlanos: () => void;
+  /** Leva a uma seção do início (de qualquer tela pública). */
+  onSecao: (secao: SecaoDoInicio) => void;
 }
 
 /**
- * Cabeçalho do site público, no desenho do cabeçalho do app: barra de 56px
- * sobre o fundo da página, com uma linha embaixo.
- *
- * Eram três destinos em pílulas (Início, Recursos, Planos) e um botão azul
- * de criar conta disputando cor com o herói. A página de Recursos saiu (o
- * início diz o que já funciona e o que vem), o logo leva ao início e
- * "Criar conta" fica fantasma aqui: a cor é da ação da tela.
- *
- * Cabe inteiro a 375px, então não há menu de celular; "Planos" some abaixo
- * de `sm`, onde a seção fica logo ali, rolando.
+ * Cabeçalho do site público (direção D): fixo no alto, translúcido, com as
+ * seções do início (Produto, Recursos, Planos) à esquerda e as duas portas
+ * da conta à direita — "Entrar" em texto e "Criar conta" em botão, para não
+ * se confundirem. No celular as seções vão para um menu compacto, com os
+ * mesmos destinos, e "Entrar" vai junto: à vista fica "Criar conta".
  */
-export function PublicHeader({ atual, onNavegar, onPlanos }: PublicHeaderProps) {
+export function PublicHeader({ atual, onNavegar, onSecao }: PublicHeaderProps) {
   return (
-    <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--line)] bg-[var(--bg)]/80 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:gap-8 sm:px-6">
         <button
           type="button"
           onClick={() => onNavegar('landing')}
@@ -37,23 +43,41 @@ export function PublicHeader({ atual, onNavegar, onPlanos }: PublicHeaderProps) 
           <PwStreamLogo iconSize={28} textSize="sm" />
         </button>
 
-        <nav aria-label="Principal" className="ml-auto flex items-center gap-5">
-          <span className="hidden sm:inline-flex">
-            <AcaoDeTexto onClick={onPlanos} className="min-h-11">
-              Planos
+        <nav aria-label="Seções do início" className="hidden items-center gap-6 md:flex">
+          {SECOES.map((s) => (
+            <AcaoDeTexto key={s.id} onClick={() => onSecao(s.id)} className="min-h-11">
+              {s.rotulo}
             </AcaoDeTexto>
-          </span>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-4 sm:gap-5">
           {atual !== 'login' && (
-            <AcaoDeTexto onClick={() => onNavegar('login')} className="min-h-11">
-              Entrar
-            </AcaoDeTexto>
+            <span className="hidden sm:inline-flex">
+              <AcaoDeTexto onClick={() => onNavegar('login')} className="min-h-11">
+                Entrar
+              </AcaoDeTexto>
+            </span>
           )}
           {atual !== 'register' && (
-            <Button variant="ghost" onClick={() => onNavegar('register')} className="min-h-11">
+            <Button variant="ghost" onClick={() => onNavegar('register')} className="min-h-11 whitespace-nowrap">
               Criar conta
             </Button>
           )}
-        </nav>
+          <span className="md:hidden">
+            <Menu
+              rotulo="Menu do site"
+              // No celular "Entrar" mora aqui, com as seções: o cabeçalho só tem lugar para "Criar conta"
+              itens={[
+                ...SECOES.map((s) => ({ rotulo: s.rotulo, onSelect: () => onSecao(s.id) })),
+                ...(atual !== 'login' ? [{ rotulo: 'Entrar', onSelect: () => onNavegar('login') }] : []),
+              ]}
+              alinhar="direita"
+              classeDoGatilho="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[var(--ink-hi)] hover:bg-[var(--panel)] cursor-pointer"
+              gatilho={<IconeDoMenu size={20} aria-hidden="true" />}
+            />
+          </span>
+        </div>
       </div>
     </header>
   );
