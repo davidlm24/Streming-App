@@ -494,6 +494,19 @@ export default function App() {
     setCanalDoModalDeCanais(id);
     setIsAddChannelsModalOpen(true);
   };
+  // O webinar do estúdio é lido da lista assinada pelo id: um título editado
+  // noutra aba chega, e um webinar excluído com o estúdio aberto não é
+  // trocado por outro em silêncio (fica o título, sem canais planejados)
+  const webinarAtual = webinarNoEstudio ? webinars.find((w) => w.id === webinarNoEstudio.id) : undefined;
+  const webinarDoEstudio = webinarNoEstudio
+    ? {
+        id: webinarNoEstudio.id,
+        title: webinarAtual?.title ?? webinarNoEstudio.title,
+        channels: webinarAtual?.channels,
+        removido: situacaoDosWebinars.fonte === 'banco' && !webinarAtual,
+      }
+    : undefined;
+
   const entrarNoEstudio = (webinar?: { id: string; title: string }) => {
     setWebinarNoEstudio(webinar ? { id: webinar.id, title: webinar.title } : undefined);
     setCurrentView('studio');
@@ -620,7 +633,7 @@ export default function App() {
             usuario={{ uid: user.uid, name: user.name }}
             limiteDePessoas={getPlan(user.plan)?.participantes ?? 3}
             contaSemPlano={Boolean(user.isExpired)}
-            webinar={webinarNoEstudio}
+            webinar={webinarDoEstudio}
             canais={destinations}
             onCanais={() => setIsAddChannelsModalOpen(true)}
             onSair={() => setCurrentView('dashboard')}
