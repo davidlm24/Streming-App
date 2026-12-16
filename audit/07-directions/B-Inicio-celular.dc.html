@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>B · Início do site no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111315}
+button{font:inherit;cursor:pointer}
+a{color:#BEC7D1;text-decoration:none}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; background: #111315; color: #D9E1EA; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="bm-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol>
+  <symbol id="bm-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></symbol>
+</svg>
+
+<header style="height: 56px; padding: 0 12px 0 16px; display: flex; align-items: center; gap: 10px; background: #181B1F; border-bottom: 1px solid #30363B">
+  <svg width="26" height="26" viewBox="0 0 100 100" fill="none" aria-hidden="true"><defs><linearGradient id="bm-lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4683E0"></stop><stop offset="0.5" stop-color="#9669F2"></stop><stop offset="1" stop-color="#EC407A"></stop></linearGradient></defs><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#111827" stroke="url(#bm-lg)" stroke-width="4" stroke-linejoin="round"></path><path d="M44 38 62 50 44 62z" fill="url(#bm-lg)" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+  <div style="font-family: Poppins, Inter, sans-serif; font-weight: 900; font-size: 18px; letter-spacing: -0.02em; color: #F0F5F9">Pw<span style="background: linear-gradient(90deg, #4683E0, #9669F2, #EC407A); -webkit-background-clip: text; background-clip: text; color: transparent">Streamer</span></div>
+  <a href="#entrar" style="margin-left: auto; font-size: 14px; padding: 12px 6px">Entrar</a>
+  <button aria-label="Menu" style="width: 44px; height: 44px; border: 1px solid #3C4349; border-radius: 8px; background: #202429; color: #F0F5F9; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#bm-menu"></use></svg></button>
+</header>
+
+<section style="padding: 36px 16px 0; display: flex; flex-direction: column; gap: 14px">
+  <h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; color: #F0F5F9">Seu webinar. Seu palco. Sua audiência.</h1>
+  <p style="margin: 0; font-size: 16px; color: #BEC7D1; text-wrap: pretty">Apresente slides, receba convidados e mostre sua oferta com um QR code, direto do navegador.</p>
+  <button style="margin-top: 6px; height: 48px; border-radius: 8px; border: 0; background: #2C5FB0; color: #FFFFFF; font-size: 15px; font-weight: 600">Começar grátis</button>
+  <button style="height: 48px; border-radius: 8px; border: 1px solid #3C4349; background: #202429; color: #F0F5F9; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="i" aria-hidden="true"><use href="#bm-play"></use></svg>Assistir à demonstração</button>
+  <p class="m" style="margin: 0; font-size: 12px; color: #A2ACB7">30 dias grátis · sem cartão</p>
+</section>
+
+<figure style="margin: 28px 16px 0; border: 1px solid #30363B; border-radius: 10px; overflow: hidden; background: #181B1F">
+  <div style="height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; border-bottom: 1px solid #30363B">
+    <span style="font-weight: 600; color: #F0F5F9">Programa</span>
+    <span class="m" style="color: #BEC7D1">720p</span>
+    <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #F4666A"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #D91F2D"></span>Ao vivo</span>
+    <span class="m" style="color: #F0F5F9">00:12:47</span>
+  </div>
+  <dc-import name="Palco" hint-size="356px,200px"></dc-import>
+  <figcaption style="border-top: 1px solid #30363B">
+    <div style="display: flex; gap: 12px; padding: 12px; background: #223A66; color: #F0F5F9; font-size: 14px"><span class="m" style="font-size: 12px; color: #7FAAEC; padding-top: 2px">00:00</span>Abra seu webinar no estúdio.</div>
+    <div style="display: flex; gap: 12px; padding: 12px; border-top: 1px solid #30363B; font-size: 14px"><span class="m" style="font-size: 12px; color: #A2ACB7; padding-top: 2px">00:05</span>Confira o som, a câmera e os canais.</div>
+    <div style="display: flex; gap: 12px; padding: 12px; border-top: 1px solid #30363B; font-size: 14px"><span class="m" style="font-size: 12px; color: #A2ACB7; padding-top: 2px">00:11</span>Receba convidados e escolha quem aparece.</div>
+    <div style="display: flex; gap: 12px; padding: 12px; border-top: 1px solid #30363B; font-size: 14px"><span class="m" style="font-size: 12px; color: #A2ACB7; padding-top: 2px">00:18</span>Apresente seus slides com o roteiro à mão.</div>
+    <div style="display: flex; gap: 12px; padding: 12px; border-top: 1px solid #30363B; font-size: 14px"><span class="m" style="font-size: 12px; color: #A2ACB7; padding-top: 2px">00:25</span>Mostre sua oferta na hora certa.</div>
+    <div style="display: flex; gap: 12px; padding: 12px; border-top: 1px solid #30363B; font-size: 14px"><span class="m" style="font-size: 12px; color: #A2ACB7; padding-top: 2px">00:33</span>Grave a apresentação no seu computador.</div>
+  </figcaption>
+</figure>
+
+<section aria-label="O que o estúdio entrega" style="margin: 16px 16px 0; border: 1px solid #30363B; border-radius: 10px; overflow: hidden; background: #181B1F">
+  <div style="padding: 14px 16px; border-bottom: 1px solid #30363B; display: flex; justify-content: space-between; gap: 16px"><span style="color: #A2ACB7">Canais</span><span style="font-weight: 600; color: #F0F5F9; text-align: right">YouTube, Facebook, Twitch e RTMP</span></div>
+  <div style="padding: 14px 16px; border-bottom: 1px solid #30363B; display: flex; justify-content: space-between; gap: 16px"><span style="color: #A2ACB7">Saída</span><span class="m" style="font-weight: 600; color: #F0F5F9">720p ou 1080p</span></div>
+  <div style="padding: 14px 16px; border-bottom: 1px solid #30363B; display: flex; justify-content: space-between; gap: 16px"><span style="color: #A2ACB7">Pessoas na tela</span><span style="font-weight: 600; color: #F0F5F9">de 3 a 12, conforme o plano</span></div>
+  <div style="padding: 14px 16px; display: flex; justify-content: space-between; gap: 16px"><span style="color: #A2ACB7">Gravação</span><span style="font-weight: 600; color: #F0F5F9">neste aparelho</span></div>
+</section>
+
+<section style="margin: 40px 16px 40px; border: 1px solid #30363B; border-radius: 10px; background: #181B1F; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px">
+  <h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #F0F5F9">Comece pelo teste grátis.</h2>
+  <p style="margin: 0; color: #BEC7D1">30 dias com o estúdio inteiro, sem cartão.</p>
+  <button style="height: 48px; border-radius: 8px; border: 0; background: #2C5FB0; color: #FFFFFF; font-size: 15px; font-weight: 600">Começar grátis</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

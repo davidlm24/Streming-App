@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>B · Estúdio no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.k{height:44px;padding:0 12px;border:0;border-radius:6px;background:#2C2F34;color:#F0F5F9;font-size:13px;font-weight:500}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #16191C; color: #D9E1EA; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.4">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="bem-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+  <symbol id="bem-cam" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></symbol>
+  <symbol id="bem-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+  <symbol id="bem-al" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
+</svg>
+
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px; background: #1C1F23; border-bottom: 1px solid #363A40">
+  <span style="height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid #D91F2D; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: #F4666A"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #D91F2D"></span>Ao vivo<span class="m" style="color: #F0F5F9">00:12:47</span></span>
+  <button style="margin-left: auto; height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: #D91F2D; color: #FFFFFF; font-size: 13px; font-weight: 600">Encerrar</button>
+  <button class="k" style="background: transparent; border: 1px solid #474B51">Sair</button>
+</header>
+
+<div style="flex: none; border-bottom: 1px solid #D91F2D; border-top: 1px solid #D91F2D">
+  <dc-import name="Palco" hint-size="390px,219px"></dc-import>
+</div>
+
+<div style="flex: none; display: flex; gap: 6px; padding: 8px; overflow: hidden; border-bottom: 1px solid #363A40; background: #1C1F23">
+  <button class="k">Câmera</button>
+  <button class="k" aria-pressed="true" style="background: #223A66; color: #7FAAEC; font-weight: 600">Tela e pessoas</button>
+  <button class="k">Lado a lado</button>
+  <button class="k">Grade</button>
+</div>
+
+<div style="flex: none; display: flex; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid #363A40; background: #1C1F23">
+  <button class="k" aria-label="Microfone ligado" aria-pressed="true" style="width: 44px; padding: 0; background: #223A66; color: #7FAAEC; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#bem-mic"></use></svg></button>
+  <span class="m" style="color: #F0F5F9">−18 dB</span>
+  <button class="k" aria-label="Câmera ligada" aria-pressed="true" style="width: 44px; padding: 0; background: #223A66; color: #7FAAEC; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#bem-cam"></use></svg></button>
+  <button class="k" aria-pressed="true" style="margin-left: auto; background: #223A66; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 2px; background: #F0F5F9"></span>Gravando<span class="m">00:12:47</span></button>
+</div>
+
+<div role="tablist" style="height: 44px; flex: none; display: flex; align-items: stretch; background: #23262B; border-bottom: 1px solid #363A40; font-size: 12px">
+  <button role="tab" style="flex: auto; border: 0; background: transparent; color: #BEC7D1">Preparar</button>
+  <button role="tab" style="flex: auto; border: 0; background: transparent; color: #BEC7D1">Pessoas</button>
+  <button role="tab" aria-selected="true" style="flex: auto; border: 0; background: transparent; color: #F0F5F9; font-weight: 600; box-shadow: inset 0 -2px 0 #7FAAEC">Apresentar</button>
+  <button role="tab" style="flex: auto; border: 0; background: transparent; color: #BEC7D1">Personalizar</button>
+  <button role="tab" style="flex: auto; border: 0; background: transparent; color: #BEC7D1">Conversa</button>
+</div>
+
+<div style="flex: 1; min-height: 0; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+  <section style="border: 1px solid #363A40; border-radius: 8px; overflow: hidden; background: #1C1F23">
+    <div style="height: 32px; padding: 0 12px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: #F0F5F9; background: #23262B; border-bottom: 1px solid #363A40"><span style="flex: 1">Slides · precificacao-aula-1.pdf</span><span class="m" style="font-weight: 400; color: #BEC7D1">4 / 18</span></div>
+    <div style="padding: 8px; display: flex; gap: 6px"><button class="k" style="flex: 1">Anterior</button><button class="k" style="flex: 1">Próxima</button></div>
+  </section>
+  <section style="border: 1px solid #363A40; border-radius: 8px; overflow: hidden; background: #1C1F23">
+    <div style="height: 32px; padding: 0 12px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: #F0F5F9; background: #23262B; border-bottom: 1px solid #363A40"><span style="flex: 1">Oferta · QR code</span><span style="font-weight: 400; color: #7FAAEC">no programa</span></div>
+    <div style="padding: 8px 8px 8px 12px; display: flex; align-items: center; gap: 8px"><div style="flex: 1; min-width: 0"><span style="font-weight: 600; color: #F0F5F9">Curso completo</span> · R$ 197,00</div><button class="k">Tirar</button></div>
+  </section>
+  <section style="border: 1px solid #363A40; border-radius: 8px; overflow: hidden; background: #1C1F23">
+    <div style="height: 32px; padding: 0 12px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: #F0F5F9; background: #23262B; border-bottom: 1px solid #363A40"><span style="flex: 1">Roteiro</span><span style="font-weight: 400; color: #BEC7D1">só você vê</span></div>
+    <p style="margin: 0; padding: 10px 12px; font-size: 14px; line-height: 1.5; color: #F0F5F9; text-wrap: pretty">"…soma os ingredientes e esquece de cobrar o próprio tempo."</p>
+  </section>
+</div>
+
+<footer role="status" style="flex: none; background: #1C1F23; border-top: 1px solid #363A40; font-size: 12px">
+  <div style="height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #363A40"><svg class="i" aria-hidden="true" style="width: 14px; height: 14px; color: #BEC7D1"><use href="#bem-ok"></use></svg><span style="flex: 1; color: #F0F5F9">YouTube · Doces da Marina</span><span style="color: #BEC7D1">no ar há <span class="m">12:31</span></span></div>
+  <div style="height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 8px"><svg class="i" aria-hidden="true" style="width: 14px; height: 14px; color: #F0F5F9"><use href="#bem-al"></use></svg><span style="flex: 1; color: #F0F5F9">Facebook · Marina Duarte</span><span style="color: #F0F5F9">fora: sem chave</span></div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

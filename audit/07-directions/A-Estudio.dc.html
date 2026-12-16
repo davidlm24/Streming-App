@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A · Estúdio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #16191C; color: #D9E1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="ae-prep" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></symbol>
+  <symbol id="ae-pes" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+  <symbol id="ae-apr" viewBox="0 0 24 24"><path d="M2 3h20"></path><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path><path d="m7 21 5-5 5 5"></path></symbol>
+  <symbol id="ae-per" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></symbol>
+  <symbol id="ae-com" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></symbol>
+  <symbol id="ae-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+  <symbol id="ae-cam" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></symbol>
+  <symbol id="ae-tela" viewBox="0 0 24 24"><path d="m9 10 3-3 3 3"></path><path d="M12 13V7"></path><rect width="20" height="14" x="2" y="3" rx="2"></rect><path d="M12 17v4"></path><path d="M8 21h8"></path></symbol>
+  <symbol id="ae-guia" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></symbol>
+  <symbol id="ae-conv" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" x2="19" y1="8" y2="14"></line><line x1="22" x2="16" y1="11" y2="11"></line></symbol>
+  <symbol id="ae-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M16 12h1"></path><path d="M12 21v-1"></path></symbol>
+  <symbol id="ae-ch" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+</svg>
+
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 20px; padding: 0 18px; border-bottom: 1px solid #363A40">
+  <svg width="24" height="24" viewBox="0 0 100 100" fill="none" role="img" aria-label="PwStreamer"><defs><linearGradient id="ae-lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4683E0"></stop><stop offset="0.5" stop-color="#9669F2"></stop><stop offset="1" stop-color="#EC407A"></stop></linearGradient></defs><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#111827" stroke="url(#ae-lg)" stroke-width="4" stroke-linejoin="round"></path><path d="M44 38 62 50 44 62z" fill="url(#ae-lg)" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+  <div style="font-weight: 500; color: #F0F5F9">Estúdio <span style="font-weight: 400; color: #BEC7D1">· Aula aberta: precificação para confeitaria</span></div>
+  <div style="margin-left: auto; display: flex; align-items: center; gap: 18px">
+    <button style="height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: #BEC7D1; font-size: 13px; display: flex; align-items: center; gap: 6px"><span class="m" style="color: #F0F5F9">720p</span> · corte direto<svg class="i" aria-hidden="true" style="width: 14px; height: 14px"><use href="#ae-ch"></use></svg></button>
+    <sc-if value="{{noAr}}" hint-placeholder-val="{{true}}">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span style="display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: #F4666A"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #D91F2D"></span>Ao vivo</span>
+        <span class="m" style="color: #F0F5F9">12:47</span>
+        <button style="height: 36px; padding: 0 4px; border: 0; background: transparent; color: #BEC7D1; font-size: 13px; text-decoration: underline; text-underline-offset: 3px">1 de 1 canal no ar</button>
+        <button style="height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #D91F2D; color: #FFFFFF; font-size: 13px; font-weight: 600">Encerrar transmissão</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ensaio}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <button style="height: 36px; padding: 0 4px; border: 0; background: transparent; color: #BEC7D1; font-size: 13px; text-decoration: underline; text-underline-offset: 3px">Canais: 1 de 2 prontos</button>
+        <button style="height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: #2C5FB0; color: #FFFFFF; font-size: 13px; font-weight: 600">Entrar ao vivo</button>
+      </div>
+    </sc-if>
+    <button style="height: 36px; padding: 0 14px; border: 1px solid #474B51; border-radius: 999px; background: transparent; color: #F0F5F9; font-size: 13px; font-weight: 500">Sair do estúdio</button>
+  </div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex">
+  <main style="flex: 1; min-width: 0; padding: 14px 24px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: baseline; gap: 12px; font-size: 13px">
+      <span style="font-weight: 600; color: #F0F5F9">Programa</span>
+      <span style="color: #BEC7D1">Tela, câmera e convidado</span>
+      <span style="margin-left: auto; color: #A2ACB7">O que você mudar entra no programa na hora.</span>
+    </div>
+    <div style="position: relative; border: 2px solid {{moldura}}; border-radius: 10px; overflow: hidden">
+      <dc-import name="Palco" hint-size="100%,536px"></dc-import>
+    </div>
+    <p role="status" style="margin: 0; font-size: 13px; color: #BEC7D1">{{frase}}</p>
+
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button aria-label="Cena: câmera" style="width: 60px; height: 40px; border: 0; border-radius: 10px; background: #23262B; padding: 8px; display: flex"><span style="flex: 1; border-radius: 3px; background: #A2ACB7"></span></button>
+      <button aria-label="Cena: tela com câmera" style="width: 60px; height: 40px; border: 0; border-radius: 10px; background: #23262B; padding: 8px; display: flex; position: relative"><span style="flex: 1; border-radius: 3px; background: #656E77"></span><span style="position: absolute; right: 11px; bottom: 11px; width: 14px; height: 9px; border-radius: 2px; background: #D9E1EA"></span></button>
+      <button aria-label="Cena: tela, câmera e convidado (no programa)" aria-pressed="true" style="width: 60px; height: 40px; border: 0; border-radius: 10px; background: #223A66; padding: 8px; display: flex; gap: 3px"><span style="flex: 2.4; border-radius: 3px; background: #7FAAEC"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="flex: 1; border-radius: 2px; background: #7FAAEC"></span><span style="flex: 1; border-radius: 2px; background: #7FAAEC"></span></span></button>
+      <button aria-label="Cena: câmera e tela lado a lado" style="width: 60px; height: 40px; border: 0; border-radius: 10px; background: #23262B; padding: 8px; display: flex; gap: 3px"><span style="flex: 1; border-radius: 3px; background: #A2ACB7"></span><span style="flex: 1; border-radius: 3px; background: #656E77"></span></button>
+      <button aria-label="Cena: só a tela" style="width: 60px; height: 40px; border: 0; border-radius: 10px; background: #23262B; padding: 8px; display: flex"><span style="flex: 1; border-radius: 3px; background: #656E77"></span></button>
+      <button aria-label="Cena: grade de pessoas" style="width: 60px; height: 40px; border: 0; border-radius: 10px; background: #23262B; padding: 8px; display: flex; gap: 3px"><span style="flex: 1; border-radius: 3px; background: #A2ACB7"></span><span style="flex: 1; border-radius: 3px; background: #A2ACB7"></span></button>
+      <span style="margin-left: 8px; font-size: 13px; color: #A2ACB7">Cenas</span>
+
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: center">
+      <div style="display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: #2C2F34; box-shadow: 0 8px 24px rgba(0,0,0,0.45)">
+        <button aria-label="Microfone ligado" aria-pressed="true" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: #223A66; color: #7FAAEC; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#ae-mic"></use></svg></button>
+        <div aria-label="Nível do microfone: −18 dB" role="img" style="display: flex; align-items: center; gap: 8px; padding: 0 6px"><span style="width: 84px; height: 6px; border-radius: 999px; background: #16191C; overflow: hidden; display: flex"><span style="width: 62%; background: #BEC7D1"></span></span><span class="m" style="font-size: 12px; color: #BEC7D1">−18 dB</span></div>
+        <button aria-label="Câmera ligada" aria-pressed="true" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: #223A66; color: #7FAAEC; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#ae-cam"></use></svg></button>
+        <button aria-label="Compartilhar tela" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #BEC7D1; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#ae-tela"></use></svg></button>
+        <button aria-label="Guias sobre a imagem" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #BEC7D1; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#ae-guia"></use></svg></button>
+        <span aria-hidden="true" style="width: 1px; height: 24px; background: #474B51"></span>
+        <button style="height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #223A66; color: #F0F5F9; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 2px; background: #F0F5F9"></span>Gravando <span class="m">12:47</span></button>
+        <button aria-label="Convidar para a sala" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #BEC7D1; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true"><use href="#ae-conv"></use></svg></button>
+      </div>
+    </div>
+  </main>
+
+  <aside aria-label="Apresentar" style="width: 324px; flex: none; border-left: 1px solid #363A40; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+    <div><h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #F0F5F9">Apresentar</h2><p style="margin: 4px 0 0; font-size: 13px; color: #BEC7D1">Slides, clipes e o seu roteiro.</p></div>
+
+    <section style="border-top: 1px solid #363A40; padding-top: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 10px"><h3 style="margin: 0; flex: 1; font-size: 14px; font-weight: 600; color: #F0F5F9">Slides</h3><span style="font-size: 12px; color: #7FAAEC">no programa</span></div>
+      <div style="font-size: 13px; color: #BEC7D1">precificacao-aula-1.pdf · página <span class="m" style="color: #F0F5F9">4</span> de <span class="m">18</span></div>
+      <div style="display: flex; gap: 8px">
+        <div style="flex: 1; min-width: 0; aspect-ratio: 16 / 9; border-radius: 6px; background: #C9BFB2; opacity: 0.55"></div>
+        <div style="flex: 1; min-width: 0; aspect-ratio: 16 / 9; border-radius: 6px; background: #F4ECE0; outline: 2px solid #7FAAEC; outline-offset: 2px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between"><span style="width: 70%; height: 5px; background: #3A2418; border-radius: 2px"></span><span style="height: 7px; background: linear-gradient(90deg, #3A2418 34%, #8A5A3C 34% 46%, #C9A98C 46% 72%, #D9912B 72%)"></span></div>
+        <div style="flex: 1; min-width: 0; aspect-ratio: 16 / 9; border-radius: 6px; background: #C9BFB2; opacity: 0.55"></div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button style="flex: 1; height: 40px; border: 0; border-radius: 10px; background: #23262B; color: #F0F5F9; font-size: 13px; font-weight: 500">Página anterior</button>
+        <button style="flex: 1; height: 40px; border: 0; border-radius: 10px; background: #23262B; color: #F0F5F9; font-size: 13px; font-weight: 500">Próxima página</button>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #A2ACB7">Os slides fecham junto com o estúdio. Abra o PDF de novo na próxima vez.</p>
+    </section>
+
+    <section style="border-top: 1px solid #363A40; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: baseline; gap: 10px"><h3 style="margin: 0; flex: 1; font-size: 14px; font-weight: 600; color: #F0F5F9">Roteiro</h3><button style="border: 0; background: transparent; padding: 0; color: #BEC7D1; font-size: 13px; text-decoration: underline; text-underline-offset: 3px">Abrir teleprompter</button></div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #D9E1EA; text-wrap: pretty">"…e é aqui que a maioria erra: soma os ingredientes e esquece de cobrar o próprio tempo. Vamos fazer a conta juntos."</p>
+      <p style="margin: 0; font-size: 12px; color: #A2ACB7">Só você vê. O roteiro fica guardado neste webinar.</p>
+    </section>
+
+    <section style="border-top: 1px solid #363A40; padding-top: 14px; display: flex; align-items: center; gap: 12px">
+      <svg class="i" aria-hidden="true" style="color: #7FAAEC"><use href="#ae-qr"></use></svg>
+      <div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 600; color: #F0F5F9">Oferta no programa</div><div style="font-size: 13px; color: #BEC7D1">Curso completo · R$ 197,00</div></div>
+      <button style="height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #23262B; color: #F0F5F9; font-size: 13px; font-weight: 500">Tirar</button>
+    </section>
+  </aside>
+
+  <nav aria-label="Ferramentas" style="width: 88px; flex: none; border-left: 1px solid #363A40; padding: 12px 8px; display: flex; flex-direction: column; gap: 6px">
+    <button style="height: 62px; border: 0; border-radius: 12px; background: transparent; color: #BEC7D1; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg class="i" aria-hidden="true"><use href="#ae-prep"></use></svg>Preparar</button>
+    <button style="height: 62px; border: 0; border-radius: 12px; background: transparent; color: #BEC7D1; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg class="i" aria-hidden="true"><use href="#ae-pes"></use></svg>Pessoas</button>
+    <button aria-pressed="true" style="height: 62px; border: 0; border-radius: 12px; background: #223A66; color: #7FAAEC; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg class="i" aria-hidden="true"><use href="#ae-apr"></use></svg>Apresentar</button>
+    <button style="height: 62px; border: 0; border-radius: 12px; background: transparent; color: #BEC7D1; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg class="i" aria-hidden="true"><use href="#ae-per"></use></svg>Personalizar</button>
+    <button style="height: 62px; border: 0; border-radius: 12px; background: transparent; color: #BEC7D1; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><svg class="i" aria-hidden="true"><use href="#ae-com"></use></svg>Conversa</button>
+  </nav>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"noAr":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const noAr = this.props.noAr ?? true;
+return {
+noAr: noAr,
+ensaio: !noAr,
+moldura: noAr ? '#D91F2D' : '#363A40',
+frase: noAr
+  ? 'No ar em YouTube · Doces da Marina. Facebook ficou de fora: sem chave. Gravando neste computador.'
+  : 'Ensaio: nada está sendo transmitido. Gravando neste computador.'
+};
+}
+}
+</script>
+</body>
+</html>

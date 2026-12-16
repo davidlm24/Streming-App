@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Palco de exemplo, neutro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="container-type: inline-size; width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; color: #FFFFFF">
+  <div style="position: absolute; left: 2.4cqw; top: 2.4cqw; width: 69cqw; height: 38.8cqw; background: #F4F4F5; color: #09090B; box-sizing: border-box; padding: 3cqw 3.4cqw; display: flex; flex-direction: column; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 1cqw">
+      <div style="font-size: 1.35cqw; font-weight: 600; color: #52525B">Aula aberta · Precificação para confeitaria</div>
+      <div style="font-size: 4.3cqw; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; max-width: 46cqw">Quanto cobrar por um bolo?</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 1cqw">
+      <div style="display: flex; gap: 0.4cqw; height: 4.4cqw">
+        <div style="flex: 34; background: #09090B"></div>
+        <div style="flex: 12; background: #52525B"></div>
+        <div style="flex: 26; background: #A1A1AA"></div>
+        <div style="flex: 28; background: #16A34A"></div>
+      </div>
+      <div style="display: flex; gap: 0.4cqw; font-size: 1.25cqw; font-weight: 500">
+        <div style="flex: 34">Ingredientes</div>
+        <div style="flex: 12">Embalagem</div>
+        <div style="flex: 26">Seu tempo</div>
+        <div style="flex: 28">Margem</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 1.1cqw; color: #52525B; padding-top: 0.6cqw">
+        <div>Doces da Marina</div>
+        <div style="font-family: ui-monospace, Menlo, Consolas, monospace">4 / 18</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 73.6cqw; top: 2.4cqw; width: 24cqw; height: 13.5cqw; overflow: hidden; background: linear-gradient(160deg, #3F3F46, #18181B)">
+    <svg viewBox="0 0 100 56" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><circle cx="50" cy="23" r="10.5" fill="#D4D4D8"></circle><path d="M26 56c0-13 11-19 24-19s24 6 24 19z" fill="#8B8B94"></path></svg>
+    <div style="position: absolute; left: 0.7cqw; bottom: 0.7cqw; background: rgba(0,0,0,0.6); padding: 0.25cqw 0.7cqw; font-size: 1.1cqw; font-weight: 500">Marina Duarte</div>
+  </div>
+
+  <div style="position: absolute; left: 73.6cqw; top: 17.6cqw; width: 24cqw; height: 13.5cqw; overflow: hidden; background: linear-gradient(160deg, #2E2E33, #121214)">
+    <svg viewBox="0 0 100 56" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><circle cx="50" cy="23" r="10.5" fill="#A1A1AA"></circle><path d="M26 56c0-13 11-19 24-19s24 6 24 19z" fill="#71717A"></path></svg>
+    <div style="position: absolute; left: 0.7cqw; bottom: 0.7cqw; background: rgba(0,0,0,0.6); padding: 0.25cqw 0.7cqw; font-size: 1.1cqw; font-weight: 500">Rafael Lima · convidado</div>
+  </div>
+
+  <div style="position: absolute; left: 73.6cqw; top: 32.8cqw; width: 24cqw; height: 21cqw; box-sizing: border-box; background: #F4F4F5; color: #09090B; padding: 1.4cqw; display: flex; flex-direction: column; gap: 1cqw">
+    <div style="display: flex; gap: 1.2cqw; align-items: center">
+      <svg viewBox="0 0 21 21" role="img" aria-label="QR code de exemplo" style="width: 9.6cqw; height: 9.6cqw; flex: none; background: #FFFFFF; padding: 0.5cqw; box-sizing: border-box" shape-rendering="crispEdges"><path fill="#09090B" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h1v2H9zM11 3h2v1h-2zM8 6h2v1H8zM12 5h1v3h-1zM0 8h2v1H0zM3 9h2v1H3zM6 8h1v2H6zM8 9h3v1H8zM9 11h1v2H9zM11 10h2v2h-2zM14 8h2v1h-2zM17 9h1v2h-1zM19 8h2v1h-2zM14 11h2v1h-2zM19 11h1v2h-1zM0 11h1v2H0zM3 12h3v1H3zM8 14h1v3H8zM10 15h2v1h-2zM13 14h2v2h-2zM16 14h1v1h-1zM18 15h3v1h-3zM10 17h1v2h-1zM12 18h3v1h-3zM16 17h2v2h-2zM19 18h2v1h-2zM8 19h1v2H8zM11 20h2v1h-2zM15 20h1v1h-1zM18 20h3v1h-3z"></path></svg>
+      <div style="display: flex; flex-direction: column; gap: 0.3cqw; min-width: 0">
+        <div style="font-size: 1.45cqw; font-weight: 700; line-height: 1.15">Curso completo</div>
+        <div style="font-size: 2cqw; font-weight: 700; color: #09090B; font-variant-numeric: tabular-nums">R$ 197,00</div>
+      </div>
+    </div>
+    <div style="font-size: 1.15cqw; line-height: 1.35; color: #52525B">Aponte a câmera do celular para o código e garanta a sua vaga.</div>
+  </div>
+
+  <div style="position: absolute; left: 2.4cqw; top: 43.6cqw; width: 44cqw; height: 10.2cqw; box-sizing: border-box; background: #FAFAFA; color: #09090B; padding: 0 2.2cqw; display: flex; flex-direction: column; justify-content: center; gap: 0.3cqw">
+    <div style="font-size: 2.5cqw; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1">Marina Duarte</div>
+    <div style="font-size: 1.45cqw; font-weight: 500">Confeiteira e professora · Doces da Marina</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

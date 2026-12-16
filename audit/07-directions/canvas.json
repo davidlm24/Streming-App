@@ -1,0 +1,322 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T00:40:00Z"
+ },
+ "title": "PwStreamer redesign: three visual directions",
+ "launch": {
+  "view": "canvas",
+  "page": "direcoes"
+ },
+ "pages": [
+  {
+   "id": "direcoes",
+   "name": "Direções"
+  },
+  {
+   "id": "pecas",
+   "name": "Peças compartilhadas"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3950,
+   "title": "A · Início do site",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "A-Painel.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "A · Painel",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "A-Estudio.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A · Estúdio",
+   "page": "direcoes"
+  },
+  "A-Inicio-celular.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 390,
+   "h": 1800,
+   "title": "A · Início · celular",
+   "page": "direcoes"
+  },
+  "A-Painel-celular.dc.html": {
+   "x": 5030,
+   "y": 0,
+   "w": 390,
+   "h": 1220,
+   "title": "A · Painel · celular",
+   "page": "direcoes"
+  },
+  "A-Estudio-celular.dc.html": {
+   "x": 5500,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · Estúdio · celular",
+   "page": "direcoes"
+  },
+  "B-Inicio.dc.html": {
+   "x": 0,
+   "y": 4450,
+   "w": 1440,
+   "h": 3050,
+   "title": "B · Início do site",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "B-Painel.dc.html": {
+   "x": 1520,
+   "y": 4450,
+   "w": 1440,
+   "h": 760,
+   "title": "B · Painel",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "B-Estudio.dc.html": {
+   "x": 3040,
+   "y": 4450,
+   "w": 1440,
+   "h": 900,
+   "title": "B · Estúdio",
+   "page": "direcoes"
+  },
+  "B-Inicio-celular.dc.html": {
+   "x": 4560,
+   "y": 4450,
+   "w": 390,
+   "h": 1540,
+   "title": "B · Início · celular",
+   "page": "direcoes"
+  },
+  "B-Painel-celular.dc.html": {
+   "x": 5030,
+   "y": 4450,
+   "w": 390,
+   "h": 1140,
+   "title": "B · Painel · celular",
+   "page": "direcoes"
+  },
+  "B-Estudio-celular.dc.html": {
+   "x": 5500,
+   "y": 4450,
+   "w": 390,
+   "h": 844,
+   "title": "B · Estúdio · celular",
+   "page": "direcoes"
+  },
+  "C-Inicio.dc.html": {
+   "x": 0,
+   "y": 8050,
+   "w": 1440,
+   "h": 3700,
+   "title": "C · Início do site",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "C-Painel.dc.html": {
+   "x": 1520,
+   "y": 8050,
+   "w": 1440,
+   "h": 980,
+   "title": "C · Painel",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "C-Estudio.dc.html": {
+   "x": 3040,
+   "y": 8050,
+   "w": 1440,
+   "h": 900,
+   "title": "C · Estúdio",
+   "page": "direcoes"
+  },
+  "C-Inicio-celular.dc.html": {
+   "x": 4560,
+   "y": 8050,
+   "w": 390,
+   "h": 1740,
+   "title": "C · Início · celular",
+   "page": "direcoes"
+  },
+  "C-Painel-celular.dc.html": {
+   "x": 5030,
+   "y": 8050,
+   "w": 390,
+   "h": 1340,
+   "title": "C · Painel · celular",
+   "page": "direcoes"
+  },
+  "C-Estudio-celular.dc.html": {
+   "x": 5500,
+   "y": 8050,
+   "w": 390,
+   "h": 844,
+   "title": "C · Estúdio · celular",
+   "page": "direcoes"
+  },
+  "D-Inicio.dc.html": {
+   "x": 0,
+   "y": 12200,
+   "w": 1440,
+   "h": 3500,
+   "title": "D · Início do site",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "D-Painel.dc.html": {
+   "x": 1520,
+   "y": 12200,
+   "w": 1440,
+   "h": 760,
+   "title": "D · Painel",
+   "page": "direcoes",
+   "expand": "fill"
+  },
+  "D-Estudio.dc.html": {
+   "x": 3040,
+   "y": 12200,
+   "w": 1440,
+   "h": 900,
+   "title": "D · Estúdio",
+   "page": "direcoes"
+  },
+  "D-Inicio-celular.dc.html": {
+   "x": 4560,
+   "y": 12200,
+   "w": 390,
+   "h": 2000,
+   "title": "D · Início · celular",
+   "page": "direcoes"
+  },
+  "D-Painel-celular.dc.html": {
+   "x": 5030,
+   "y": 12200,
+   "w": 390,
+   "h": 1260,
+   "title": "D · Painel · celular",
+   "page": "direcoes"
+  },
+  "D-Estudio-celular.dc.html": {
+   "x": 5500,
+   "y": 12200,
+   "w": 390,
+   "h": 844,
+   "title": "D · Estúdio · celular",
+   "page": "direcoes"
+  },
+  "D-Demo.dc.html": {
+   "x": 1520,
+   "y": 13100,
+   "w": 1440,
+   "h": 1060,
+   "title": "D · Demonstração interativa (landing)",
+   "page": "direcoes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Palco.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 720,
+   "title": "Palco de exemplo (o mesmo nas três direções)",
+   "page": "pecas"
+  },
+  "Palco2.dc.html": {
+   "x": 0,
+   "y": 840,
+   "w": 1280,
+   "h": 720,
+   "title": "Palco de exemplo, neutro (direção D)",
+   "page": "pecas"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A-Painel.dc.html",
+  "A-Estudio.dc.html",
+  "A-Inicio-celular.dc.html",
+  "A-Painel-celular.dc.html",
+  "A-Estudio-celular.dc.html",
+  "B-Inicio.dc.html",
+  "B-Painel.dc.html",
+  "B-Estudio.dc.html",
+  "B-Inicio-celular.dc.html",
+  "B-Painel-celular.dc.html",
+  "B-Estudio-celular.dc.html",
+  "C-Inicio.dc.html",
+  "C-Painel.dc.html",
+  "C-Estudio.dc.html",
+  "C-Inicio-celular.dc.html",
+  "C-Painel-celular.dc.html",
+  "C-Estudio-celular.dc.html",
+  "D-Inicio.dc.html",
+  "D-Painel.dc.html",
+  "D-Estudio.dc.html",
+  "D-Inicio-celular.dc.html",
+  "D-Painel-celular.dc.html",
+  "D-Estudio-celular.dc.html",
+  "D-Demo.dc.html",
+  "Palco.dc.html",
+  "Palco2.dc.html"
+ ],
+ "notes": {
+  "titulo-a": {
+   "x": 0,
+   "y": -320,
+   "text": "A · Sala escura",
+   "kind": "title1",
+   "maxW": 5890,
+   "page": "direcoes"
+  },
+  "titulo-b": {
+   "x": 0,
+   "y": 4130,
+   "text": "B · Mesa de transmissão",
+   "kind": "title1",
+   "maxW": 5890,
+   "page": "direcoes"
+  },
+  "titulo-c": {
+   "x": 0,
+   "y": 7730,
+   "text": "C · Palco aberto",
+   "kind": "title1",
+   "maxW": 5890,
+   "page": "direcoes"
+  },
+  "titulo-d": {
+   "x": 0,
+   "y": 11880,
+   "text": "D · Preto limpo",
+   "kind": "title1",
+   "maxW": 5890,
+   "page": "direcoes"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "PwStreamer Live",
+   "namespace": "pwstreamer",
+   "artifact": "https://claude.ai/artifact/AAJt6d3mX2MR9M1MH8N15K",
+   "version": null,
+   "copiedAt": "2026-12-16T10:33:36Z"
+  }
+ ]
+}

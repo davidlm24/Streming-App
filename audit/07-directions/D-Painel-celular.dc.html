@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>D · Painel no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#09090B}
+button{font:inherit;cursor:pointer}
+a{color:#A1A1AA;text-decoration:none}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g{height:44px;padding:0 14px;border:1px solid #2A2A2F;border-radius:10px;background:transparent;color:#FAFAFA;font-size:14px;font-weight:500}
+.l{font-size:12px;font-weight:500;color:#8B8B94}
+.s{padding:20px 16px;border-top:1px solid #1F1F23;display:flex;flex-direction:column}
+.row{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #1F1F23}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; position: relative; isolation: isolate; overflow: hidden; background: #09090B; color: #D4D4D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="dpm-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></symbol>
+  <symbol id="dpm-yt" viewBox="0 0 24 24"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path><path d="m10 15 5-3-5-3z"></path></symbol>
+  <symbol id="dpm-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></symbol>
+  <symbol id="dpm-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+  <symbol id="dpm-al" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
+  <symbol id="dpm-mi" viewBox="0 0 24 24"><path d="M5 12h14"></path></symbol>
+</svg>
+<div aria-hidden="true" style="position: absolute; z-index: -1; right: 0; top: 0; width: 100%; height: 380px; background: radial-gradient(ellipse 100% 80% at 100% 0%, rgba(44,95,176,0.32), rgba(150,105,242,0.10) 45%, transparent 72%); pointer-events: none"></div>
+
+<header style="height: 56px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #1F1F23">
+  <svg width="24" height="24" viewBox="0 0 100 100" fill="none" role="img" aria-label="PwStreamer"><defs><linearGradient id="dpm-lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4683E0"></stop><stop offset="0.5" stop-color="#9669F2"></stop><stop offset="1" stop-color="#EC407A"></stop></linearGradient></defs><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#111827" stroke="url(#dpm-lg)" stroke-width="4" stroke-linejoin="round"></path><path d="M44 38 62 50 44 62z" fill="url(#dpm-lg)" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+  <span style="font-weight: 500; color: #FAFAFA">Painel</span>
+  <button aria-label="Menu de navegação" style="margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #FAFAFA; display: flex; align-items: center; justify-content: center"><svg class="i" aria-hidden="true" style="width: 18px; height: 18px"><use href="#dpm-menu"></use></svg></button>
+</header>
+
+<section aria-label="Próximo webinar" style="padding: 32px 16px 28px; display: flex; flex-direction: column; gap: 10px">
+  <div style="display: flex; align-items: baseline"><span class="l" style="flex: 1">Próximo webinar</span><span style="font-size: 13px; color: #A1A1AA">começa em <span class="m" style="font-weight: 500; color: #FAFAFA">02:14:00</span></span></div>
+  <h1 style="margin: 0; font-size: 30px; font-weight: 600; line-height: 1.08; letter-spacing: -0.04em; color: #FAFAFA; text-wrap: balance">Aula aberta: precificação para confeitaria</h1>
+  <div style="color: #A1A1AA">Hoje, às <span class="m" style="color: #FAFAFA">20:00</span> · horário de Brasília</div>
+  <div style="display: flex; gap: 16px; color: #A1A1AA"><span style="display: inline-flex; align-items: center; gap: 6px"><svg class="i" aria-hidden="true"><use href="#dpm-yt"></use></svg>YouTube</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg class="i" aria-hidden="true"><use href="#dpm-fb"></use></svg>Facebook</span></div>
+  <button style="margin-top: 10px; height: 48px; border: 0; border-radius: 10px; background: #2C5FB0; color: #FFFFFF; font-size: 15px; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2)">Preparar no estúdio</button>
+  <div style="display: flex; gap: 8px"><button class="g" style="flex: 1">Editar</button><button class="g" style="flex: 1">Reagendar</button></div>
+</section>
+
+<section class="s">
+  <div style="display: flex; align-items: baseline"><h2 class="l" style="margin: 0; flex: 1">Antes de entrar no ar</h2><span style="font-size: 12px; color: #FAFAFA">1 pendência</span></div>
+  <div class="row"><svg class="i" aria-hidden="true" style="margin-top: 3px; color: #FAFAFA"><use href="#dpm-al"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: #FAFAFA">Canais planejados</div><div>1 de 2 prontos. Falta a chave do Facebook.</div><button class="g" style="margin-top: 10px">Consertar</button></div></div>
+  <div class="row"><svg class="i" aria-hidden="true" style="margin-top: 3px; color: #A1A1AA"><use href="#dpm-ok"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: #FAFAFA">Servidor de transmissão</div><div style="color: #A1A1AA">Disponível. A entrega só se confirma no ar.</div></div></div>
+  <div class="row" style="border-bottom: 0; padding-bottom: 0"><svg class="i" aria-hidden="true" style="margin-top: 3px; color: #A1A1AA"><use href="#dpm-mi"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: #FAFAFA">Câmera e microfone</div><div style="color: #A1A1AA">Conferidos dentro do estúdio.</div></div></div>
+</section>
+
+<section class="s">
+  <div style="display: flex; align-items: baseline"><h2 class="l" style="margin: 0; flex: 1">Quem recebe esta live</h2><a href="#canais" style="font-size: 13px; padding: 10px 0">Revisar canais</a></div>
+  <div class="row" style="align-items: center"><svg class="i" aria-hidden="true" style="color: #FAFAFA"><use href="#dpm-yt"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: #FAFAFA">YouTube</div><div style="font-size: 13px; color: #A1A1AA">Doces da Marina · pronto</div></div><span style="font-weight: 500; color: #FAFAFA">Recebe</span></div>
+  <div class="row" style="align-items: center; border-bottom: 0; padding-bottom: 0"><svg class="i" aria-hidden="true" style="color: #FAFAFA"><use href="#dpm-fb"></use></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: #FAFAFA">Facebook</div><div style="font-size: 13px; color: #FAFAFA">Marina Duarte · sem chave</div></div><span style="color: #A1A1AA">Não recebe</span></div>
+</section>
+
+<section class="s" style="padding-bottom: 40px">
+  <div style="display: flex; align-items: baseline"><h2 class="l" style="margin: 0; flex: 1">Agenda</h2><a href="#webinars" style="font-size: 13px; padding: 10px 0">Ver todos</a></div>
+  <div class="row"><span class="m" style="width: 92px; flex: none; color: #FAFAFA">18/12 19:30</span><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: #FAFAFA">Mentoria: vitrine de Páscoa</div><div style="font-size: 13px; color: #A1A1AA">Quinta-feira · YouTube</div></div></div>
+  <div class="row" style="border-bottom: 0"><span class="m" style="width: 92px; flex: none; color: #FAFAFA">22/12 20:00</span><div style="flex: 1; min-width: 0"><div style="font-weight: 500; color: #FAFAFA">Perguntas e respostas da turma</div><div style="font-size: 13px; color: #A1A1AA">Segunda-feira · YouTube e Facebook</div></div></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
