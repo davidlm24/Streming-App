@@ -14,30 +14,31 @@ body{margin:0}
 button{font:inherit;cursor:pointer}
 .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .m{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-.g{height:44px;padding:0 12px;border:1px solid #2A2A2F;border-radius:6px;background:transparent;color:#FAFAFA;font-size:13px;font-weight:500}
-.k{height:44px;padding:0 14px;border:0;border-radius:6px;background:#18181B;color:#FAFAFA;font-size:14px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05)}
-.q{width:44px;height:44px;border:0;border-radius:6px;background:rgba(255,255,255,0.1);color:#FAFAFA;display:flex;align-items:center;justify-content:center}
-.sc{width:52px;height:44px;box-sizing:border-box;border:1px solid #2A2A2F;border-radius:6px;background:#0F0F11;padding:10px 8px;display:flex;gap:3px}
+.g{height:44px;padding:0 12px;border:1px solid #2A2A2F;border-radius:10px;background:transparent;color:#FAFAFA;font-size:13px;font-weight:500}
+.k{height:44px;padding:0 14px;border:0;border-radius:10px;background:#18181B;color:#FAFAFA;font-size:14px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05)}
+.q{width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,0.1);color:#FAFAFA;display:flex;align-items:center;justify-content:center}
+.sc{width:52px;height:44px;box-sizing:border-box;border:1px solid #2A2A2F;border-radius:10px;background:#0F0F11;padding:10px 8px;display:flex;gap:3px}
 .sc span{flex:1;border-radius:2px;background:#52525B}
 .l{font-size:12px;font-weight:500;color:#8B8B94}
 .s{padding:14px 16px;border-bottom:1px solid #1F1F23;display:flex;flex-direction:column;gap:10px}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #09090B; color: #D4D4D8; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; isolation: isolate; display: flex; flex-direction: column; background: #09090B; color: #D4D4D8; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45">
 <svg aria-hidden="true" style="display: none">
   <symbol id="dem-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
   <symbol id="dem-cam" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></symbol>
   <symbol id="dem-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
   <symbol id="dem-al" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
 </svg>
+<div aria-hidden="true" style="position: absolute; z-index: -1; right: 0; top: 0; width: 100%; height: 340px; background: radial-gradient(ellipse 100% 80% at 100% 0%, rgba(44,95,176,0.32), rgba(150,105,242,0.10) 45%, transparent 72%); pointer-events: none"></div>
 
 <header style="height: 56px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; border-bottom: 1px solid #1F1F23">
-  <span style="height: 32px; padding: 0 10px; border-radius: 6px; background: rgba(217,31,45,0.14); display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #F4666A"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #D91F2D; box-shadow: 0 0 0 3px rgba(217,31,45,0.25)"></span>Ao vivo<span class="m" style="font-weight: 500; color: #FAFAFA">12:47</span></span>
-  <button style="margin-left: auto; height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #D91F2D; color: #FFFFFF; font-size: 13px; font-weight: 600">Encerrar</button>
+  <span style="height: 32px; padding: 0 10px; border-radius: 10px; background: rgba(217,31,45,0.14); display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #F4666A"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #D91F2D; box-shadow: 0 0 0 3px rgba(217,31,45,0.25)"></span>Ao vivo<span class="m" style="font-weight: 500; color: #FAFAFA">12:47</span></span>
+  <button style="margin-left: auto; height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #D91F2D; color: #FFFFFF; font-size: 13px; font-weight: 600">Encerrar</button>
   <button class="g">Sair</button>
 </header>
 
-<div style="flex: none; margin: 12px 12px 0; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1.5px #D91F2D, 0 0 32px rgba(217,31,45,0.25)">
+<div style="flex: none; margin: 12px 12px 0; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1.5px #D91F2D, 0 0 32px rgba(217,31,45,0.25)">
   <dc-import name="Palco2" hint-size="366px,206px"></dc-import>
 </div>
 

@@ -54,11 +54,11 @@ Written for the host who is not a producer: numbered steps, labels under every c
 Feedback on A–C, 16 December: the colour palette did not please, B's squarer shapes did, and the result should be darker, cleaner and more current in layout, effect and structure, with a more streamlined interface.
 
 - **Palette.** A true near-black with neutral greys replaces the blue-grey ramp. Selection is white on a faint white fill, not a blue fill, so colour is left to the one action and to the on-air red. The accent is a switch on the canvas (brand blue, violet, green or white).
-- **Shape.** 6px controls, 8–10px containers, as in B.
+- **Shape.** Close to B's, rounded one step after a second round of feedback: 10px controls, 12–16px containers.
 - **Structure.** No boxed panels with header bars: regions are split by faint lines and labelled in small text. The studio has two columns, not B's three, so the stage is larger. B's channel panel and footer become one status line.
-- **Effect.** A translucent control bar with blur, a soft glow around the stage while on air, a spotlight behind the homepage hero and a hairline gradient border on the poster.
+- **Effect.** A translucent control bar with blur, a soft glow around the stage while on air, a gradient glow in the top-right corner of every screen (the accent blending into the logo's violet) and a hairline gradient border on the poster.
 - **Sample show.** D uses a neutral stage picture (`Palco2.dc.html`) in place of the beige and orange one.
-- **Against:** it moves furthest from the shipped tokens. The neutral ramp, the white selection and the 6px radius are all new, so step 3 would rewrite the colour tokens of all three themes. Its light workspace theme is drawn only for the dashboard.
+- **Against:** it moves furthest from the shipped tokens. The neutral ramp, the white selection and the corner glow are all new, so step 3 would rewrite the colour tokens of all three themes. Its light workspace theme is drawn only for the dashboard.
 
 ## What the mockups do not show
 
