@@ -5,6 +5,7 @@ import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { BotaoDeIcone } from './ui/BotaoDeIcone';
 import { Button } from './ui/Button';
 import { Menu, type ItemDeMenu } from './ui/Menu';
+import { PularParaOConteudo } from './ui/PularParaOConteudo';
 
 export type VisaoDoApp =
   | 'dashboard' | 'channels' | 'webinars' | 'settings'
@@ -85,6 +86,7 @@ export function AppHeader({ user, currentView, onNavigate, onLogout }: AppHeader
     // uma lâmina, não como uma faixa chapada. O fundo a 85% segura a
     // legibilidade onde o desfoque não é suportado.
     <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md">
+      <PularParaOConteudo />
       <div className="mx-auto flex h-14 max-w-6xl items-stretch gap-6 px-4 sm:px-6">
         <button
           type="button"

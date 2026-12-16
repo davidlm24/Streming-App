@@ -963,7 +963,9 @@ export function Estudio({
   useEffect(() => {
     if (!transmissao) setCanaisDaLiveAbertos(false);
   }, [transmissao]);
-  const abrirCanais = () => (transmissao ? setCanaisDaLiveAbertos(true) : onCanais());
+  // Fora do ar, com canal pronto, "Ver" mostra quem vai receber; sem nenhum pronto, o formulário
+  const [revendoCanais, setRevendoCanais] = useState(false);
+  const abrirCanais = () => (transmissao ? setCanaisDaLiveAbertos(true) : canaisProntos.length > 0 ? setRevendoCanais(true) : onCanais());
   // Tirar um canal que está no ar corta o público dele: pergunta antes. Um que só tentava, sai direto
   const tirarCanalDaLive = async (id: string) => {
     const canal = transmissaoRef.current?.canais.find((c) => c.id === id);
@@ -1003,6 +1005,9 @@ export function Estudio({
     setResolucao({ saida });
   };
 
+  // A última tentativa que não entrou no ar: fica na barra e no Preparar até a próxima,
+  // em vez de só num aviso de seis segundos
+  const [falhaAoEntrar, setFalhaAoEntrar] = useState<string | null>(null);
   const [pedidoAoVivo, setPedidoAoVivo] = useState<{ avisos: string[]; resolver: (canais: Destination[] | null) => void } | null>(null);
   // Um webinar excluído com o estúdio aberto: a live segue, sem plano para comparar
   const avisouRemocao = useRef(false);
@@ -1025,6 +1030,7 @@ export function Estudio({
     const confirmados = await new Promise<Destination[] | null>((resolver) => setPedidoAoVivo({ avisos, resolver }));
     setPedidoAoVivo(null);
     if (!confirmados || confirmados.length === 0 || faseDoAr !== 'parada') return;
+    setFalhaAoEntrar(null);
     setFaseDoAr('entrando');
     let autorizada: Awaited<ReturnType<typeof pedirTransmissao>> | null = null;
     try {
@@ -1074,6 +1080,7 @@ export function Estudio({
       if (autorizada) void desistirDaTransmissao(autorizada.id, erro instanceof Error ? erro.message : 'A transmissão não começou.');
       if (montadoRef.current) {
         setFaseDoAr('parada');
+        setFalhaAoEntrar(erro instanceof Error ? erro.message : 'A transmissão não começou.');
         toast.error('Não deu para entrar ao vivo', erro instanceof Error ? erro.message : 'Tente de novo.');
       }
     }
@@ -1138,7 +1145,9 @@ export function Estudio({
         const todosDesistiram = transmissao.canais.every((c) => c.estado === 'falhou');
         return [noAr.length ? `No ar em ${juntar(noAr)}` : todosDesistiram ? 'Nenhum canal no ar' : 'Conectando aos canais', ...outros].join(' · ');
       })()
-    : 'Fora do ar: nada está sendo transmitido.';
+    : falhaAoEntrar
+      ? `Fora do ar: a última tentativa não entrou. ${falhaAoEntrar}`
+      : 'Fora do ar: nada está sendo transmitido.';
 
   // Sair do estúdio gravando ou transmitindo, por qualquer caminho (o botão, a
   // sessão que cai, outra rota), encerra antes de soltar as trilhas que os dois leem
@@ -1198,6 +1207,13 @@ export function Estudio({
       });
       if (!ok) return;
       await pararTransmissao();
+    } else if (gravacaoRef.current) {
+      const ok = await confirm({
+        title: 'Parar a gravação e sair?',
+        description: 'A gravação para agora e o arquivo baixa neste computador.',
+        confirmLabel: 'Parar e sair',
+      });
+      if (!ok) return;
     }
     if (gravacaoRef.current) void pararEGuardar();
     onSair();
@@ -1210,6 +1226,13 @@ export function Estudio({
     '--col-painel': colunas.painelRecolhido ? '6rem' : `min(${colunas.painel}px, ${COLUNAS.painel.tetoNaJanela * 100}vw)`,
   } as CSSProperties;
   const areaDoEstudioRef = useRef<HTMLElement>(null);
+  // Quem entrou pelo teclado continua no estúdio: o botão que abriu sumiu com o painel,
+  // e o foco caía no <body>, com o primeiro Tab de volta no logo
+  useEffect(() => {
+    if (!document.activeElement || document.activeElement === document.body) {
+      document.getElementById('estudio-titulo')?.focus({ preventScroll: true });
+    }
+  }, []);
   const previewRef = useRef<HTMLElement>(null);
   const botaoVerPreviewRef = useRef<HTMLButtonElement>(null);
   const botaoVoltarRef = useRef<HTMLButtonElement>(null);
@@ -1306,8 +1329,10 @@ export function Estudio({
             canaisLigados={ligados.length}
             canaisProntos={canaisProntos.length}
             impedimento={impedimento}
+            falhaAoEntrar={falhaAoEntrar}
             noAr={faseDoAr !== 'parada'}
-            onCanais={abrirCanais}
+            onCanais={onCanais}
+            onRevisarCanais={abrirCanais}
             onAbrir={setFerramenta}
             mesaDeCorte={monitores.sempreDois}
             falhaDaCamera={falhas.camera}
@@ -1503,6 +1528,9 @@ export function Estudio({
           Gráficos ficava numa rolagem dentro da rolagem. */}
       <main
         ref={areaDoEstudioRef}
+        id="estudio-principal"
+        tabIndex={-1}
+        aria-label="Estúdio"
         style={larguraDasColunas}
         className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_var(--col-painel)] lg:overflow-hidden"
       >
@@ -1643,6 +1671,20 @@ export function Estudio({
         onCancelar={() => pedidoAoVivo?.resolver(null)}
         onRevisarCanais={() => {
           pedidoAoVivo?.resolver(null);
+          onCanais();
+        }}
+      />
+      <ConfirmarAoVivo
+        revisao
+        aberto={revendoCanais && !transmissao && pedidoAoVivo === null}
+        canais={canais}
+        planejadas={webinar?.removido ? undefined : webinar?.channels}
+        avisos={[]}
+        direto={direto}
+        onConfirmar={() => setRevendoCanais(false)}
+        onCancelar={() => setRevendoCanais(false)}
+        onRevisarCanais={() => {
+          setRevendoCanais(false);
           onCanais();
         }}
       />

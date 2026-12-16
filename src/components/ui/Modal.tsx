@@ -19,7 +19,8 @@ export interface ModalProps {
   onClose: () => void;
   title?: string;
   description?: string;
-  children: React.ReactNode;
+  /** Sem corpo (a confirmação diz tudo em `description`), o modal não desenha a faixa vazia. */
+  children?: React.ReactNode;
   footer?: React.ReactNode;
   /** Larguras nomeadas em vez de um número avulso por chamada. */
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -213,7 +214,7 @@ export function Modal({
           </header>
         )}
 
-        {bare ? children : (
+        {bare ? children : children != null && children !== false && (
           <div className="px-5 py-4 overflow-y-auto text-sm text-[var(--ink)]">{children}</div>
         )}
 

@@ -178,7 +178,8 @@ export function Dashboard({
           )}
         </section>
 
-        <div className="grid border-y border-[var(--line)] lg:grid-cols-3 lg:divide-x lg:divide-[var(--line)]">
+        {/* grid-cols-1 dá à coluna do celular um mínimo de zero: sem ele, a mais larga das três empurrava a página para o lado */}
+        <div className="grid grid-cols-1 border-y border-[var(--line)] lg:grid-cols-3 lg:divide-x lg:divide-[var(--line)]">
           <section aria-labelledby="painel-prontidao" className="py-6 lg:pr-8">
             <h2 id="painel-prontidao" className="text-xs font-medium text-[var(--ink-dim)]">
               Antes de entrar no ar
