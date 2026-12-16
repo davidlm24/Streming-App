@@ -595,7 +595,7 @@ export default function App() {
          fora do escopo e recebiam os tokens de texto do tema claro sobre
          fundo escuro: 2,24–3,55:1. */
       data-surface={currentView === 'studio' ? 'console' : undefined}
-      className={`bg-[var(--bg)] font-sans text-[var(--ink-hi)] flex flex-col ${currentView === 'studio' ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'}`}>
+      className={`bg-[var(--bg)] font-sans text-[var(--ink-hi)] flex flex-col ${currentView === 'studio' ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'brilho-de-canto min-h-[100dvh]'}`}>
       
       {/* O estúdio tem a própria barra, dentro dele. As outras telas, a casca do app. */}
       {currentView !== 'studio' && (

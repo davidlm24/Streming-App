@@ -1,9 +1,10 @@
 /* PwStreamer Live — component stylesheet. Every colour, length and duration
    is a token from tokens.json (loaded first as tokens.css). No raw hex here
    except the two Google faces below, which previews load by URL.
-   Soft-modern direction: Inter for every working label, Poppins only in the
-   logo; controls are tonal (a fill from the ramp plus the shadow of their
-   role) instead of outlined; the desk is rounded. */
+   Direction D ("Preto limpo", December 2026): a neutral near-black ramp,
+   white selection, 10px controls, outlined secondary buttons, and the brand
+   colour kept for the one action, the accent label and the on-air red.
+   Inter for every working label, Poppins only in the logo. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap');
 
 .pw, .pw * { box-sizing: border-box; }
@@ -39,8 +40,8 @@
 }
 .pw-btn:hover:not([disabled]) { filter: brightness(1.08); }
 .pw-btn:active:not([disabled]) { filter: brightness(0.95); transform: scale(0.97); }
-.pw-btn--ghost { background: var(--raise); color: var(--ink); border-color: var(--line); }
-.pw-btn--ghost:hover:not([disabled]) { border-color: var(--line-ctl); color: var(--ink-hi); filter: brightness(1.04); }
+.pw-btn--ghost { background: transparent; color: var(--ink-hi); border-color: var(--line-ctl); box-shadow: none; }
+.pw-btn--ghost:hover:not([disabled]) { background: var(--raise); color: var(--ink-hi); filter: none; }
 .pw-btn--danger { background: var(--sig); color: var(--on-sig); }
 .pw-btn--sm { padding: 5px 11px; font-size: 12px; border-radius: var(--radius-md); gap: 6px; }
 .pw-btn--lg { padding: 13px 24px; font-size: 16px; gap: 10px; }

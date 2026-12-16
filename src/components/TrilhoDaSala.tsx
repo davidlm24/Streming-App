@@ -112,7 +112,7 @@ export function TrilhoDaSala({
                     <span className="truncate">{p.nome}</span>
                     {p.mudo && <MicOff size={12} aria-label="mudo" className="shrink-0 text-[var(--ink-lo)]" />}
                   </span>
-                  <span className={`block text-xs ${estaNoPalco ? 'text-[var(--sel-ink)]' : 'text-[var(--ink-lo)]'}`}>{estaNoPalco ? 'No palco' : 'Na conversa'}</span>
+                  <span className={`block text-xs ${estaNoPalco ? 'text-[var(--acento)]' : 'text-[var(--ink-lo)]'}`}>{estaNoPalco ? 'No palco' : 'Na conversa'}</span>
                 </button>
               </li>
             );
