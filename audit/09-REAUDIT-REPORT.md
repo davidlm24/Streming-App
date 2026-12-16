@@ -65,10 +65,10 @@ Status: **fixed** (seen working in this pass), **partly fixed**, **open**, or **
 | 24 | P2 | The empty dashboard had no scheduling button | **Fixed.** "Agendar webinar" and "Abrir o estúdio" in the empty state. | [painel-vazio](09-reauditoria/painel-vazio-1440x900.png) |
 | 25 | P2 | The blocked-cut reason was clipped | **Fixed differently.** Corte and Fusão are disabled, and the preview tile says "Nenhuma tela compartilhada." The full sentence survives only in a one-line element that is clipped, but the cause is readable on screen. | [estudio-corte-sem-tela](09-reauditoria/estudio-corte-sem-tela-1280x720.png) |
 | 26 | P2 | Phone studio: "Sair do estúdio" cut off; no reason for no go-live | **Partly fixed.** The top bar fits. With an active plan the phone studio still says only "Ensaio local · nada está sendo transmitido", with no word that going live needs a computer. | [estudio-390x844](09-reauditoria/estudio-390x844.png) |
-| 27 | P2 | No end summary; an empty band in confirmation dialogs | **Open.** Ending returns to "Fora do ar" with no summary of duration or channels. "Encerrar a transmissão?" still has an empty band between text and buttons, and its accessible text repeats the sentence. | [estudio-encerrar-confirmar](09-reauditoria/estudio-encerrar-confirmar-1440x900.png), [estudio-transmissao-encerrada](09-reauditoria/estudio-transmissao-encerrada-1440x900.png) |
+| 27 | P2 | No end summary; an empty band in confirmation dialogs | **Partly fixed.** Ending shows a toast summary, for example "Transmissão encerrada · 1:26 no ar em 1 canal". This pass first missed it because it read the toasts after they had gone. "Encerrar a transmissão?" still has an empty band between text and buttons, and its accessible text repeats the sentence. | [estudio-encerrar-confirmar](09-reauditoria/estudio-encerrar-confirmar-1440x900.png), [estudio-transmissao-encerrada](09-reauditoria/estudio-transmissao-encerrada-1440x900.png) |
 | 28 | P2 | Focus lost on entering and leaving the studio; no skip links | **Open.** Entering by Enter and leaving both leave focus on `<body>`. No skip link on the site, dashboard or studio. Dialogs still trap and return focus. | keyboard run |
 
-**Totals:** of the 28 findings, **18 are fixed, 5 partly fixed and 5 open**. All five P0s are either fixed or, in the case of findings 3 and 4, reduced to one leftover each: signup copy (3), and a production redeploy (4).
+**Totals:** of the 28 findings, **18 are fixed, 6 partly fixed and 4 open**. All five P0s are either fixed or, in the case of findings 3 and 4, reduced to one leftover each: signup copy (3), and a production redeploy (4).
 
 ## New findings
 
@@ -151,6 +151,8 @@ All in [09-reauditoria/](09-reauditoria/), named by surface and viewport. Files 
 | `sala-convidado-*` | Guest backstage, on stage off air, on air, after leaving (links masked) |
 
 ## Next
+
+**Update, same day:** #72 fixes findings 3/32, 11, 12, 14, 22, 26, 27, 28, 29, 30 and 31, checked in the running app. Finding 4 still needs a production deploy.
 
 1. **Before shipping the stack:**
    - Fix the signup sentence (32): it contradicts the new landing.
