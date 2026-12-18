@@ -168,7 +168,7 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, aoVivo
   const direto = useModoDireto();
   return (
     <section aria-label="Cenas">
-      <ul className="flex flex-wrap items-center gap-1.5">
+      <ul className="flex flex-wrap items-center gap-2">
         {cenas.map((cena) => {
           const noPreview = cena.id === idDoPreview;
           const noPrograma = cena.id === idDoPrograma;
@@ -184,11 +184,13 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, aoVivo
                 aria-current={noPreview ? 'true' : undefined}
                 aria-label={estado ? `${cena.nome} (${estado})` : cena.nome}
                 title={estado ? `${cena.nome} · ${estado}` : cena.nome}
-                className={`relative flex h-11 w-14 items-center justify-center rounded-xl transition-colors duration-150 cursor-pointer ${
+                className={`relative flex h-12 w-16 items-center justify-center rounded-xl border transition-colors duration-150 cursor-pointer ${
                   noPreview
-                    ? 'bg-[var(--sel)] text-[var(--sel-ink)] shadow-[var(--shadow-ctl)] ring-1 ring-[var(--sel-line)]'
-                    : 'text-[var(--ink-lo)] hover:bg-[var(--panel)] hover:text-[var(--ink)]'
-                } ${semTela ? 'opacity-60' : ''}`}
+                    ? 'border-[var(--sel-borda)] bg-[var(--sel-fill)] text-[var(--color-n-100)] shadow-[var(--shadow-ctl)]'
+                    : semTela
+                      ? 'border-dashed border-[var(--tonal-line)] bg-transparent text-[var(--ink-dim)]'
+                      : 'border-[var(--tonal-line)] bg-[var(--tonal)] text-[var(--ink)] hover:bg-[var(--tonal-hover)] hover:text-[var(--ink-hi)]'
+                }`}
               >
                 <IconeDaCena id={cena.id} />
                 {noPrograma && (

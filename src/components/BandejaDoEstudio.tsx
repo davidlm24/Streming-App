@@ -4,6 +4,11 @@ import { formatarTempo } from '../lib/graficos';
 import { MedidorDeAudio } from './MedidorDeAudio';
 import { Button } from './ui/Button';
 import { Menu, type ItemDeMenu } from './ui/Menu';
+import { cn } from 'cn';
+import { Toggle } from './shadcn/toggle';
+import { Button as BotaoSh } from './shadcn/button';
+import { Kbd } from './shadcn/kbd';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './shadcn/tooltip';
 
 type Tipo = 'audio' | 'video';
 
@@ -95,6 +100,64 @@ const Palavra = ({ children }: { children: ReactNode }) => <span className="sr-o
 // botão some em vez de abrir um seletor que nunca vem.
 const podeCompartilharTela = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia;
 
+// ── PILOTO shadcn/ui ───────────────────────────────────────────────────────
+// O controle da bandeja em três níveis e com papéis de cor: repouso tonal
+// (preenchimento e borda à vista), ligado na cor do papel. O ícone leva a
+// palavra embaixo, em vez de só no title.
+const BASE_DO_CONTROLE =
+  'h-14 min-w-16 flex-col gap-1 rounded-xl border border-[var(--tonal-line)] bg-[var(--tonal)] px-2 text-[var(--ink)] hover:bg-[var(--tonal-hover)] hover:text-[var(--ink-hi)] max-sm:h-11 max-sm:min-w-11 max-sm:px-0';
+const PAPEL = {
+  // captura (microfone, câmera): ligado é verde; desligado é uma pendência, âmbar
+  captura: 'aria-pressed:border-[var(--ok-borda)] aria-pressed:bg-[var(--ok-fill)] aria-pressed:text-[var(--ok)]',
+  capturaDesligada: 'border-[var(--aviso-borda)] bg-[var(--aviso-fill)] text-[var(--aviso)] hover:bg-[var(--aviso-fill)] hover:text-[var(--aviso)]',
+  // recurso (tela, guias, oferta): ligado é o azul do que está escolhido
+  recurso: 'aria-pressed:border-[var(--sel-borda)] aria-pressed:bg-[var(--sel-fill)] aria-pressed:text-[var(--color-n-100)]',
+  // gravar: ligado é o carmim da saída
+  gravar: 'aria-pressed:border-[var(--color-sig-lift)] aria-pressed:bg-[var(--color-sig)] aria-pressed:text-[var(--color-n-100)]',
+} as const;
+
+function Controle({
+  papel,
+  ligado,
+  rotulo,
+  dica,
+  atalho,
+  icone,
+  onClick,
+  className,
+}: {
+  papel: 'captura' | 'recurso' | 'gravar';
+  ligado: boolean;
+  rotulo: string;
+  dica: string;
+  atalho?: string;
+  icone: ReactNode;
+  onClick: () => void;
+  className?: string;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Toggle
+            pressed={ligado}
+            onPressedChange={() => onClick()}
+            aria-label={dica}
+            className={cn(BASE_DO_CONTROLE, PAPEL[papel], papel === 'captura' && !ligado && PAPEL.capturaDesligada, className)}
+          />
+        }
+      >
+        {icone}
+        <span className="text-[11px] font-medium leading-none max-sm:hidden">{rotulo}</span>
+      </TooltipTrigger>
+      <TooltipContent>
+        {dica}
+        {atalho && <Kbd>{atalho}</Kbd>}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 function ComMenu({ children, rotulo, itens }: { children: ReactNode; rotulo: string; itens: ItemDeMenu[] }) {
   return (
     <div className="inline-flex">
@@ -106,7 +169,7 @@ function ComMenu({ children, rotulo, itens }: { children: ReactNode; rotulo: str
           gatilho={<ChevronDown size={14} aria-hidden="true" />}
           lado="cima"
           alinhar="esquerda"
-          classeDoGatilho="inline-flex min-h-11 w-8 items-center justify-center rounded-r-full border-l border-[var(--line)] text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--line)] hover:text-[var(--ink-hi)] cursor-pointer"
+          classeDoGatilho="inline-flex h-14 w-7 items-center justify-center rounded-r-xl border border-l-0 border-[var(--tonal-line)] bg-[var(--tonal)] text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--tonal-hover)] hover:text-[var(--ink-hi)] cursor-pointer max-sm:h-11"
         />
       )}
     </div>
@@ -169,131 +232,112 @@ export function BandejaDoEstudio({
   const itensDaCamera = itens('video');
 
   return (
-    // A pílula flutuante das referências: elevada pela sombra de flutuação,
-    // centrada sob o programa — os controles falam por preenchimento tonal
-    <div
-      role="group"
-      aria-label="Captura e gravação"
-      className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-3xl bg-[var(--raise)] px-3 py-2 shadow-[var(--shadow-float)]"
-    >
-      {microfoneIndisponivel ? (
-        // Sem trilha, não há o que ligar: o controle diz que falta e leva ao conserto
-        <Button
-          variant="ghost"
-          title={esperandoAparelhos ? 'Esperando o navegador liberar o microfone' : 'Microfone indisponível: veja o que falta no Preparar'}
-          onClick={onAparelhoIndisponivel}
-          icon={<Indisponivel><MicOff size={16} aria-hidden="true" /></Indisponivel>}
-          className={CONTROLE}
-        >
-          <Palavra>{esperandoAparelhos ? 'Esperando o navegador liberar o microfone' : 'Microfone indisponível, ver o que falta'}</Palavra>
-        </Button>
-      ) : (
-        <ComMenu rotulo="Escolher o microfone" itens={itensDoMicrofone}>
-          <Button
-            variant="ghost"
-            aria-pressed={!mudo}
-            title={mudo ? 'Microfone mudo' : 'Microfone'}
-            onClick={onAlternarMicrofone}
-            icon={mudo ? <MicOff size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
-            className={`${CONTROLE} ${itensDoMicrofone.length > 1 ? 'rounded-r-none' : ''}`}
+    <TooltipProvider delay={300}>
+      <div
+        role="group"
+        aria-label="Captura e gravação"
+        className="flex max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-[var(--line-ctl)] bg-[var(--panel)] px-3 py-2.5 shadow-[var(--shadow-float)]"
+      >
+        {microfoneIndisponivel ? (
+          <Controle
+            papel="captura"
+            ligado={false}
+            rotulo="Microfone"
+            dica={esperandoAparelhos ? 'Esperando o navegador liberar o microfone' : 'Microfone indisponível, ver o que falta'}
+            icone={<MicOff aria-hidden="true" />}
+            onClick={onAparelhoIndisponivel}
+          />
+        ) : (
+          <ComMenu rotulo="Escolher o microfone" itens={itensDoMicrofone}>
+            <Controle
+              papel="captura"
+              ligado={!mudo}
+              rotulo={mudo ? 'Mudo' : 'Microfone'}
+              dica={mudo ? 'Microfone mudo' : 'Microfone'}
+              atalho="M"
+              icone={mudo ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
+              onClick={onAlternarMicrofone}
+              className={itensDoMicrofone.length > 1 ? 'rounded-r-none' : undefined}
+            />
+          </ComMenu>
+        )}
+        <span className="hidden sm:block">
+          <MedidorDeAudio key={versaoDoAudio} stream={stream} mudo={mudo} />
+        </span>
+
+        {cameraIndisponivel ? (
+          <Controle
+            papel="captura"
+            ligado={false}
+            rotulo="Câmera"
+            dica={esperandoAparelhos ? 'Esperando o navegador liberar a câmera' : 'Câmera indisponível, ver o que falta'}
+            icone={<CameraOff aria-hidden="true" />}
+            onClick={onAparelhoIndisponivel}
+          />
+        ) : (
+          <ComMenu rotulo="Escolher a câmera" itens={itensDaCamera}>
+            <Controle
+              papel="captura"
+              ligado={!cameraDesligada}
+              rotulo={cameraDesligada ? 'Desligada' : 'Câmera'}
+              dica={cameraDesligada ? 'Câmera desligada' : 'Câmera'}
+              atalho="V"
+              icone={cameraDesligada ? <CameraOff aria-hidden="true" /> : <Camera aria-hidden="true" />}
+              onClick={onAlternarCamera}
+              className={itensDaCamera.length > 1 ? 'rounded-r-none' : undefined}
+            />
+          </ComMenu>
+        )}
+
+        {(compartilhando || podeCompartilharTela()) && (
+          <Controle
+            papel="recurso"
+            ligado={compartilhando}
+            rotulo="Tela"
+            dica={compartilhando ? 'Parar de compartilhar' : 'Compartilhar tela'}
+            atalho="T"
+            icone={compartilhando ? <MonitorX aria-hidden="true" /> : <MonitorUp aria-hidden="true" />}
+            onClick={onAlternarTela}
+          />
+        )}
+
+        <span aria-hidden="true" className="mx-1 hidden h-8 w-px bg-[var(--line-ctl)] sm:block" />
+
+        <Controle papel="recurso" ligado={mostrarGuias} rotulo="Guias" dica="Guias" icone={<Grid3x3 aria-hidden="true" />} onClick={onAlternarGuias} />
+        <Controle
+          papel="gravar"
+          ligado={gravando}
+          rotulo={gravando ? 'Parar' : 'Gravar'}
+          dica={gravando ? 'Parar a gravação' : 'Gravar o programa num arquivo .webm, neste computador'}
+          atalho="R"
+          icone={gravando ? <Square aria-hidden="true" /> : <Circle aria-hidden="true" />}
+          onClick={onAlternarGravacao}
+        />
+        {gravando && inicioDaGravacao !== null && <TempoDeGravacao inicioEm={inicioDaGravacao} semSom={gravandoSemSom} />}
+
+        <span aria-hidden="true" className="mx-1 hidden h-8 w-px bg-[var(--line-ctl)] sm:block" />
+
+        <Controle
+          papel="recurso"
+          ligado={ofertaNoPrograma}
+          rotulo="Oferta"
+          dica={ofertaNoPrograma ? 'Oferta no programa: abrir o editor do QR code' : 'Oferta: abrir o editor do QR code'}
+          icone={<QrCode aria-hidden="true" />}
+          onClick={onOferta}
+          className="max-sm:hidden"
+        />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <BotaoSh variant="outline" aria-label="Convidar para a sala (copia o link)" onClick={onConvidar} className={cn(BASE_DO_CONTROLE, 'dark:bg-[var(--tonal)]')} />
+            }
           >
-            <Palavra>{mudo ? 'Microfone mudo' : 'Microfone'}</Palavra>
-          </Button>
-        </ComMenu>
-      )}
-      {/* O medidor fica para telas com chão: no celular ele quebrava a pílula em duas linhas */}
-      <span className="hidden sm:block">
-        <MedidorDeAudio key={versaoDoAudio} stream={stream} mudo={mudo} />
-      </span>
-
-      {cameraIndisponivel ? (
-        <Button
-          variant="ghost"
-          title={esperandoAparelhos ? 'Esperando o navegador liberar a câmera' : 'Câmera indisponível: veja o que falta no Preparar'}
-          onClick={onAparelhoIndisponivel}
-          icon={<Indisponivel><CameraOff size={16} aria-hidden="true" /></Indisponivel>}
-          className={CONTROLE}
-        >
-          <Palavra>{esperandoAparelhos ? 'Esperando o navegador liberar a câmera' : 'Câmera indisponível, ver o que falta'}</Palavra>
-        </Button>
-      ) : (
-        <ComMenu rotulo="Escolher a câmera" itens={itensDaCamera}>
-          <Button
-            variant="ghost"
-            aria-pressed={!cameraDesligada}
-            title={cameraDesligada ? 'Câmera desligada' : 'Câmera'}
-            onClick={onAlternarCamera}
-            icon={cameraDesligada ? <CameraOff size={16} aria-hidden="true" /> : <Camera size={16} aria-hidden="true" />}
-            className={`${CONTROLE} ${itensDaCamera.length > 1 ? 'rounded-r-none' : ''}`}
-          >
-            <Palavra>{cameraDesligada ? 'Câmera desligada' : 'Câmera'}</Palavra>
-          </Button>
-        </ComMenu>
-      )}
-
-      {(compartilhando || podeCompartilharTela()) && (
-        <Button
-          variant="ghost"
-          aria-pressed={compartilhando}
-        title={compartilhando ? 'Parar de compartilhar' : 'Compartilhar tela'}
-          onClick={onAlternarTela}
-          icon={compartilhando ? <MonitorX size={16} aria-hidden="true" /> : <MonitorUp size={16} aria-hidden="true" />}
-          className={CONTROLE}
-        >
-          <Palavra>{compartilhando ? 'Parar de compartilhar' : 'Compartilhar tela'}</Palavra>
-        </Button>
-      )}
-
-      <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
-
-      <Button
-        variant="ghost"
-        aria-pressed={mostrarGuias}
-        title="Guias"
-        onClick={onAlternarGuias}
-        icon={<Grid3x3 size={16} aria-hidden="true" />}
-        className={CONTROLE}
-      >
-        <Palavra>Guias</Palavra>
-      </Button>
-
-      {/* Gravar é real: o programa composto vira um .webm baixado. O tempo ao
-          lado diz que anda; o estado mora no aria-pressed e na palavra. */}
-      <Button
-        variant="ghost"
-        aria-pressed={gravando}
-        onClick={onAlternarGravacao}
-        title={gravando ? 'Parar a gravação' : 'Gravar o programa num arquivo .webm, neste computador'}
-        icon={gravando ? <Square size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
-        className={CONTROLE}
-      >
-        <Palavra>{gravando ? 'Parar a gravação' : 'Gravar'}</Palavra>
-      </Button>
-      {gravando && inicioDaGravacao !== null && <TempoDeGravacao inicioEm={inicioDaGravacao} semSom={gravandoSemSom} />}
-
-      <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
-
-      {/* Convidar à mão, como nas referências: copia o link da sala; a ferramenta Sala tem o resto */}
-      <Button
-        variant="ghost"
-        title={ofertaNoPrograma ? 'Oferta no programa: abrir o editor do QR code' : 'Oferta: abrir o editor do QR code'}
-        aria-pressed={ofertaNoPrograma}
-        onClick={onOferta}
-        icon={<QrCode size={16} aria-hidden="true" />}
-        // No celular a bandeja não cabe mais um botão; lá a oferta fica a um toque, em Personalizar
-        className={`${CONTROLE} max-sm:hidden`}
-      >
-        <Palavra>{ofertaNoPrograma ? 'Oferta no programa' : 'Oferta'}</Palavra>
-      </Button>
-      <Button
-        variant="ghost"
-        title="Convidar para a sala (copia o link)"
-        onClick={onConvidar}
-        icon={<UserPlus size={16} aria-hidden="true" />}
-        className={CONTROLE}
-      >
-        <Palavra>Convidar para a sala</Palavra>
-      </Button>
-    </div>
+            <UserPlus aria-hidden="true" />
+            <span className="text-[11px] font-medium leading-none max-sm:hidden">Convidar</span>
+          </TooltipTrigger>
+          <TooltipContent>Convidar para a sala (copia o link)</TooltipContent>
+        </Tooltip>
+      </div>
+    </TooltipProvider>
   );
 }

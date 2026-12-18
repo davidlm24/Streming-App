@@ -6,6 +6,14 @@
    mesmo motivo: webfont servindo token que ninguém referenciava.) */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap');
 @import "tailwindcss";
+/* Piloto do shadcn/ui (só o estúdio): animações e utilitários dos componentes.
+   A instalação padrão trocava a fonte, os --chart-* e punha regras globais de
+   borda e de fundo; aqui entram só as folhas, e os papéis são os do app. */
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* As variantes `dark:` dos componentes valem onde o app é escuro: o console, sempre. */
+@custom-variant dark (&:is([data-surface="console"] *));
 
 /* ══════════════════════════════════════════════════════════════════════════
    PwStream — camada de tokens (direção D, "Preto limpo", dezembro de 2026)
@@ -841,4 +849,78 @@ html { scrollbar-gutter: stable; }
   background: var(--sel);
   color: var(--sel-ink);
   border-color: var(--sel-line);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PILOTO — shadcn/ui no estúdio, e os papéis de cor funcionais
+   ──────────────────────────────────────────────────────────────────────────
+   Os nomes do shadcn apontam para os papéis do app, redeclarados em cada
+   escopo para a troca de tema continuar valendo. Os raios são os do app:
+   nenhum --radius-* é redefinido.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root,
+:root[data-theme="light"],
+[data-surface="console"] {
+  --background: var(--bg);
+  --foreground: var(--ink-hi);
+  --card: var(--surface);
+  --card-foreground: var(--ink-hi);
+  --popover: var(--panel);
+  --popover-foreground: var(--ink-hi);
+  --primary: var(--color-brand-deep);
+  --primary-foreground: var(--color-n-100);
+  --secondary: var(--tonal);
+  --secondary-foreground: var(--ink-hi);
+  --muted: var(--tonal);
+  --muted-foreground: var(--ink-lo);
+  --accent: var(--tonal-hover);
+  --accent-foreground: var(--ink-hi);
+  --destructive: var(--color-sig);
+  --border: var(--tonal-line);
+  --input: var(--tonal-line);
+  --ring: var(--color-brand-lift);
+}
+
+/* Papéis funcionais (console): cada estado com a sua cor, em vez de um cinza
+   só. Tonal = o controle em repouso, com preenchimento e borda à vista. */
+:root,
+[data-surface="console"] {
+  /* stylelint-disable color-no-hex -- bloco de tokens: o unico lugar sancionado para hexadecimal cru */
+  --tonal:        var(--color-n-18);
+  --tonal-hover:  var(--color-n-22);
+  --tonal-line:   var(--color-n-36);
+
+  --sel-fill:     var(--color-brand-deep);   /* escolhido / ligado: azul */
+  --sel-borda:    var(--color-brand-lift);
+
+  --ok:           #3DD68C;   /* pronto / no ar o microfone: tinta */
+  --ok-fill:      #10301F;
+  --ok-borda:     #1F8A55;
+
+  --aviso:        #F5B83D;   /* pendência: tinta */
+  --aviso-fill:   #33260A;
+  --aviso-borda:  #A87514;
+  /* stylelint-enable color-no-hex */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
