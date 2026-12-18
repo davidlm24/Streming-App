@@ -259,3 +259,36 @@ Capture: [piloto-shadcn-estados](10-estudio/piloto-shadcn-estados-1440x900.png).
 - **Use it for** the studio's controls: Toggle, ToggleGroup, Tooltip, Slider, Select, Popover, DropdownMenu, Tabs, Switch.
 - **Keep the app's own** Modal, ConfirmDialog, Toast and the `.btn` button for now. They are shared with the rest of the app and work; replacing them is the whole-app decision, to take after the studio ships.
 - **Conditions:** hand integration as in the pilot (never the default `init`), `src/components/shadcn/`, the CSP provider, popups scoped to the console, and 44 px targets.
+
+## 8. Mockups
+
+On the [design canvas](https://claude.ai/artifact/PrSqLxiHs5VjgG1E1ZeQCD#page-estudio2), page "Estúdio v2". Sources are in [07-directions/](07-directions/) (`E-*.dc.html`); the images below are local renders of the same files.
+
+| Artboard | Shows |
+| --- | --- |
+| [Papéis de cor e níveis de botão](10-estudio/mockup-papeis-de-cor-1440x740.png) | The four colour roles, the three button levels, and the microphone before and after |
+| [Estúdio · ensaio](10-estudio/mockup-estudio-ensaio-1440x900.png) | Off air: a muted microphone in amber, the checklist with one pending item, shortcut hints |
+| [Estúdio · ao vivo](10-estudio/mockup-estudio-ao-vivo-1440x900.png) | On air with a guest on stage, recording, the offer showing, signal health, a viewer comment |
+| [Estúdio · celular](10-estudio/mockup-estudio-celular-390x844.png) | The phone, on air, with guest controls |
+
+**Colour roles (console):**
+
+| Role | Fill | Border | Ink | Used for |
+| --- | --- | --- | --- | --- |
+| Blue | `#2C5FB0` | `#7FAAEC` | white | Main action; what is selected or switched on (scene, tool, offer, guides) |
+| Green | `#10301F` | `#1F8A55` | `#3DD68C` | Microphone and camera on; channel ready or on air; good signal |
+| Amber | `#33260A` | `#A87514` | `#F5B83D` | Pending: muted, missing key, channel not answering |
+| Red | `#D91F2D` | `#F4666A` | white | On air, recording, end and delete |
+| Tonal (rest) | `#2C2C30` | `#545558` | `#E0E0E2` | Every ordinary control |
+
+Each state also carries an icon and a word, so colour never speaks alone.
+
+**Drawn in the mockups but not built today** (each is a feature for the owner to accept or drop):
+
+- names on the picture for every person;
+- mute and remove buttons per guest;
+- keyboard shortcuts, shown as key hints on the controls;
+- a signal-health reading while on air;
+- viewer comments from the channels, with "Mostrar no palco";
+- "Entrar ao vivo" and "Encerrar" on the phone.
+

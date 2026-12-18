@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estúdio v2 · ao vivo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.rot{font-size:12px;font-weight:600;color:#AAAAAD}
+.c{width:76px;height:56px;box-sizing:border-box;border:1px solid #545558;border-radius:12px;background:#2C2C30;color:#E0E0E2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;font-size:12px;font-weight:500;line-height:1}
+.c.ok{border-color:#1F8A55;background:#10301F;color:#3DD68C}
+.c.av{border-color:#A87514;background:#33260A;color:#F5B83D}
+.c.sel{border-color:#7FAAEC;background:#2C5FB0;color:#FFFFFF}
+.c.ar{border-color:#F4666A;background:#D91F2D;color:#FFFFFF}
+.t{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #545558;border-radius:10px;background:#2C2C30;color:#F4F4F8;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.p{height:44px;box-sizing:border-box;padding:0 18px;border:1px solid #7FAAEC;border-radius:10px;background:#2C5FB0;color:#FFFFFF;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.d{height:44px;box-sizing:border-box;padding:0 18px;border:1px solid #F4666A;border-radius:10px;background:#D91F2D;color:#FFFFFF;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.q{height:44px;box-sizing:border-box;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#7FAAEC;font-size:13px;font-weight:600}
+.sc{width:64px;height:44px;box-sizing:border-box;border:1px solid #545558;border-radius:10px;background:#2C2C30;padding:9px 10px;display:flex;gap:3px;position:relative}
+.sc span{flex:1;border-radius:2px;background:#AAAAAD}
+.sc.sel{border-color:#7FAAEC;background:#2C5FB0}
+.sc.sel span{background:#FFFFFF}
+.sc.off{border-style:dashed;background:transparent}
+.sc.off span{background:#545558}
+.k{position:absolute;right:-5px;top:-7px;min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:5px;background:#0B0B0D;border:1px solid #545558;color:#E0E0E2;font-size:10px;font-weight:600;line-height:14px;text-align:center}
+.g{width:96px;height:60px;box-sizing:border-box;border:1px solid transparent;border-radius:12px;background:transparent;color:#C5C6C8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:500}
+.g.sel{border-color:#2C5FB0;background:#16294A;color:#FFFFFF;box-shadow:inset 3px 0 0 #7FAAEC}
+.b{width:36px;height:36px;box-sizing:border-box;border:1px solid #545558;border-radius:9px;background:#2C2C30;color:#E0E0E2;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.b.ok{border-color:#1F8A55;background:#10301F;color:#3DD68C}
+.b.av{border-color:#A87514;background:#33260A;color:#F5B83D}
+.tag{height:24px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.tag.ok{background:#10301F;color:#3DD68C;box-shadow:inset 0 0 0 1px #1F8A55}
+.tag.av{background:#33260A;color:#F5B83D;box-shadow:inset 0 0 0 1px #A87514}
+.tag.sel{background:#16294A;color:#7FAAEC;box-shadow:inset 0 0 0 1px #2C5FB0}
+.tag.ar{background:#3A0D12;color:#F4666A;box-shadow:inset 0 0 0 1px #D91F2D}
+.cam{background:linear-gradient(160deg,#3F3F46,#18181B)}
+.cam2{background:linear-gradient(160deg,#2E2E33,#121214)}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #0B0B0D; color: #E0E0E2; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.4">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="e-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+  <symbol id="e-micoff" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22"></line><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+  <symbol id="e-cam" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></symbol>
+  <symbol id="e-tela" viewBox="0 0 24 24"><path d="m9 10 3-3 3 3"></path><path d="M12 13V7"></path><rect width="20" height="14" x="2" y="3" rx="2"></rect><path d="M12 17v4"></path><path d="M8 21h8"></path></symbol>
+  <symbol id="e-guia" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></symbol>
+  <symbol id="e-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle></symbol>
+  <symbol id="e-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"></rect></symbol>
+  <symbol id="e-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M21 21v.01"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M3 12h.01"></path><path d="M12 3h.01"></path><path d="M12 16v.01"></path><path d="M16 12h1"></path><path d="M21 12v.01"></path><path d="M12 21v-1"></path></symbol>
+  <symbol id="e-conv" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" x2="19" y1="8" y2="14"></line><line x1="22" x2="16" y1="11" y2="11"></line></symbol>
+  <symbol id="e-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+  <symbol id="e-al" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></symbol>
+  <symbol id="e-prep" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></symbol>
+  <symbol id="e-gente" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+  <symbol id="e-apres" viewBox="0 0 24 24"><path d="M2 3h20"></path><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path><path d="m7 21 5-5 5 5"></path></symbol>
+  <symbol id="e-pers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 12-9.17 4.17a2 2 0 0 1-1.66 0L2 12"></path><path d="m22 17-9.17 4.17a2 2 0 0 1-1.66 0L2 17"></path></symbol>
+  <symbol id="e-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></symbol>
+  <symbol id="e-x" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+  <symbol id="e-seta" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+  <symbol id="e-sinal" viewBox="0 0 24 24"><path d="M2 20h.01"></path><path d="M7 20v-4"></path><path d="M12 20v-8"></path><path d="M17 20V8"></path><path d="M22 4v16"></path></symbol>
+  <symbol id="e-tv" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="4" rx="2"></rect><path d="M8 21h8"></path><path d="M12 18v3"></path></symbol>
+</svg>
+<header style="height: 60px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-bottom: 1px solid #242327; background: #131315">
+  <svg width="24" height="24" viewBox="0 0 100 100" fill="none" role="img" aria-label="PwStreamer"><defs><linearGradient id="e-lg-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4683E0"></stop><stop offset="0.5" stop-color="#9669F2"></stop><stop offset="1" stop-color="#EC407A"></stop></linearGradient></defs><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#111827" stroke="url(#e-lg-a)" stroke-width="4" stroke-linejoin="round"></path><path d="M42 36v28l22-14z" fill="url(#e-lg-a)"></path></svg>
+  <span style="color: #AAAAAD">Estúdio</span><span aria-hidden="true" style="color: #545558">/</span><span style="font-weight: 600; color: #F4F4F8">Aula aberta: precificação para confeitaria</span>
+  <div style="margin-left: auto; display: flex; align-items: center; gap: 10px">
+    <span class="tag ar" style="height: 32px; padding: 0 12px; font-size: 13px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #D91F2D; box-shadow: 0 0 0 3px rgba(217,31,45,0.3)"></span>Ao vivo<span class="m" style="color: #FFFFFF; font-weight: 500">12:47</span></span><button class="t" style="font-weight: 500"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #3DD68C"></span>2 de 2 canais no ar</button><span class="tag ok" style="height: 32px"><svg class="i" aria-hidden="true" style="width: 14px; height: 14px"><use href="#e-sinal"></use></svg>Sinal bom<span class="m" style="color: #E0E0E2; font-weight: 500">4,5 Mbps</span></span>
+    <button class="t" style="font-weight: 500"><span class="m">720p</span>· corte direto<svg class="i" aria-hidden="true" style="width: 14px; height: 14px"><use href="#e-seta"></use></svg></button>
+    <button class="d">Encerrar transmissão</button>
+    <button class="t">Sair</button>
+  </div>
+</header>
+<div style="flex: 1; min-height: 0; display: flex">
+  <main style="flex: 1; min-width: 0; padding: 14px 20px 14px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #F4F4F8">Programa</span><span class="tag ar">No ar</span><span style="color: #AAAAAD">o que o público vê e o que a gravação registra</span></div>
+    <div style="width: 852px; align-self: center; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 2px #D91F2D, 0 0 56px rgba(217,31,45,0.25)">
+      <dc-import name="Palco2" hint-size="100%,479px"></dc-import>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span class="rot" style="width: 44px">Cenas</span>
+      <div style="display: flex; align-items: center; gap: 10px"><button class="sc " aria-label="Cena 1: câmera"><span></span><span class="k" aria-hidden="true" style="flex: none; background: #0B0B0D">1</span></button><button class="sc " aria-label="Cena 2: tela com câmera"><span style="background: transparent; box-shadow: inset 0 0 0 1.5px #AAAAAD"></span><span style="position: absolute; right: 13px; bottom: 12px; width: 13px; height: 8px; flex: none"></span><span class="k" aria-hidden="true" style="flex: none; background: #0B0B0D">2</span></button><button class="sc sel" aria-label="Cena 3: slide com pessoas (no programa)"><span style="flex: 2.4"></span><span style="background: transparent; display: flex; flex-direction: column; gap: 3px"><span></span><span></span></span><span class="k" aria-hidden="true" style="flex: none; background: #0B0B0D">3</span></button><button class="sc " aria-label="Cena 4: lado a lado"><span></span><span style="background: transparent; box-shadow: inset 0 0 0 1.5px #AAAAAD"></span><span class="k" aria-hidden="true" style="flex: none; background: #0B0B0D">4</span></button><button class="sc " aria-label="Cena 5: grade"><span></span><span></span><span></span><span class="k" aria-hidden="true" style="flex: none; background: #0B0B0D">5</span></button><button class="sc off" aria-label="Cena 6: só a tela (indisponível: nenhuma tela compartilhada)"><span></span><span class="k" aria-hidden="true" style="flex: none; background: #0B0B0D">6</span></button></div>
+      <span style="color: #E0E0E2; margin-left: 4px">Slide com pessoas</span>
+      <div role="group" aria-label="Transição" style="margin-left: auto; display: flex; padding: 3px; gap: 3px; border: 1px solid #545558; border-radius: 12px; background: #1B1B1E">
+        <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: #C5C6C8; font-size: 13px; font-weight: 500">Corte</button>
+        <button aria-pressed="true" style="height: 36px; padding: 0 14px; border: 1px solid #7FAAEC; border-radius: 9px; background: #2C5FB0; color: #FFFFFF; font-size: 13px; font-weight: 600">Fusão <span class="m" style="font-weight: 500; color: #DCE6F7">400 ms</span></button>
+      </div>
+    </div>
+    <div role="group" aria-label="Captura e gravação" style="align-self: center; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid #353538; border-radius: 18px; background: #1B1B1E; box-shadow: 0 12px 32px -8px rgba(0,2,8,0.55)"><button class="c ok" aria-label="Microfone ligado" aria-pressed="true" style="position: relative"><svg class="i" aria-hidden="true"><use href="#e-mic"></use></svg><span>Microfone</span><span class="k" aria-hidden="true">M</span></button><div role="img" aria-label="Nível do microfone: −18 dB" style="display: flex; flex-direction: column; gap: 5px; padding: 0 4px"><span style="width: 96px; height: 6px; border-radius: 3px; background: #0B0B0D; display: flex; box-shadow: inset 0 0 0 1px #353538"><span style="width: 62%; border-radius: 3px; background: #3DD68C"></span></span><span class="m" style="font-size: 12px; color: #AAAAAD">−18 dB</span></div><button class="c ok" aria-label="Câmera ligada" aria-pressed="true" style="position: relative"><svg class="i" aria-hidden="true"><use href="#e-cam"></use></svg><span>Câmera</span><span class="k" aria-hidden="true">V</span></button><button class="c " aria-label="Compartilhar tela" aria-pressed="false" style="position: relative"><svg class="i" aria-hidden="true"><use href="#e-tela"></use></svg><span>Tela</span><span class="k" aria-hidden="true">T</span></button><span aria-hidden="true" style="width: 1px; height: 36px; margin: 0 4px; background: #353538"></span><button class="c ar" aria-label="Parar a gravação" aria-pressed="true" style="position: relative"><svg class="i" aria-hidden="true"><use href="#e-stop"></use></svg><span>Parar</span><span class="k" aria-hidden="true">R</span></button><span class="m" style="font-size: 13px; color: #F4F4F8">12:47</span><button class="c " aria-label="Guias sobre a imagem" aria-pressed="false" style="position: relative"><svg class="i" aria-hidden="true"><use href="#e-guia"></use></svg><span>Guias</span></button><span aria-hidden="true" style="width: 1px; height: 36px; margin: 0 4px; background: #353538"></span><button class="c sel" aria-label="Oferta no programa" aria-pressed="true" style="position: relative"><svg class="i" aria-hidden="true"><use href="#e-qr"></use></svg><span>Oferta</span><span class="k" aria-hidden="true">O</span></button><button class="c " aria-label="Convidar para a sala" style="position: relative"><svg class="i" aria-hidden="true"><use href="#e-conv"></use></svg><span>Convidar</span></button></div>
+    <div style="margin-top: auto; display: flex; align-items: center; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border: 1px solid #2C5FB0; border-radius: 14px; background: #131315"><span class="cam" style="width: 64px; height: 40px; border-radius: 8px; flex: none"></span><div style="display: flex; flex-direction: column; gap: 5px"><span style="font-weight: 600; color: #F4F4F8">Você</span><span class="tag sel">No palco</span></div></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border: 1px solid #2C5FB0; border-radius: 14px; background: #131315"><span class="cam2" style="width: 64px; height: 40px; border-radius: 8px; flex: none"></span><div style="display: flex; flex-direction: column; gap: 5px"><span style="font-weight: 600; color: #F4F4F8">Rafael Lima</span><span class="tag sel">No palco</span></div><div style="display: flex; gap: 6px; margin-left: 6px"><button class="b ok" aria-label="Silenciar Rafael"><svg class="i" aria-hidden="true" style="width: 16px; height: 16px"><use href="#e-mic"></use></svg></button><button class="b" aria-label="Tirar Rafael do palco"><svg class="i" aria-hidden="true" style="width: 16px; height: 16px"><use href="#e-x"></use></svg></button></div></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border: 1px solid #353538; border-radius: 14px; background: #131315"><span class="cam2" style="width: 64px; height: 40px; border-radius: 8px; flex: none"></span><div style="display: flex; flex-direction: column; gap: 5px"><span style="font-weight: 600; color: #F4F4F8">Bruna Alves</span><span class="tag" style="background: #2C2C30; color: #E0E0E2; box-shadow: inset 0 0 0 1px #545558">Bastidor</span></div><button class="t" style="height: 36px; margin-left: 6px">Pôr no palco</button></div>
+      <button class="t" style="margin-left: auto"><svg class="i" aria-hidden="true" style="width: 16px; height: 16px"><use href="#e-conv"></use></svg>Convidar</button>
+    </div>
+  </main>
+  <aside aria-label="Ferramentas" style="width: 468px; flex: none; display: flex; border-left: 1px solid #242327; background: #131315">
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid #242327">
+      <div role="tablist" style="height: 48px; flex: none; display: flex; align-items: stretch; gap: 20px; padding: 0 18px; border-bottom: 1px solid #242327">
+        <button role="tab" style="border: 0; padding: 0; background: transparent; color: #AAAAAD; font-size: 13px; font-weight: 500">Gráficos</button>
+        <button role="tab" aria-selected="true" style="border: 0; padding: 0; background: transparent; color: #FFFFFF; font-size: 13px; font-weight: 600; box-shadow: inset 0 -3px 0 #7FAAEC">Oferta</button>
+        <button role="tab" style="border: 0; padding: 0; background: transparent; color: #AAAAAD; font-size: 13px; font-weight: 500">Marca</button>
+      </div>
+      <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #2C5FB0; border-radius: 12px; background: #16294A">
+          <div style="flex: 1"><div style="font-weight: 600; color: #FFFFFF">Oferta no programa</div><div style="font-size: 12px; color: #C5C6C8; margin-top: 2px">O público vê o QR code agora.</div></div>
+          <button role="switch" aria-checked="true" aria-label="Mostrar a oferta no programa" style="width: 48px; height: 28px; border: 1px solid #7FAAEC; border-radius: 14px; background: #2C5FB0; padding: 2px; display: flex; justify-content: flex-end"><span style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF"></span></button>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="rot">Link</span><input value="docesdamarina.com.br/curso" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #545558; border-radius: 10px; background: #0B0B0D; color: #F4F4F8; font: inherit"></label>
+        <div style="display: flex; gap: 10px">
+          <label style="flex: 1.4; display: flex; flex-direction: column; gap: 6px"><span class="rot">Título</span><input value="Curso completo" style="width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #545558; border-radius: 10px; background: #0B0B0D; color: #F4F4F8; font: inherit"></label>
+          <label style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span class="rot">Preço</span><input value="R$ 197,00" style="width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #545558; border-radius: 10px; background: #0B0B0D; color: #F4F4F8; font: inherit"></label>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px"><span class="rot">Canto</span>
+          <div role="group" aria-label="Canto do QR code" style="display: flex; gap: 6px">
+            <button class="t" style="flex: 1; justify-content: center; font-weight: 500">Em cima</button>
+            <button class="t" aria-pressed="true" style="flex: 1; justify-content: center; border-color: #7FAAEC; background: #2C5FB0; color: #FFFFFF">Embaixo, à direita</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px solid #242327"><span class="rot">Comentário no palco</span>
+          <div style="padding: 10px 12px; border: 1px solid #353538; border-radius: 12px; background: #1B1B1E"><div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600; color: #F4F4F8">Camila R.</span><span style="font-size: 12px; color: #AAAAAD">YouTube · 12:44</span></div><div style="color: #E0E0E2; margin-top: 4px">Vale para bolo de pote também?</div><button class="t" style="height: 36px; margin-top: 10px">Mostrar no palco</button></div>
+        </div>
+      </div>
+    </div>
+    <div role="tablist" aria-label="Ferramentas" aria-orientation="vertical" style="width: 112px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0">
+      <button role="tab" class="g" style="position: relative"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-prep"></use></svg><span>Preparar</span></button>
+      <button role="tab" class="g" style="position: relative"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-gente"></use></svg><span>Pessoas</span></button>
+      <button role="tab" class="g" style="position: relative"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-apres"></use></svg><span>Apresentar</span></button>
+      <button role="tab" class="g sel" aria-selected="true" style="position: relative"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-pers"></use></svg><span>Personalizar</span></button>
+      <button role="tab" class="g" style="position: relative"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-chat"></use></svg><span>Conversa</span><span aria-label="3 comentários novos" style="position: absolute; right: 16px; top: 6px; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: #2C5FB0; color: #FFFFFF; font-size: 11px; font-weight: 600; line-height: 18px">3</span></button>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
