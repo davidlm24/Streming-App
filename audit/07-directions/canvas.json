@@ -7,12 +7,16 @@
  "title": "PwStreamer redesign: three visual directions",
  "launch": {
   "view": "canvas",
-  "page": "direcoes"
+  "page": "estudio2"
  },
  "pages": [
   {
    "id": "direcoes",
    "name": "Direções"
+  },
+  {
+   "id": "estudio2",
+   "name": "Estúdio v2"
   },
   {
    "id": "pecas",
@@ -245,6 +249,38 @@
    "h": 720,
    "title": "Palco de exemplo, neutro (direção D)",
    "page": "pecas"
+  },
+  "E-Papeis.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 740,
+   "title": "Papéis de cor e níveis de botão",
+   "page": "estudio2"
+  },
+  "E-Estudio.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · ensaio",
+   "page": "estudio2"
+  },
+  "E-Estudio-no-ar.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · ao vivo",
+   "page": "estudio2"
+  },
+  "E-Estudio-celular.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Estúdio · celular, ao vivo",
+   "page": "estudio2"
   }
  },
  "order": [
@@ -274,7 +310,11 @@
   "D-Estudio-celular.dc.html",
   "D-Demo.dc.html",
   "Palco.dc.html",
-  "Palco2.dc.html"
+  "Palco2.dc.html",
+  "E-Papeis.dc.html",
+  "E-Estudio.dc.html",
+  "E-Estudio-no-ar.dc.html",
+  "E-Estudio-celular.dc.html"
  ],
  "notes": {
   "titulo-a": {
@@ -308,6 +348,14 @@
    "kind": "title1",
    "maxW": 5890,
    "page": "direcoes"
+  },
+  "titulo-e": {
+   "x": 0,
+   "y": -320,
+   "text": "Estúdio v2 · cada estado com a sua cor",
+   "kind": "title1",
+   "maxW": 4950,
+   "page": "estudio2"
   }
  },
  "designSystems": [
