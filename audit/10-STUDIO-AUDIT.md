@@ -217,4 +217,45 @@ E3, E6 and E10 touch the engine protocol, the room protocol or `studio_settings`
 
 ## 7. shadcn/ui pilot
 
-_To be filled in by the pilot (phase 2)._
+The pilot lives on the branch [`spike/shadcn-estudio`](https://github.com/davidlm24/Streming-App/tree/spike/shadcn-estudio) (commit de264da). It is not meant to be merged. It installs shadcn/ui 4.24 with Base UI (the default since [July 2026](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)), adds 15 components, and rebuilds one slice of the real studio: the tray, with shadcn's Toggle, Tooltip, Kbd and Button, and the scene row with the same colour roles.
+
+Capture: [piloto-shadcn-estados](10-estudio/piloto-shadcn-estados-1440x900.png). Muted is amber, camera on is green, screen and guides on are blue, recording is red, idle controls have a visible fill and border, and every control has a label.
+
+### What the install does to this app
+
+| Finding | Detail | What the pilot did |
+| --- | --- | --- |
+| The default `init` is destructive here | It overwrote the app's `--chart-1…5` tokens, changed `--font-sans` to Geist, and added global rules (`* { border-border outline-ring/50 }`, `body { bg-background }`) that would restyle every screen. | Reverted the stylesheet and integrated by hand: only `tw-animate-css` and `shadcn/tailwind.css` are imported, and shadcn's variables point at the app's own roles. No radius, font or global rule changes. |
+| File names collide | shadcn writes `components/ui/button.tsx`; the app has `src/components/ui/Button.tsx`, and Windows ignores case. | Components go to `src/components/shadcn/` (`components.json` aliases). |
+| `dark:` variants | They expect a `.dark` class the app does not use. | `@custom-variant dark` now means "inside the console". |
+| Injected `<style>` | Base UI's ScrollArea and Select insert a `<style>` element, which production's `style-src 'self'` would block. | Not used in the slice. For the build: wrap the studio in Base UI's `CSPProvider disableStyleElements` and add its one scrollbar rule to the app's stylesheet. |
+| Popups leave the console scope | Tooltips, menus and dialogs render at the end of `<body>`, outside `[data-surface="console"]`. In the dark theme they look right; in the light theme they would take light tokens inside a dark studio. | For the build: give popups a container inside the console, or mark the popup with `data-surface="console"`. |
+| Control sizes | shadcn's defaults are 24–36 px tall; the app uses 44 px targets. | The pilot's tray controls are 64 × 56 px (44 × 44 on phones). Every size variant needs the same treatment. |
+
+### Measured
+
+| | Before | Pilot |
+| --- | --- | --- |
+| Tray button **on**: border against the tray | 1.00 | 3.95 (green), 7.25 (blue), 5.69 (red) |
+| Tray button **muted**: border against the tray | 1.00 | 4.27 (amber) |
+| Tray button at rest: border against the tray | 1.00 | 2.31 |
+| Icon and label against the button | 6.7–14.2 | 5.0–10.6 |
+| Studio script (gzipped) | 59.2 kB | 105.8 kB (+46.6 kB) |
+| Shared stylesheet (gzipped) | 19.5 kB | 25.9 kB (+6.4 kB) |
+| Main script (gzipped) | 150.4 kB | 151.2 kB |
+
+- **Production build under the real CSP:** no violations and no injected styles with Toggle, Tooltip, Kbd and Button.
+- **Keyboard:** Tab reaches the tray, the tooltip opens on focus and shows the shortcut hint ("Microfone M"), Space toggles.
+- **Repo checks:** contrast, icons, labels, CSS lint and CSP pass. The design-debt check flags two custom font sizes in the pilot's labels; the build would use `text-xs`.
+- **Phone (390 px):** the tray fits in one row with icon-only controls; no sideways scroll. Capture: [piloto-shadcn-390](10-estudio/piloto-shadcn-390x844.png).
+- **Not tested:** Dialog, DropdownMenu, Select, Slider, Tabs and ScrollArea were installed but not put on screen; Safari and Firefox; a screen reader.
+
+### Decision
+
+**The contrast problem is fixed by the colour roles, not by the library.** The same tokens applied to the app's own buttons would give the same picture. What shadcn adds is behaviour the app's 17 hand-made components lack: tooltips, sliders, selects, popovers, toggle groups and tested keyboard handling, at a cost of about 47 kB gzipped on the studio's own script.
+
+**Recommendation: adopt shadcn in the studio, with exclusions.**
+
+- **Use it for** the studio's controls: Toggle, ToggleGroup, Tooltip, Slider, Select, Popover, DropdownMenu, Tabs, Switch.
+- **Keep the app's own** Modal, ConfirmDialog, Toast and the `.btn` button for now. They are shared with the rest of the app and work; replacing them is the whole-app decision, to take after the studio ships.
+- **Conditions:** hand integration as in the pilot (never the default `init`), `src/components/shadcn/`, the CSP provider, popups scoped to the console, and 44 px targets.
