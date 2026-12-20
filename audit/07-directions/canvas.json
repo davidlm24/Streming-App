@@ -7,12 +7,16 @@
  "title": "PwStreamer redesign: three visual directions",
  "launch": {
   "view": "canvas",
-  "page": "estudio2"
+  "page": "v3"
  },
  "pages": [
   {
    "id": "direcoes",
    "name": "Direções"
+  },
+  {
+   "id": "v3",
+   "name": "Sistema v3"
   },
   {
    "id": "estudio2",
@@ -281,6 +285,78 @@
    "h": 844,
    "title": "Estúdio · celular, ao vivo",
    "page": "estudio2"
+  },
+  "V3-Componentes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1560,
+   "title": "Componentes e estados",
+   "page": "v3"
+  },
+  "V3-Estudio-ensaio.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · ensaio",
+   "page": "v3"
+  },
+  "V3-Estudio-no-ar.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · no ar",
+   "page": "v3"
+  },
+  "V3-Estudio-celular.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 375,
+   "h": 812,
+   "title": "Estúdio · celular, no ar",
+   "page": "v3"
+  },
+  "V3-Painel.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 780,
+   "title": "Painel",
+   "page": "v3"
+  },
+  "V3-Painel-claro.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 780,
+   "title": "Painel · tema claro",
+   "page": "v3"
+  },
+  "V3-Painel-celular.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 375,
+   "h": 812,
+   "title": "Painel · celular",
+   "page": "v3"
+  },
+  "V3-Ajustes.dc.html": {
+   "x": 1520,
+   "y": 1952,
+   "w": 1440,
+   "h": 1060,
+   "title": "Ajustes",
+   "page": "v3"
+  },
+  "V3-Ajustes-celular.dc.html": {
+   "x": 3040,
+   "y": 1952,
+   "w": 375,
+   "h": 812,
+   "title": "Ajustes · celular",
+   "page": "v3"
   }
  },
  "order": [
@@ -314,7 +390,16 @@
   "E-Papeis.dc.html",
   "E-Estudio.dc.html",
   "E-Estudio-no-ar.dc.html",
-  "E-Estudio-celular.dc.html"
+  "E-Estudio-celular.dc.html",
+  "V3-Componentes.dc.html",
+  "V3-Estudio-ensaio.dc.html",
+  "V3-Estudio-no-ar.dc.html",
+  "V3-Estudio-celular.dc.html",
+  "V3-Painel.dc.html",
+  "V3-Painel-claro.dc.html",
+  "V3-Painel-celular.dc.html",
+  "V3-Ajustes.dc.html",
+  "V3-Ajustes-celular.dc.html"
  ],
  "notes": {
   "titulo-a": {
@@ -356,6 +441,14 @@
    "kind": "title1",
    "maxW": 4950,
    "page": "estudio2"
+  },
+  "titulo-v3": {
+   "x": 0,
+   "y": -320,
+   "text": "Sistema v3 · Sala de controle",
+   "kind": "title1",
+   "maxW": 4935,
+   "page": "v3"
   }
  },
  "designSystems": [
