@@ -1,4 +1,3 @@
-import type React from 'react';
 import { MicOff, UserPlus } from 'lucide-react';
 import type { PessoaDaSala } from '../lib/sala/malha';
 import { useModoDireto } from '../context/ModoDaMesa';
@@ -31,9 +30,12 @@ interface TrilhoDaSalaProps {
   onAbrirSala: () => void;
 }
 
-function Miniatura({ stream, semVideo, inicial, children }: { stream: MediaStream | null; semVideo: boolean; inicial: string; children?: React.ReactNode }) {
+/** O cartão de uma pessoa (sistema v4): a miniatura, o nome e onde ela está. */
+const CARTAO = 'flex h-14 items-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-1.5 pl-1.5 pr-3';
+
+function Miniatura({ stream, semVideo, inicial }: { stream: MediaStream | null; semVideo: boolean; inicial: string }) {
   return (
-    <span className="relative block aspect-video w-28 overflow-hidden rounded-lg bg-[var(--stage)]">
+    <span className="relative block aspect-video h-full shrink-0 overflow-hidden rounded-xl bg-[var(--stage)]">
       {stream && !semVideo ? (
         <video
           ref={(el) => {
@@ -49,12 +51,21 @@ function Miniatura({ stream, semVideo, inicial, children }: { stream: MediaStrea
           {inicial}
         </span>
       )}
-      {/* O nome sobre a imagem, como numa chamada: a faixa fica baixa e o palco fica com a altura */}
-      {children && (
-        <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-1 pt-3 text-xs text-white">
-          {children}
-        </span>
-      )}
+    </span>
+  );
+}
+
+/** O nome e a situação ao lado da miniatura: "● No palco" na tinta da marca, "○ Na conversa" apagado. */
+function Rotulo({ nome, mudo, noPalco }: { nome: string; mudo: boolean; noPalco: boolean }) {
+  return (
+    <span className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
+      <span className="flex items-center gap-1 text-sm font-medium text-[var(--ink-hi)]">
+        <span className="max-w-32 truncate">{nome}</span>
+        {mudo && <MicOff size={12} aria-label="mudo" className="shrink-0 text-[var(--aviso)]" />}
+      </span>
+      <span className={`text-xs ${noPalco ? 'text-[var(--acento)]' : 'text-[var(--ink-lo)]'}`}>
+        <span aria-hidden="true">{noPalco ? '●' : '○'}</span> {noPalco ? 'No palco' : 'Na conversa'}
+      </span>
     </span>
   );
 }
@@ -73,56 +84,70 @@ export function TrilhoDaSala({
 }: TrilhoDaSalaProps) {
   const direto = useModoDireto();
   const lugares = Math.max(0, limiteDePessoas - 1 - noPalco.length);
+  const noPalcoAgora = pessoas.filter((p) => noPalco.includes(p.id));
+  const noBastidor = pessoas.filter((p) => !noPalco.includes(p.id));
+
+  // Um convidado: o cartão inteiro alterna o palco. A palavra e o sinal dizem onde ele está.
+  const convidado = (p: PessoaDaSala) => {
+    const estaNoPalco = noPalco.includes(p.id);
+    const semLugar = !estaNoPalco && lugares === 0;
+    return (
+      <li key={p.id}>
+        <button
+          type="button"
+          onClick={() => onPalco(p.id, !estaNoPalco)}
+          disabled={semLugar}
+          aria-pressed={estaNoPalco}
+          title={
+            semLugar
+              ? `O palco está cheio: o plano põe até ${limiteDePessoas} pessoas na tela, contando você.`
+              : estaNoPalco
+                ? `${p.nome} está no palco, clique para tirar${direto ? ' (sai do programa na hora)' : ''}`
+                : direto
+                  ? `Pôr ${p.nome} no programa agora (a cena muda para a Grade)`
+                  : `Pôr ${p.nome} no palco (entra na Grade, no preview)`
+          }
+          className={`${CARTAO} text-left outline-offset-2 transition-colors duration-150 ${
+            estaNoPalco ? 'border-[var(--sel-line)] bg-[var(--sel)]' : 'hover:bg-[var(--fill)]'
+          } ${semLugar ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+        >
+          <Miniatura stream={p.camera} semVideo={!!p.semVideo} inicial={p.nome.charAt(0).toUpperCase()} />
+          <Rotulo nome={p.nome} mudo={!!p.mudo} noPalco={estaNoPalco} />
+        </button>
+      </li>
+    );
+  };
+
   return (
-    <aside aria-label="Pessoas na chamada" className="hidden shrink-0 items-center gap-3 overflow-x-auto border-t border-[var(--line)] px-4 py-2.5 lg:flex">
-      {/* Quem opera abre a fila: a câmera dele está sempre nas cenas */}
-      <div className="shrink-0 p-1">
-        <Miniatura stream={localStream} semVideo={cameraDesligada} inicial={nome.charAt(0).toUpperCase() || 'V'}>
-          <span className="truncate">Você</span>
-          {mudo && <MicOff size={12} aria-label="mudo" className="shrink-0" />}
-        </Miniatura>
-      </div>
-
-      {pessoas.length === 0 ? (
-        <p className="max-w-56 shrink-0 text-pretty text-xs text-[var(--ink-lo)]">Convide alguém: quem abrir o link entra aqui.</p>
-      ) : (
-        <ul className="flex shrink-0 gap-2">
-          {pessoas.map((p) => {
-            const estaNoPalco = noPalco.includes(p.id);
-            const semLugar = !estaNoPalco && lugares === 0;
-            return (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  onClick={() => onPalco(p.id, !estaNoPalco)}
-                  disabled={semLugar}
-                  aria-pressed={estaNoPalco}
-                  title={
-                    semLugar
-                      ? `O palco está cheio: o plano põe até ${limiteDePessoas} pessoas na tela, contando você.`
-                      : estaNoPalco
-                        ? `${p.nome} está no palco, clique para tirar${direto ? ' (sai do programa na hora)' : ''}`
-                        : direto
-                          ? `Pôr ${p.nome} no programa agora (a cena muda para a Grade)`
-                          : `Pôr ${p.nome} no palco (entra na Grade, no preview)`
-                  }
-                  className={`relative block rounded-xl p-1 text-left outline-offset-2 transition-colors duration-150 ${
-                    estaNoPalco ? 'bg-[var(--sel)] ring-1 ring-[var(--sel-line)]' : 'hover:bg-[var(--panel)]'
-                  } ${semLugar ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
-                >
-                  <Miniatura stream={p.camera} semVideo={!!p.semVideo} inicial={p.nome.charAt(0).toUpperCase()}>
-                    <span className="truncate">{p.nome}</span>
-                    {p.mudo && <MicOff size={12} aria-label="mudo" className="shrink-0" />}
-                  </Miniatura>
-                  <span className={`mt-1 block text-xs ${estaNoPalco ? 'font-medium text-[var(--ink-hi)]' : 'text-[var(--ink-lo)]'}`}>{estaNoPalco ? 'No palco' : 'Na conversa'}</span>
-                </button>
-              </li>
-            );
-          })}
+    <aside aria-label="Pessoas na chamada" className="hidden shrink-0 items-end gap-6 overflow-x-auto border-t border-[var(--line)] px-4 py-3 lg:flex">
+      <section aria-labelledby="sala-no-palco" className="flex shrink-0 flex-col gap-1.5">
+        <h2 id="sala-no-palco" className="text-xs font-medium text-[var(--ink-lo)]">
+          No palco
+        </h2>
+        <ul className="flex gap-2">
+          {/* Quem opera abre o palco: a câmera dele está sempre nas cenas */}
+          <li className={CARTAO}>
+            <Miniatura stream={localStream} semVideo={cameraDesligada} inicial={nome.charAt(0).toUpperCase() || 'V'} />
+            <Rotulo nome="Você" mudo={mudo} noPalco />
+          </li>
+          {noPalcoAgora.map(convidado)}
         </ul>
-      )}
+      </section>
 
-      <span className="ml-auto flex shrink-0 items-center gap-3">
+      <section aria-labelledby="sala-bastidor" className="flex min-w-0 shrink-0 flex-col gap-1.5">
+        <h2 id="sala-bastidor" className="text-xs font-medium text-[var(--ink-lo)]">
+          Bastidor
+        </h2>
+        {noBastidor.length === 0 ? (
+          <p className="flex h-14 max-w-56 items-center text-pretty text-xs text-[var(--ink-lo)]">
+            {pessoas.length === 0 ? 'Convide alguém: quem abrir o link entra aqui.' : 'Todos os convidados estão no palco.'}
+          </p>
+        ) : (
+          <ul className="flex gap-2">{noBastidor.map(convidado)}</ul>
+        )}
+      </section>
+
+      <span className="ml-auto flex shrink-0 items-center gap-3 self-center">
         <AcaoDeTexto tamanho="xs" sublinhada onClick={onAbrirSala} className="min-h-11">
           Abrir a sala
         </AcaoDeTexto>

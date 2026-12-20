@@ -103,8 +103,8 @@ const ROTULO = 24;
 const VAO = 16;
 /** A fileira de ícones de cena, na largura do programa (44px). */
 const CENAS = 44;
-/** A faixa reservada no pé da coluna para a bandeja flutuante (pílula de 60px + o respiro). */
-const FLUTUANTE = 76;
+/** A faixa reservada no pé da coluna para o dock flutuante (100px com as palavras sob os ícones, + o respiro). */
+const FLUTUANTE = 116;
 /** A menor largura do painel do próximo corte, ao lado do preview. */
 const PAINEL_MINIMO = 224;
 /** A parte da altura das imagens que fica com o programa. */
@@ -274,7 +274,7 @@ export function MesaDeMonitores({
           )}
           {/* No celular a pílula gruda no pé da rolagem, flutuando sobre o caminho já rolado */}
           <div className="pointer-events-none sticky bottom-3 z-10 flex justify-center">
-            <div className="pointer-events-auto max-w-full">{controles}</div>
+            <div className="pointer-events-auto w-full sm:w-auto sm:max-w-full">{controles}</div>
           </div>
         </div>
       )}

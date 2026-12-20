@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Camera, CameraOff, ChevronDown, Circle, CircleAlert, Grid3x3, Mic, MicOff, MonitorUp, MonitorX, QrCode, Square, UserPlus } from 'lucide-react';
 import { formatarTempo } from '../lib/graficos';
 import { MedidorDeAudio } from './MedidorDeAudio';
-import { Button } from './ui/Button';
+import { ControleDoDock } from './ui/ControleDoDock';
 import { Menu, type ItemDeMenu } from './ui/Menu';
 
 type Tipo = 'audio' | 'video';
@@ -41,15 +41,15 @@ interface BandejaDoEstudioProps {
   esperandoAparelhos: boolean;
 }
 
-/** O ícone do aparelho que não veio: o desligado com a marca de alerta, na tinta alta. */
+/** O ícone do aparelho que não veio: o desligado com a marca de alerta. */
 const Indisponivel = ({ children }: { children: ReactNode }) => (
-  <span className="relative inline-flex text-[var(--ink-hi)]">
+  <span className="relative inline-flex">
     {children}
-    <CircleAlert size={10} aria-hidden="true" className="absolute -right-1.5 -top-1.5 rounded-full bg-[var(--raise)]" />
+    <CircleAlert size={11} aria-hidden="true" className="absolute -right-2 -top-2" />
   </span>
 );
 
-/** O tempo gravado até agora, no pulso da bandeja (mono, como a leitura do medidor), e "sem som" quando for o caso. */
+/** O tempo gravado até agora, ao lado do controle (mono, como toda leitura), e "sem som" quando for o caso. */
 function TempoDeGravacao({ inicioEm, semSom }: { inicioEm: number; semSom: boolean }) {
   const [agora, setAgora] = useState(() => Date.now());
   useEffect(() => {
@@ -57,9 +57,9 @@ function TempoDeGravacao({ inicioEm, semSom }: { inicioEm: number; semSom: boole
     return () => window.clearInterval(id);
   }, []);
   return (
-    <span className="text-xs text-[var(--ink-lo)] max-sm:hidden">
+    <span className="mt-3.5 self-start whitespace-nowrap text-sm text-[var(--ink-hi)] max-sm:hidden">
       <span className="font-mono tabular-nums">{formatarTempo(Math.floor((agora - inicioEm) / 1000))}</span>
-      {semSom && <> · sem&nbsp;som</>}
+      {semSom && <span className="text-xs text-[var(--aviso)]"> · sem&nbsp;som</span>}
     </span>
   );
 }
@@ -81,23 +81,17 @@ function useDispositivos(stream: MediaStream | null) {
   return lista;
 }
 
-// Os controles da pílula flutuante: círculos de 44px só com o ícone (a
-// palavra vai no title e no leitor de tela). Ligado veste a marca da
-// seleção (fundo --sel, ícone --sel-ink) com a sombra de controle — a cor e
-// a altura dizem o estado junto do ícone; desligado fica na tinta apagada.
-const CONTROLE =
-  'min-h-11 w-11 justify-center rounded-full px-0 border-transparent bg-transparent text-[var(--ink-lo)] shadow-none hover:bg-[var(--line)] hover:text-[var(--ink-hi)] aria-pressed:bg-[var(--sel)] aria-pressed:text-[var(--sel-ink)] aria-pressed:shadow-[var(--shadow-ctl)]';
-
-/** A palavra do controle: para o leitor de tela (o olho tem o ícone, o estado e o title). */
-const Palavra = ({ children }: { children: ReactNode }) => <span className="sr-only">{children}</span>;
-
 // Celulares não compartilham tela (o navegador não tem getDisplayMedia): lá o
-// botão some em vez de abrir um seletor que nunca vem.
+// controle some em vez de abrir um seletor que nunca vem.
 const podeCompartilharTela = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia;
 
+/** O divisor entre os grupos do dock (captura · saída · sala). */
+const Divisor = () => <span aria-hidden="true" className="mx-1 h-10 w-px self-center bg-[var(--fill-2)] max-sm:hidden" />;
+
+/** O controle com a escolha do aparelho encostada à direita, quando há mais de um. */
 function ComMenu({ children, rotulo, itens }: { children: ReactNode; rotulo: string; itens: ItemDeMenu[] }) {
   return (
-    <div className="inline-flex">
+    <div className="flex items-start max-sm:min-w-0 max-sm:flex-1">
       {children}
       {itens.length > 1 && (
         <Menu
@@ -106,7 +100,7 @@ function ComMenu({ children, rotulo, itens }: { children: ReactNode; rotulo: str
           gatilho={<ChevronDown size={14} aria-hidden="true" />}
           lado="cima"
           alinhar="esquerda"
-          classeDoGatilho="inline-flex min-h-11 w-8 items-center justify-center rounded-r-full border-l border-[var(--line)] text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--line)] hover:text-[var(--ink-hi)] cursor-pointer"
+          classeDoGatilho="-ml-2 mt-0.5 inline-flex h-12 w-6 items-center justify-center rounded-r-2xl text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--fill-2)] hover:text-[var(--ink-hi)] cursor-pointer max-sm:hidden"
         />
       )}
     </div>
@@ -168,132 +162,134 @@ export function BandejaDoEstudio({
   const itensDoMicrofone = itens('audio');
   const itensDaCamera = itens('video');
 
+  // O ladrilho encosta no menu do aparelho quando ele existe (o canto direito fica reto)
+  const juntoDoMenu = (itens: ItemDeMenu[]) => (itens.length > 1 ? 'sm:rounded-r-md' : '');
+
   return (
-    // A pílula flutuante das referências: elevada pela sombra de flutuação,
-    // centrada sob o programa — os controles falam por preenchimento tonal
+    // O dock do sistema v4: um lugar calmo para a captura, a saída e a sala,
+    // separados por espaço e um fio. Cada controle diz a palavra embaixo e
+    // acende um ponto quando está ligado.
     <div
       role="group"
       aria-label="Captura e gravação"
-      className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-3xl bg-[var(--raise)] px-3 py-2 shadow-[var(--shadow-float)]"
+      className="flex max-w-full items-start gap-2.5 rounded-[var(--radius-4xl)] border border-[var(--line)] bg-[var(--raise)] px-4 pb-2.5 pt-3 shadow-[var(--shadow-float)] max-sm:w-full max-sm:gap-0 max-sm:px-1.5"
     >
       {microfoneIndisponivel ? (
         // Sem trilha, não há o que ligar: o controle diz que falta e leva ao conserto
-        <Button
-          variant="ghost"
+        <ControleDoDock
+          tom="aviso"
+          rotulo={esperandoAparelhos ? 'Esperando' : 'Sem microfone'}
+          detalhe={esperandoAparelhos ? 'o navegador ainda não liberou o microfone' : 'ver o que falta no Preparar'}
           title={esperandoAparelhos ? 'Esperando o navegador liberar o microfone' : 'Microfone indisponível: veja o que falta no Preparar'}
           onClick={onAparelhoIndisponivel}
-          icon={<Indisponivel><MicOff size={16} aria-hidden="true" /></Indisponivel>}
-          className={CONTROLE}
-        >
-          <Palavra>{esperandoAparelhos ? 'Esperando o navegador liberar o microfone' : 'Microfone indisponível, ver o que falta'}</Palavra>
-        </Button>
+          icone={<Indisponivel><MicOff size={18} aria-hidden="true" /></Indisponivel>}
+          className="max-sm:w-auto max-sm:flex-1"
+        />
       ) : (
         <ComMenu rotulo="Escolher o microfone" itens={itensDoMicrofone}>
-          <Button
-            variant="ghost"
-            aria-pressed={!mudo}
-            title={mudo ? 'Microfone mudo' : 'Microfone'}
+          <ControleDoDock
+            tom={mudo ? 'aviso' : 'ok'}
+            pressionado={!mudo}
+            rotulo={mudo ? 'Mudo' : 'Microfone'}
+            title={mudo ? 'Microfone mudo: clique para ligar' : 'Microfone ligado: clique para silenciar'}
             onClick={onAlternarMicrofone}
-            icon={mudo ? <MicOff size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
-            className={`${CONTROLE} ${itensDoMicrofone.length > 1 ? 'rounded-r-none' : ''}`}
-          >
-            <Palavra>{mudo ? 'Microfone mudo' : 'Microfone'}</Palavra>
-          </Button>
+            icone={mudo ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
+            ladrilhoClassName={juntoDoMenu(itensDoMicrofone)}
+            className="max-sm:w-auto max-sm:flex-1"
+          />
         </ComMenu>
       )}
-      {/* O medidor fica para telas com chão: no celular ele quebrava a pílula em duas linhas */}
-      <span className="hidden sm:block">
+      {/* O medidor fica para telas com chão: no celular não há largura para ele */}
+      <span className="mt-4 hidden self-start sm:block">
         <MedidorDeAudio key={versaoDoAudio} stream={stream} mudo={mudo} />
       </span>
 
       {cameraIndisponivel ? (
-        <Button
-          variant="ghost"
+        <ControleDoDock
+          tom="aviso"
+          rotulo={esperandoAparelhos ? 'Esperando' : 'Sem câmera'}
+          detalhe={esperandoAparelhos ? 'o navegador ainda não liberou a câmera' : 'ver o que falta no Preparar'}
           title={esperandoAparelhos ? 'Esperando o navegador liberar a câmera' : 'Câmera indisponível: veja o que falta no Preparar'}
           onClick={onAparelhoIndisponivel}
-          icon={<Indisponivel><CameraOff size={16} aria-hidden="true" /></Indisponivel>}
-          className={CONTROLE}
-        >
-          <Palavra>{esperandoAparelhos ? 'Esperando o navegador liberar a câmera' : 'Câmera indisponível, ver o que falta'}</Palavra>
-        </Button>
+          icone={<Indisponivel><CameraOff size={18} aria-hidden="true" /></Indisponivel>}
+          className="max-sm:w-auto max-sm:flex-1"
+        />
       ) : (
         <ComMenu rotulo="Escolher a câmera" itens={itensDaCamera}>
-          <Button
-            variant="ghost"
-            aria-pressed={!cameraDesligada}
-            title={cameraDesligada ? 'Câmera desligada' : 'Câmera'}
+          <ControleDoDock
+            tom={cameraDesligada ? 'neutro' : 'ok'}
+            pressionado={!cameraDesligada}
+            rotulo={cameraDesligada ? 'Sem vídeo' : 'Câmera'}
+            title={cameraDesligada ? 'Câmera desligada: clique para ligar' : 'Câmera ligada: clique para desligar'}
             onClick={onAlternarCamera}
-            icon={cameraDesligada ? <CameraOff size={16} aria-hidden="true" /> : <Camera size={16} aria-hidden="true" />}
-            className={`${CONTROLE} ${itensDaCamera.length > 1 ? 'rounded-r-none' : ''}`}
-          >
-            <Palavra>{cameraDesligada ? 'Câmera desligada' : 'Câmera'}</Palavra>
-          </Button>
+            icone={cameraDesligada ? <CameraOff size={18} aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}
+            ladrilhoClassName={juntoDoMenu(itensDaCamera)}
+            className="max-sm:w-auto max-sm:flex-1"
+          />
         </ComMenu>
       )}
 
       {(compartilhando || podeCompartilharTela()) && (
-        <Button
-          variant="ghost"
-          aria-pressed={compartilhando}
-        title={compartilhando ? 'Parar de compartilhar' : 'Compartilhar tela'}
+        <ControleDoDock
+          tom={compartilhando ? 'escolhido' : 'neutro'}
+          pressionado={compartilhando}
+          rotulo="Tela"
+          detalhe={compartilhando ? 'compartilhando; clique para parar' : undefined}
+          title={compartilhando ? 'Parar de compartilhar' : 'Compartilhar tela'}
           onClick={onAlternarTela}
-          icon={compartilhando ? <MonitorX size={16} aria-hidden="true" /> : <MonitorUp size={16} aria-hidden="true" />}
-          className={CONTROLE}
-        >
-          <Palavra>{compartilhando ? 'Parar de compartilhar' : 'Compartilhar tela'}</Palavra>
-        </Button>
+          icone={compartilhando ? <MonitorX size={18} aria-hidden="true" /> : <MonitorUp size={18} aria-hidden="true" />}
+          // Num celular o navegador não compartilha tela; no estreito o lugar fica com o que se usa ao vivo
+          className={compartilhando ? 'max-sm:w-auto max-sm:flex-1' : 'max-sm:hidden'}
+        />
       )}
 
-      <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
-
-      <Button
-        variant="ghost"
-        aria-pressed={mostrarGuias}
-        title="Guias"
-        onClick={onAlternarGuias}
-        icon={<Grid3x3 size={16} aria-hidden="true" />}
-        className={CONTROLE}
-      >
-        <Palavra>Guias</Palavra>
-      </Button>
+      <Divisor />
 
       {/* Gravar é real: o programa composto vira um .webm baixado. O tempo ao
-          lado diz que anda; o estado mora no aria-pressed e na palavra. */}
-      <Button
-        variant="ghost"
-        aria-pressed={gravando}
-        onClick={onAlternarGravacao}
+          lado diz que anda; o estado está na cor, no ícone e na palavra. */}
+      <ControleDoDock
+        tom={gravando ? 'gravando' : 'neutro'}
+        pressionado={gravando}
+        rotulo={gravando ? 'Gravando' : 'Gravar'}
+        detalhe={gravando ? 'clique para parar a gravação' : 'o programa num arquivo .webm, neste computador'}
         title={gravando ? 'Parar a gravação' : 'Gravar o programa num arquivo .webm, neste computador'}
-        icon={gravando ? <Square size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
-        className={CONTROLE}
-      >
-        <Palavra>{gravando ? 'Parar a gravação' : 'Gravar'}</Palavra>
-      </Button>
+        onClick={onAlternarGravacao}
+        icone={gravando ? <Square size={16} fill="currentColor" aria-hidden="true" /> : <Circle size={18} aria-hidden="true" />}
+        className="max-sm:w-auto max-sm:flex-1"
+      />
       {gravando && inicioDaGravacao !== null && <TempoDeGravacao inicioEm={inicioDaGravacao} semSom={gravandoSemSom} />}
+      {/* As guias ajudam a enquadrar num monitor grande; no celular o dock fica com o que se usa ao vivo */}
+      <ControleDoDock
+        tom={mostrarGuias ? 'escolhido' : 'neutro'}
+        pressionado={mostrarGuias}
+        rotulo="Guias"
+        title={mostrarGuias ? 'Esconder as guias de enquadramento' : 'Mostrar as guias de enquadramento'}
+        onClick={onAlternarGuias}
+        icone={<Grid3x3 size={18} aria-hidden="true" />}
+        className="max-sm:hidden"
+      />
 
-      <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
+      <Divisor />
 
-      {/* Convidar à mão, como nas referências: copia o link da sala; a ferramenta Sala tem o resto */}
-      <Button
-        variant="ghost"
+      <ControleDoDock
+        tom={ofertaNoPrograma ? 'escolhido' : 'neutro'}
+        pressionado={ofertaNoPrograma}
+        rotulo="Oferta"
+        detalhe={ofertaNoPrograma ? 'no programa; abrir o editor do QR code' : 'abrir o editor do QR code'}
         title={ofertaNoPrograma ? 'Oferta no programa: abrir o editor do QR code' : 'Oferta: abrir o editor do QR code'}
-        aria-pressed={ofertaNoPrograma}
         onClick={onOferta}
-        icon={<QrCode size={16} aria-hidden="true" />}
-        // No celular a bandeja não cabe mais um botão; lá a oferta fica a um toque, em Personalizar
-        className={`${CONTROLE} max-sm:hidden`}
-      >
-        <Palavra>{ofertaNoPrograma ? 'Oferta no programa' : 'Oferta'}</Palavra>
-      </Button>
-      <Button
-        variant="ghost"
+        icone={<QrCode size={18} aria-hidden="true" />}
+        className="max-sm:w-auto max-sm:flex-1"
+      />
+      {/* Convidar à mão: copia o link da sala; a ferramenta Pessoas tem o resto */}
+      <ControleDoDock
+        rotulo="Convidar"
+        detalhe="copia o link da sala"
         title="Convidar para a sala (copia o link)"
         onClick={onConvidar}
-        icon={<UserPlus size={16} aria-hidden="true" />}
-        className={CONTROLE}
-      >
-        <Palavra>Convidar para a sala</Palavra>
-      </Button>
+        icone={<UserPlus size={18} aria-hidden="true" />}
+        className="max-sm:w-auto max-sm:flex-1"
+      />
     </div>
   );
 }

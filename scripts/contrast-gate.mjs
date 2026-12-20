@@ -180,7 +180,8 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
     const fg = resolve(merged[ink], merged);
     const t = rgbaDe(merged[tom], merged);
     if (!fg || !t) { console.error(`  ! par sem valor: ${ink} × ${tom} (${scopeName})`); failures++; continue; }
-    for (const surf of ['--bg', '--surface', '--panel']) {
+    // --raise: o dock do estúdio, onde os controles em tom pousam (sistema v4)
+    for (const surf of ['--bg', '--surface', '--panel', '--raise']) {
       const base = resolve(merged[surf], merged);
       if (!base) continue;
       const bg = misturar(t, base);
@@ -229,6 +230,29 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
     const ok = r >= MIN_TEXT;
     if (!ok) failures++;
     rows.push({ scopeName, ink, surf, fg, bg, r, ok, min: MIN_TEXT });
+  }
+}
+
+// ── Sistema v4, o estúdio: o dock pousa no --raise. A palavra do controle
+// mudo fica em --aviso direto sobre ele, o ponto aceso em --ok, e "Gravando"
+// e a pílula "No ar" são branco sobre o carmim cheio.
+const PARES_DO_DOCK = [
+  ['--aviso', '--raise', MIN_TEXT],
+  ['--ok', '--raise', MIN_UI],
+  ['--color-n-100', '--color-sig', MIN_TEXT],
+];
+for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
+  if (!Object.keys(scopeDecls).length) continue;
+  const merged = { ...SCOPES['escuro (:root)'], ...scopeDecls };
+  for (const [ink, surf, min] of PARES_DO_DOCK) {
+    const fg = resolve(`var(${ink})`, merged);
+    const bg = resolve(`var(${surf})`, merged);
+    if (!fg || !bg) { console.error(`  ! par sem valor: ${ink} × ${surf} (${scopeName})`); failures++; continue; }
+    checked++;
+    const r = ratio(fg, bg);
+    const ok = r >= min;
+    if (!ok) failures++;
+    rows.push({ scopeName, ink, surf, fg, bg, r, ok, min });
   }
 }
 
