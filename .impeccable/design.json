@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T11:28:41.346Z",
+  "generatedAt": "2026-12-20T11:52:42.394Z",
   "title": "Design System: PwStreamer",
   "extensions": {
     "colorMeta": {
@@ -743,7 +743,8 @@
       "apresentacao": "Fonte de cena no lugar da tela, como o clipe (src/lib/apresentacao.ts, src/lib/useApresentacao.ts). pdf.js (~1,8 MB com o Worker) só baixa ao abrir um PDF; falha de rede não fica guardada. Build legacy (pdfjs-dist/legacy/build/…): o moderno do pdf.js 6 chama Map.prototype.getOrInsertComputed, Math.sumPrecise e Promise.try sem polyfill (no Safari 18 o PDF abria e nenhuma página desenhava). Abertura que falha destrói a tarefa de carga (sem Worker sobrando); um PDF que chega depois de outro pedido ou depois de sair do estúdio é solto. Limite conhecido: imagens JPEG2000 e JBIG2 dentro de alguns PDFs não decodificam, porque os decodificadores wasm do pdf.js não são servidos e a CSP não tem 'wasm-unsafe-eval'. Cada página é desenhada uma vez num PNG dentro de 1920 × 1080 e mostrada como imagem (object-contain) em todo monitor cujo estado traz a apresentação. A atual, a anterior e duas seguintes ficam prontas; as de longe são soltas; ao virar, a anterior fica na tela até a nova chegar. A página é uma só (PaginaMostrada): preview e programa viram juntos. O clipe e a apresentação disputam o lugar da tela: pôr um no preview tira o outro.",
       "modoDaMesa": "O padrão é o CORTE DIRETO, como nas referências: um monitor só (o programa), clicar numa cena já corta (fusão de 400 ms; gráficos entram secos no instante em que são ligados — um efeito no Estudio corta qualquer divergência do preview interno), e os painéis dizem \"programa\" (ModoDaMesa, useDestinoDoPalco). A mesa de corte (preview + Corte/Fusão + próximo corte) liga em \"Mesa de corte\" no menu da SAÍDA da barra (preferência pw_monitores_do_estudio.sempreDois) e devolve o vocabulário do preview. O menu da saída também troca a resolução do programa — 720p/1080p, gravação E live (o compositor escala a base por 1,5; pw_resolucao_do_programa; só com a saída parada). A bandeja é uma pílula FLUTUANTE (raise, raio 3xl, shadow-float) centrada no pé da coluna, com mic+medidor, câmera, tela, guias, gravar e Convidar; o trilho da sala (TrilhoDaSala, 144px, lg+) lista as pessoas da chamada com Pôr/Tirar do palco no clique do tile.",
       "verdadeDoEstado": "Câmera e microfone por pedirCaptura (src/lib/captura.ts): o par falha → cada um sozinho; a falha guarda o motivo (negado, ausente, ocupado, sem suporte) e o Preparar diz fraseDaFalha com \"Tentar de novo\", que pede só o que falta e não reabre o que está vivo. Enquanto o navegador pergunta: \"Esperando o navegador liberar…\", sem ação. \"Transmissão\" não diz Pronta sem microfone ou câmera; a confirmação de entrar ao vivo lista o que falta e vira \"Entrar mesmo assim\". A sala do convidado nunca vira beco: só com o microfone, ou \"Entrar para ver e ouvir\". Região viva do ar só com a fase (sem o relógio). \"Gerar um link novo\" com gente na sala confirma. No modo direto: setas com seleção manual, campos no ar com rascunho (Enter/blur aplica, Esc desfaz), e mudar o som no ar pergunta antes."
-    }
+    },
+    "painelV4": "Sistema v4: cartões (16px, --line, --surface) em grade 8/4 a partir de lg — próxima live e Quem recebe à esquerda, Antes de entrar no ar e Agenda à direita; cada cartão com o título dentro e a situação numa Pilula. A próxima live é o único display; contagem em pílula azul; .efeito-luz no cartão da próxima live."
   },
   "components": [
     {
