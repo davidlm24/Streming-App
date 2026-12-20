@@ -106,6 +106,10 @@ function estadoDaPlataforma(canais: Destination[], plataforma: Plataforma): stri
   return estadoDoCanal(ligado) === 'pronto' ? 'pronto' : pendenciaCurta(ligado) ?? 'pronto';
 }
 
+/** O tom da palavra de estado: verde quando está pronto, âmbar quando falta algo; o resto fica apagado. */
+const tomDoEstado = (palavra: string) =>
+  palavra === 'pronto' ? 'text-[var(--ok)]' : palavra === 'não conectado' || palavra === 'desligado' ? 'text-[var(--ink-lo)]' : 'text-[var(--aviso)]';
+
 /**
  * Agendar um webinar: quando e para onde.
  *
@@ -249,7 +253,7 @@ export function CriarWebinarModal({ isOpen, onClose, canais, onAgendar, onSair, 
         <div className="w-full">
           {falha && (
             <p role="alert" className="mb-3 flex items-start gap-2 text-pretty text-sm text-[var(--ink-hi)]">
-              <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--sig-texto)]" />
               <span>
                 {oQueDizer(falha, !!editando)}
                 {falha === 'sem-login' && (
@@ -357,7 +361,7 @@ export function CriarWebinarModal({ isOpen, onClose, canais, onAgendar, onSair, 
                       <PlataformaIcone plataforma={plataforma} size={14} className="shrink-0 text-[var(--ink-lo)]" />
                       {nomeDaPlataforma(plataforma)}
                     </span>
-                    <span className="block text-xs text-[var(--ink-lo)]">{estadoDaPlataforma(canais, plataforma)}</span>
+                    <span className={`block text-xs ${tomDoEstado(estadoDaPlataforma(canais, plataforma))}`}>{estadoDaPlataforma(canais, plataforma)}</span>
                   </span>
                 </CaixaDeSelecao>
               </li>

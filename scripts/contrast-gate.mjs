@@ -246,6 +246,8 @@ const PARES_DO_DOCK = [
   ['--ok', '--surface', MIN_TEXT],
   ['--ok', '--raise', MIN_TEXT],
   ['--aviso', '--surface', MIN_TEXT],
+  // Webinars (sistema v4): o estado da plataforma no diálogo de agendar, sobre o diálogo
+  ['--aviso', '--raise', MIN_TEXT],
 ];
 for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
   if (!Object.keys(scopeDecls).length) continue;
