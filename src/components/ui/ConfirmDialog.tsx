@@ -59,7 +59,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               {options?.cancelLabel ?? 'Cancelar'}
             </Button>
             <Button
-              variant={options?.destructive ? 'danger' : 'primary'}
+              variant={options?.destructive ? 'danger-solid' : 'primary'}
               onClick={() => settle(true)}
             >
               {options?.confirmLabel ?? 'Confirmar'}

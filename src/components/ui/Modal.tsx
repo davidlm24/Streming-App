@@ -181,12 +181,12 @@ export function Modal({
         className={`relative flex flex-col animate-in fade-in zoom-in-95 duration-200 ${
           bare
             ? 'w-full items-center'
-            : `w-full ${SIZES[size]} bg-[var(--surface)] border border-[var(--line)] rounded-3xl shadow-[var(--shadow-float)] max-h-[calc(100dvh-2rem)]`
+            : `w-full ${SIZES[size]} bg-[var(--surface)] border border-[var(--line)] rounded-4xl shadow-[var(--shadow-float)] max-h-[calc(100dvh-2rem)]`
         }`}
         style={{ zIndex: 'var(--z-modal)' }}
       >
         {!bare && (title || dismissible) && (
-          <header className="flex items-start gap-4 px-5 pt-5 pb-3 border-b border-[var(--line)]">
+          <header className="flex items-start gap-4 px-6 pt-6 pb-2">
             {icon && <span className="shrink-0 mt-0.5 text-[var(--ink-lo)]">{icon}</span>}
             <div className="min-w-0 flex-1">
               {title && (
@@ -206,7 +206,7 @@ export function Modal({
                 onClick={onClose}
                 disabled={ocupado}
                 aria-label="Fechar"
-                className="shrink-0 -mt-1 -mr-1 p-2 rounded-xl text-[var(--ink-lo)] enabled:hover:text-[var(--ink-hi)] enabled:hover:bg-[var(--raise)] enabled:active:scale-95 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
+                className="shrink-0 -mt-1 -mr-1 p-2 rounded-xl text-[var(--ink-lo)] enabled:hover:text-[var(--ink-hi)] enabled:hover:bg-[var(--fill-2)] enabled:active:scale-95 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <X size={18} />
               </button>
@@ -215,11 +215,11 @@ export function Modal({
         )}
 
         {bare ? children : children != null && children !== false && (
-          <div className="px-5 py-4 overflow-y-auto text-sm text-[var(--ink)]">{children}</div>
+          <div className="px-6 py-4 overflow-y-auto text-sm text-[var(--ink)]">{children}</div>
         )}
 
         {!bare && footer && (
-          <footer className="flex flex-wrap justify-end gap-2.5 px-5 pb-5 pt-3 border-t border-[var(--line)]">
+          <footer className="flex flex-wrap justify-end gap-2.5 px-6 pb-6 pt-3">
             {footer}
           </footer>
         )}

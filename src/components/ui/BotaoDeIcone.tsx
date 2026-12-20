@@ -20,7 +20,7 @@ export const BotaoDeIcone = forwardRef<HTMLButtonElement, BotaoDeIconeProps>(fun
       ref={ref}
       type={type ?? 'button'}
       aria-label={rotulo}
-      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--ink-hi)] transition-colors duration-150 hover:bg-[var(--raise)] cursor-pointer ${className}`}
+      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--ink-hi)] transition-colors duration-150 hover:bg-[var(--fill-2)] cursor-pointer ${className}`}
       {...resto}
     >
       {children}

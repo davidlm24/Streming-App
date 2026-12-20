@@ -36,7 +36,7 @@ export function Segmentado<T extends string>({ rotulo, opcoes, valor, onChange, 
       // --raise com a sombra de controle. Antes era uma caixa de borda com a
       // ativa pintada por dentro — a gramática de formulário que a direção
       // soft-modern tirou dos controles.
-      className={`${cheia ? 'flex w-full' : 'inline-flex'} shrink-0 rounded-full bg-[var(--well)] p-1`}
+      className={`${cheia ? 'flex w-full' : 'inline-flex'} shrink-0 gap-1 rounded-xl bg-[var(--fill)] p-1`}
     >
       {opcoes.map((opcao) => (
         <button
@@ -48,8 +48,10 @@ export function Segmentado<T extends string>({ rotulo, opcoes, valor, onChange, 
           onClick={() => {
             if (!ocupado) onChange(opcao.valor);
           }}
-          className={`${cheia ? 'flex-1 px-1' : 'px-3'} rounded-full py-1.5 text-sm transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-progress aria-disabled:opacity-45 ${
-            valor === opcao.valor ? 'bg-[var(--raise)] text-[var(--ink-hi)] shadow-[var(--shadow-ctl)]' : 'text-[var(--ink-lo)] hover:text-[var(--ink-hi)]'
+          className={`${cheia ? 'flex-1 px-1' : 'px-3'} min-h-8 rounded-lg border py-1 text-sm transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-progress aria-disabled:opacity-40 ${
+            valor === opcao.valor
+              ? 'border-[var(--sel-line)] bg-[var(--sel)] font-medium text-[var(--sel-ink)]'
+              : 'border-transparent text-[var(--ink-lo)] hover:bg-[var(--fill)] hover:text-[var(--ink-hi)]'
           }`}
         >
           {opcao.rotulo}
