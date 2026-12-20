@@ -7,12 +7,16 @@
  "title": "PwStreamer redesign: three visual directions",
  "launch": {
   "view": "canvas",
-  "page": "v3"
+  "page": "v4"
  },
  "pages": [
   {
    "id": "direcoes",
    "name": "Direções"
+  },
+  {
+   "id": "v4",
+   "name": "Sistema v4"
   },
   {
    "id": "v3",
@@ -357,6 +361,78 @@
    "h": 812,
    "title": "Ajustes · celular",
    "page": "v3"
+  },
+  "V4-Componentes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "title": "Componentes e estados",
+   "page": "v4"
+  },
+  "V4-Estudio-ensaio.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · ensaio",
+   "page": "v4"
+  },
+  "V4-Estudio-no-ar.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · no ar",
+   "page": "v4"
+  },
+  "V4-Estudio-celular.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 375,
+   "h": 812,
+   "title": "Estúdio · celular, no ar",
+   "page": "v4"
+  },
+  "V4-Painel.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 760,
+   "title": "Painel",
+   "page": "v4"
+  },
+  "V4-Painel-claro.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 760,
+   "title": "Painel · tema claro",
+   "page": "v4"
+  },
+  "V4-Painel-celular.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 375,
+   "h": 812,
+   "title": "Painel · celular",
+   "page": "v4"
+  },
+  "V4-Ajustes.dc.html": {
+   "x": 1520,
+   "y": 1952,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes",
+   "page": "v4"
+  },
+  "V4-Ajustes-celular.dc.html": {
+   "x": 3040,
+   "y": 1952,
+   "w": 375,
+   "h": 812,
+   "title": "Ajustes · celular",
+   "page": "v4"
   }
  },
  "order": [
@@ -399,7 +475,16 @@
   "V3-Painel-claro.dc.html",
   "V3-Painel-celular.dc.html",
   "V3-Ajustes.dc.html",
-  "V3-Ajustes-celular.dc.html"
+  "V3-Ajustes-celular.dc.html",
+  "V4-Componentes.dc.html",
+  "V4-Estudio-ensaio.dc.html",
+  "V4-Estudio-no-ar.dc.html",
+  "V4-Estudio-celular.dc.html",
+  "V4-Painel.dc.html",
+  "V4-Painel-claro.dc.html",
+  "V4-Painel-celular.dc.html",
+  "V4-Ajustes.dc.html",
+  "V4-Ajustes-celular.dc.html"
  ],
  "notes": {
   "titulo-a": {
@@ -449,6 +534,14 @@
    "kind": "title1",
    "maxW": 4935,
    "page": "v3"
+  },
+  "titulo-v4": {
+   "x": 0,
+   "y": -320,
+   "text": "Sistema v4 · plano, macio, com luz onde ela diz algo",
+   "kind": "title1",
+   "maxW": 4935,
+   "page": "v4"
   }
  },
  "designSystems": [

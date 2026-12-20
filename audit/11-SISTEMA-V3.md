@@ -116,6 +116,51 @@ One idea: **the app is a control room.** State is always on screen in words; con
 - stage and backstage as separate groups with names on the picture;
 - the always-visible status bar and its readouts.
 
+## Revision: v4 (20 December)
+
+The owner reviewed v3 and asked for a more streamlined interface, cleaner buttons, rounder corners, and Magic UI as the reference for the design language. v3 had over-corrected into hard edges. v4 redraws the same nine screens.
+
+Chosen by the owner for this round: a few effects, each with a job; the main button stays brand blue; IBM Plex Sans and Mono stay, without the condensed small-caps labels.
+
+From Magic UI ([component index](https://magicui.design/docs/components)): Dock, Border Beam, Shimmer Button, Magic Card's spotlight, Number Ticker and Dot Pattern. Its base look (near-black surfaces, hairline borders, 12–16 px cards, flat buttons, pill badges) is from my knowledge of the site and was not re-verified.
+
+| | v3 | v4 |
+| --- | --- | --- |
+| Corners | 2, 4, 6, 8 px | 10 px buttons and fields, 14 px tiles and toggles, 16 px cards and the stage; status chips are pills |
+| Buttons | Bright edge, 3 px lip | Flat. Primary solid blue; secondary a faint fill with a hairline; ghost text only; destructive red text on a faint red fill, solid only in the confirm step |
+| Toggles | Key with a lamp bar | A rounded icon button in a dock, the word under it, and a dot when on |
+| Regions | Docks with header strips and small-caps legends | Plain cards with the title inside; sentence-case labels |
+| Status | Square readouts; a status bar on every page | Pills with a shape and a word; one pill in the top-right of app pages; one quiet status line in the studio |
+| Navigation | Wide labelled rail | A slim icon rail with labels under the icons, on every page |
+| Studio controls | A bar in three boxed groups | One floating dock, grouped by hairline dividers |
+
+**Effects, each with a job.** All stop under reduced motion (checked: the beam becomes a static red ring, the shimmer is removed, the on-air dot stops pulsing).
+
+| Effect | Where | Job |
+| --- | --- | --- |
+| Border beam, red | Around the stage, only on air | Says "on air" from across the room |
+| Shimmer | "Entrar ao vivo" only | Marks the one high-stakes action |
+| Dock | Studio controls | One calm place for every capture control |
+| Spotlight | Clickable dashboard cards | Shows what is clickable |
+| Dot pattern, very faint | Page background | Texture for the empty dark |
+
+The number ticker for timers is specified but not drawn (a still image cannot show it). The v3 rule "no glow, gradients or pills" becomes: light and gradients only in the places above, never as decoration.
+
+**Mockups:** [design canvas](https://claude.ai/artifact/PrSqLxiHs5VjgG1E1ZeQCD#page-v4), page "Sistema v4" (v3 stays on its own page). Sources: `07-directions/V4-*.dc.html`.
+
+| Artboard | Render |
+| --- | --- |
+| Components and states | [componentes](11-sistema-v4/componentes.png) |
+| Studio, rehearsal | [estudio-ensaio](11-sistema-v4/estudio-ensaio.png) |
+| Studio, on air | [estudio-no-ar](11-sistema-v4/estudio-no-ar.png) |
+| Studio, phone | [estudio-celular](11-sistema-v4/estudio-celular.png) |
+| Dashboard | [painel](11-sistema-v4/painel.png), [light](11-sistema-v4/painel-claro.png), [phone](11-sistema-v4/painel-celular.png) |
+| Settings | [ajustes](11-sistema-v4/ajustes.png), [phone](11-sistema-v4/ajustes-celular.png) |
+
+**Palette as drawn (dark), measured:** page `#09090B`, card `#111113`, dock `#17171A`; text `#FAFAFA`, `#D4D4D8`, `#A1A1AA`, `#8D8D97` (18.1, 12.8, 7.4 and 5.7:1 on a card); primary blue `#2E6BE6` (white text 4.8:1); on-air red `#D92B22` (white text 4.9:1); state text on its own tint: green 8.4, amber 8.3, red 6.6, blue 7.5:1; field and switch outlines `#63636E` (3.2:1 on a card). The light theme passes the same checks after its green was darkened to `#0A6B39`.
+
+**Different from the plan for this round:** the rail is slim on every page (the plan kept it wide on the dashboard); the countdown before going live is not drawn, since it is a behaviour change the owner has not accepted.
+
 ## Step 4: plan
 
 1. **Mockups:** done (above). Waiting for the owner's approval.
