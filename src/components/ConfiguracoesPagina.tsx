@@ -41,7 +41,7 @@ export function ConfiguracoesPagina({ ehSuperAdmin, onIrPara }: ConfiguracoesPag
 
   return (
     <Pagina>
-      <CabecalhoDePagina titulo="Configurações" />
+      <CabecalhoDePagina titulo="Ajustes" />
 
       <SecaoDePagina id="config-integracoes" titulo="Integrações">
         {/* Sem ação: não há o que abrir enquanto o servidor de ingestão não existe */}

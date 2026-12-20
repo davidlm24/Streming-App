@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T11:13:04.113Z",
+  "generatedAt": "2026-12-20T11:28:41.346Z",
   "title": "Design System: PwStreamer",
   "extensions": {
     "colorMeta": {
@@ -479,7 +479,7 @@
     },
     "navigation": {
       "verPlanos": "abrirPlanos: fora do estúdio navega para Plano e cobrança (billing); no estúdio abre o PlansModal por cima do palco.",
-      "entradas": "Menu da conta (\"Plano e cobrança\") e o aviso de teste no cabeçalho.",
+      "entradas": "Menu da conta (\"Plano e cobrança\") e a pílula do plano na casca.",
       "cabecalhoPublico": "PublicHeader: 56px em --bg, linha embaixo, sticky em --z-sticky, coluna max-w-6xl. Logo leva ao início; \"Planos\" e \"Entrar\" como ações de texto (text-sm, 44px), \"Criar conta\" fantasma, a 20px. Sem menu de celular; \"Planos\" some abaixo de sm. A ação da tela aberta sai do cabeçalho. Trocar de tela leva ao topo e foca o h1."
     },
     "truthfulSave": {
@@ -822,7 +822,7 @@
       "name": "Navegação da casca",
       "kind": "nav",
       "refersTo": "app-header",
-      "description": "Barra de 56px, quatro destinos; atual em tinta alta com traço de 2px.",
+      "description": "Sistema v4: trilho fixo de 76px à esquerda no computador (logo em ícone, cinco destinos em ItemDaNavegacao — ícone de 20px sobre rótulo text-xs, atual em --fill-2 com aria-current —, avatar da conta embaixo) e, no celular, barra de 56px no topo mais cinco abas fixas embaixo (#barra-de-abas, --barra-de-baixo). A situação do plano é uma Pilula no canto de cima, à direita, que leva a Plano e cobrança.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a aria-current=\"page\">Painel</a><a>Canais</a><a>Webinars</a><a>Configurações</a></nav>",
       "css": ".ds-nav { display: flex; align-items: stretch; gap: 4px; height: 56px; background: var(--bg, #111315); border-bottom: 1px solid var(--line, #30363B); padding: 0 16px; } .ds-nav a { position: relative; display: inline-flex; align-items: center; padding: 0 12px; font-family: Poppins, system-ui, sans-serif; font-size: 14px; color: var(--ink-lo, #BEC7D1); cursor: pointer; transition: color 150ms; } .ds-nav a:hover { color: var(--ink-hi, #F0F5F9); } .ds-nav a[aria-current=\"page\"] { color: var(--ink-hi, #F0F5F9); } .ds-nav a[aria-current=\"page\"]::after { content: \"\"; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 9999px; background: var(--ink-hi, #F0F5F9); } .ds-nav a:focus-visible { outline: 2px solid var(--color-brand-lift, #7FAAEC); outline-offset: 2px; }"
     },

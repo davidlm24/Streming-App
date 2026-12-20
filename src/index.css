@@ -132,6 +132,7 @@
 :root {
   /* Direção D: um degrau abaixo em tudo. A página é quase preta (n-3), as
      linhas são finas e apagadas (n-14) e o campo afunda até o preto. */
+  --barra-de-baixo: 0px; /* a barra de abas do celular; ver FUNDO DA CASCA */
   --well:    var(--color-n-3);
   --bg:      var(--color-n-3);
   --surface: var(--color-n-6);
@@ -180,8 +181,6 @@
 
   /* O brilho de canto (direção D): a marca dissolvendo no violeta do logo,
      no canto de cima à direita da casca. Não entra no estúdio. */
-  --brilho-1: rgb(44 95 176 / 0.3);
-  --brilho-2: rgb(150 105 242 / 0.1);
 
   /* A trama de pontos da casca e a luz sob o ponteiro (sistema v4). */
   --pontos:  rgb(255 255 255 / 0.055);
@@ -249,8 +248,6 @@
   --sel-ink:  var(--color-n-3);
   --sel-line: var(--color-brand-deep);
   --acento:   var(--color-brand-deep);
-  --brilho-1: rgb(44 95 176 / 0.1);
-  --brilho-2: rgb(150 105 242 / 0.06);
   --pontos:  rgb(9 9 11 / 0.07);
   --luz:     rgb(31 91 209 / 0.08);
 
@@ -508,13 +505,19 @@ html { scrollbar-gutter: stable; }
    FUNDO DA CASCA (sistema v4)
    Uma trama de pontos quase invisível dá textura ao escuro vazio, no lugar do
    brilho de canto da direção D. Vai na raiz da casca e do site, nunca no
-   estúdio: lá nada disputa com o ar. `.brilho-de-canto` fica como sinônimo
-   até a fase 2 trocar o nome nos pontos de uso.
+   estúdio: lá nada disputa com o ar.
    ══════════════════════════════════════════════════════════════════════════ */
-.fundo-pontos,
-.brilho-de-canto {
+.fundo-pontos {
   background-image: radial-gradient(var(--pontos) 1px, transparent 1px);
   background-size: 22px 22px;
+}
+
+/* A barra de abas do celular (a casca do app, abaixo de 768px) ocupa o pé da
+   tela. --barra-de-baixo diz quanto, para a página não terminar escondida
+   atrás dela e os avisos subirem acima dela. Sem a barra (computador,
+   estúdio, site), vale zero: o valor padrão mora no :root dos papéis. */
+@media (width < 48rem) {
+  :root:has(#barra-de-abas) { --barra-de-baixo: calc(4.5rem + env(safe-area-inset-bottom)); }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
