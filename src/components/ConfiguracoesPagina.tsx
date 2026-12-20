@@ -1,11 +1,14 @@
 import { useTheme } from '../context/ThemeContext';
 import { LinhaDeAcao } from './ui/LinhaDeAcao';
 import { CabecalhoDePagina, Pagina, SecaoDePagina } from './ui/Pagina';
+import { Pilula, type TomDaPilula } from './ui/Pilula';
 import { Segmentado } from './ui/Segmentado';
 
 interface ConfiguracoesPaginaProps {
   ehSuperAdmin: boolean;
   onIrPara: (visao: 'billing' | 'profile' | 'super-admin') => void;
+  /** A situação do plano, a mesma da pílula da casca, ao lado de "Plano e cobrança". */
+  plano?: { tom: TomDaPilula; sinal: string; texto: string };
 }
 
 const TEMAS = [
@@ -36,37 +39,42 @@ const TEMAS = [
  * — nenhum aviso sai de fato quando a live começa ou termina. Fica só a linha
  * do OBS, dizendo que ainda não está no ar.
  */
-export function ConfiguracoesPagina({ ehSuperAdmin, onIrPara }: ConfiguracoesPaginaProps) {
+export function ConfiguracoesPagina({ ehSuperAdmin, onIrPara, plano }: ConfiguracoesPaginaProps) {
   const { theme, setTheme } = useTheme();
 
+  // Sistema v4: cada seção é um cartão com o título dentro; a aparência vem
+  // primeiro, porque é o ajuste que se muda daqui
   return (
     <Pagina>
       <CabecalhoDePagina titulo="Ajustes" />
 
-      <SecaoDePagina id="config-integracoes" titulo="Integrações">
-        {/* Sem ação: não há o que abrir enquanto o servidor de ingestão não existe */}
-        <div className="mt-4">
-          <p className="text-sm font-medium text-[var(--ink-hi)]">OBS, vMix e RTMP externo</p>
-          <p className="mt-1 text-xs text-[var(--ink-lo)]">Transmitir de um programa no seu computador ainda não está no ar.</p>
-        </div>
-      </SecaoDePagina>
-
-      <SecaoDePagina id="config-aparencia" titulo="Aparência">
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <span className="min-w-0 flex-1">
+      <SecaoDePagina id="config-aparencia" titulo="Aparência" cartao>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
+          <span className="min-w-0 flex-1 basis-56">
             <span className="block text-sm font-medium text-[var(--ink-hi)]">Tema</span>
             <span className="mt-1 block text-xs text-[var(--ink-lo)]">
-              O estúdio fica sempre escuro — é o console, e a imagem precisa do entorno sem cor.
+              Painel, webinars e ajustes. O estúdio fica sempre escuro: é o console, e a imagem precisa do entorno sem cor.
             </span>
           </span>
           <Segmentado rotulo="Tema" opcoes={[...TEMAS]} valor={theme} onChange={setTheme} />
         </div>
       </SecaoDePagina>
 
-      <SecaoDePagina id="config-conta" titulo="Conta">
-        <ul className="mt-2 divide-y divide-[var(--line)]">
+      <SecaoDePagina id="config-conta" titulo="Conta" cartao>
+        <ul className="divide-y divide-[var(--line)]">
           <li>
-            <LinhaDeAcao titulo="Plano e cobrança" descricao="Seu plano e o que cada plano inclui." onClick={() => onIrPara('billing')} />
+            <LinhaDeAcao
+              titulo="Plano e cobrança"
+              descricao="Seu plano e o que cada plano inclui."
+              lateral={
+                plano && (
+                  <Pilula tom={plano.tom} sinal={plano.sinal}>
+                    {plano.texto}
+                  </Pilula>
+                )
+              }
+              onClick={() => onIrPara('billing')}
+            />
           </li>
           <li>
             <LinhaDeAcao titulo="Dados de cadastro" descricao="Seu nome e o e-mail da conta." onClick={() => onIrPara('profile')} />
@@ -74,10 +82,21 @@ export function ConfiguracoesPagina({ ehSuperAdmin, onIrPara }: ConfiguracoesPag
         </ul>
       </SecaoDePagina>
 
+      <SecaoDePagina id="config-integracoes" titulo="Integrações" cartao>
+        {/* Sem ação: não há o que abrir enquanto o servidor de ingestão não existe */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
+          <span className="min-w-0 flex-1 basis-56">
+            <span className="block text-sm font-medium text-[var(--ink-hi)]">OBS, vMix e RTMP externo</span>
+            <span className="mt-1 block text-xs text-[var(--ink-lo)]">Transmitir de um programa no seu computador ainda não está disponível.</span>
+          </span>
+          <Pilula sinal="○">Indisponível</Pilula>
+        </div>
+      </SecaoDePagina>
+
       {/* Sem o painel técnico, Avançado só tem a administração: só aparece para quem é admin */}
       {ehSuperAdmin && (
-        <SecaoDePagina id="config-avancado" titulo="Avançado">
-          <ul className="mt-2 divide-y divide-[var(--line)]">
+        <SecaoDePagina id="config-avancado" titulo="Avançado" cartao>
+          <ul className="divide-y divide-[var(--line)]">
             <li>
               <LinhaDeAcao
                 titulo="Administração da plataforma"

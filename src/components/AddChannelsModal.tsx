@@ -120,7 +120,7 @@ const CAMPO = 'mt-2 block w-full rounded-xl border px-3 text-sm';
 
 type Rascunho = { nome: string; servidor: string; chave: string };
 type Erros = { servidor?: string; chave?: string };
-type Estado = { texto: string; icone?: ReactNode; alta?: boolean };
+type Estado = { texto: string; icone?: ReactNode; alta?: boolean; tom?: 'ok' | 'aviso' };
 /**
  * A falha da última tentativa. `novo` fica como era nela: se a escrita chegar
  * ao banco depois da espera, o canal deixa de ser novo, e a frase não muda.
@@ -277,15 +277,15 @@ export function AddChannelsModal({
   // da página Canais): o que falta vem primeiro; "Desligado" só num canal
   // completo; e o que está sendo digitado aparece como "Não salvo".
   const estadoDa = (id: string): Estado => {
-    if (sujo(id)) return { texto: 'Não salvo', icone: <PenLine size={12} />, alta: true };
+    if (sujo(id)) return { texto: 'Não salvo', icone: <PenLine size={12} />, alta: true, tom: 'aviso' };
     if (bloqueadoEm(id)) return { texto: `A partir do ${PLANO_DO_RTMP_PROPRIO}`, icone: <Lock size={12} /> };
     const canal = existenteDe(id);
     if (!canal) return { texto: 'Não conectado' };
     // A forma curta dos chips do painel: a longa ("Falta o servidor e a
     // chave") quebrava em duas linhas na coluna e desigualava a lista.
     const pendencia = pendenciaCurta(canal);
-    if (pendencia) return { texto: pendencia[0].toUpperCase() + pendencia.slice(1), icone: <CircleAlert size={12} />, alta: true };
-    return canal.selected ? { texto: 'Pronto', icone: <Check size={12} /> } : { texto: 'Desligado' };
+    if (pendencia) return { texto: pendencia[0].toUpperCase() + pendencia.slice(1), icone: <CircleAlert size={12} />, alta: true, tom: 'aviso' };
+    return canal.selected ? { texto: 'Pronto', icone: <Check size={12} />, tom: 'ok' } : { texto: 'Desligado' };
   };
 
   const selecionar = (id: string) => {
@@ -446,13 +446,13 @@ export function AddChannelsModal({
                   setNoFormulario(true);
                 }}
                 className={`flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-150 cursor-pointer disabled:cursor-progress ${
-                  ativa === p.id ? 'md:bg-[var(--raise)]' : 'enabled:hover:bg-[var(--panel)]'
+                  ativa === p.id ? 'md:bg-[var(--fill-2)]' : 'enabled:hover:bg-[var(--fill)]'
                 }`}
               >
                 <PlataformaIcone plataforma={p.id} size={18} className="shrink-0 text-[var(--ink-lo)]" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-[var(--ink-hi)]">{nomeDaPlataforma(p.id)}</span>
-                  <span className={`mt-0.5 flex items-center gap-1 text-xs ${estado.alta ? 'text-[var(--ink-hi)]' : 'text-[var(--ink-lo)]'}`}>
+                  <span className={`mt-0.5 flex items-center gap-1 text-xs ${estado.tom === 'aviso' ? 'text-[var(--aviso)]' : estado.tom === 'ok' ? 'text-[var(--ok)]' : estado.alta ? 'text-[var(--ink-hi)]' : 'text-[var(--ink-lo)]'}`}>
                     {estado.icone && <span aria-hidden="true" className="inline-flex">{estado.icone}</span>}
                     {estado.texto}
                   </span>
@@ -478,7 +478,7 @@ export function AddChannelsModal({
 
           {aviso && (
             <p role="status" className="mb-4 flex items-start gap-2 text-sm text-[var(--ink-hi)]">
-              <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--ok)]" />
               <span>{aviso}</span>
             </p>
           )}
@@ -627,7 +627,7 @@ export function AddChannelsModal({
                       falha ao salvar fica logo acima delas, junto do rascunho */}
                   {falha && (
                     <p role="alert" className="mb-3 flex items-start gap-2 text-pretty text-sm text-[var(--ink-hi)]">
-                      <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                      <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--sig-texto)]" />
                       <span>
                         {O_QUE_DIZER[falha.novo ? 'novo' : 'existente'][falha.motivo]}
                         {falha.motivo === 'sem-login' && (

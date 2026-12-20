@@ -48,6 +48,9 @@ function block(startPattern) {
 const decls = (text) => {
   const out = {};
   if (!text) return out;
+  // Sem os comentários: um comentário com "--surface: …" dentro do bloco
+  // sobrescrevia o valor real, e os pares dele eram pulados sem aviso.
+  text = text.replace(/\/\*[\s\S]*?\*\//g, '');
   const re = /(--[\w-]+)\s*:\s*([^;]+);/g;
   let m;
   while ((m = re.exec(text))) out[m[1]] = m[2].trim();
@@ -238,8 +241,11 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
 // e a pílula "No ar" são branco sobre o carmim cheio.
 const PARES_DO_DOCK = [
   ['--aviso', '--raise', MIN_TEXT],
-  ['--ok', '--raise', MIN_UI],
   ['--color-n-100', '--color-sig', MIN_TEXT],
+  // Ajustes e Canais (sistema v4): "Pronto" e "Sem chave" como palavra, sobre o cartão e o diálogo
+  ['--ok', '--surface', MIN_TEXT],
+  ['--ok', '--raise', MIN_TEXT],
+  ['--aviso', '--surface', MIN_TEXT],
 ];
 for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
   if (!Object.keys(scopeDecls).length) continue;
