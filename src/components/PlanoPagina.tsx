@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { PLANS, getPlan, type PlanId } from '../lib/plans';
+import { situacaoDoPlano } from './AppHeader';
 import { ListaDePlanos, SeletorDePeriodo, type Periodo } from './ListaDePlanos';
 import { CabecalhoDePagina, Pagina, SecaoDePagina } from './ui/Pagina';
+import { Pilula } from './ui/Pilula';
 
 interface PlanoPaginaProps {
   user: { plan: PlanId; isExpired: boolean; trialDays: number } | null;
@@ -48,27 +50,38 @@ export function PlanoPagina({ user }: PlanoPaginaProps) {
     situacao = 'Assinatura ativa.';
   }
 
+  // A mesma pílula da casca: o estado do plano em sinal e palavra
+  const estado = user ? situacaoDoPlano(user) : null;
+
+  // Sistema v4: cada seção é um cartão com o título dentro
   return (
     <Pagina>
       <CabecalhoDePagina titulo="Plano e cobrança" />
 
-      <SecaoDePagina id="plano-seu" titulo="Seu plano">
+      <SecaoDePagina id="plano-seu" titulo="Seu plano" cartao>
         {/* Os limites do plano ficam na lista, na linha marcada "seu plano" */}
-        <p className="mt-4 text-sm font-medium text-[var(--ink-hi)]">{plano.name}</p>
-        <p className="mt-1 max-w-prose text-sm text-[var(--ink)]">{situacao}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
+          <p className="text-sm font-medium text-[var(--ink-hi)]">{plano.name}</p>
+          {estado && (
+            <Pilula tom={estado.tom} sinal={estado.sinal}>
+              {estado.texto}
+            </Pilula>
+          )}
+        </div>
+        <p className="max-w-prose pb-4 pt-2 text-sm text-[var(--ink)]">{situacao}</p>
       </SecaoDePagina>
 
-      <SecaoDePagina id="plano-planos" titulo="Planos" acao={<SeletorDePeriodo periodo={periodo} onChange={setPeriodo} />}>
-        <div className="mt-4">
-          <ListaDePlanos planoAtual={plano.id} periodo={periodo} />
+      <SecaoDePagina id="plano-planos" titulo="Planos" cartao acao={<SeletorDePeriodo periodo={periodo} onChange={setPeriodo} />}>
+        <div className="mt-2">
+          <ListaDePlanos planoAtual={plano.id} periodo={periodo} semLinhaInicial semLinhaFinal />
         </div>
-        <p className="mt-4 max-w-prose text-sm text-[var(--ink-lo)]">
+        <p className="max-w-prose border-t border-[var(--line)] py-4 text-sm text-[var(--ink-lo)]">
           A assinatura abre em breve, por aqui mesmo. Hoje nenhuma cobrança é feita.
         </p>
       </SecaoDePagina>
 
-      <SecaoDePagina id="plano-perguntas" titulo="Perguntas">
-        <dl className="mt-2 divide-y divide-[var(--line)]">
+      <SecaoDePagina id="plano-perguntas" titulo="Perguntas" cartao>
+        <dl className="mt-1 divide-y divide-[var(--line)]">
           {PERGUNTAS.map(({ pergunta, resposta }) => (
             <div key={pergunta} className="py-4">
               <dt className="text-sm font-medium text-[var(--ink-hi)]">{pergunta}</dt>

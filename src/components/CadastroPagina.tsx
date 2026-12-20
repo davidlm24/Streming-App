@@ -126,7 +126,8 @@ export function CadastroPagina({ user, onNomeSalvo, onSair }: CadastroPaginaProp
     <Pagina>
       <CabecalhoDePagina titulo="Dados de cadastro" />
 
-      <dl className="mt-12 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+      {/* Sistema v4: as duas linhas num cartão, como as seções de Ajustes */}
+      <dl className="mt-8 divide-y divide-[var(--line)] rounded-3xl border border-[var(--line)] bg-[var(--surface)] px-5">
         {editando ? (
           <div className="py-4">
             <dt>
@@ -160,7 +161,7 @@ export function CadastroPagina({ user, onNomeSalvo, onSair }: CadastroPaginaProp
                 )}
                 {falha && (
                   <p role="alert" className="mt-4 flex items-start gap-2 text-pretty text-sm text-[var(--ink-hi)]">
-                    <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                    <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--sig-texto)]" />
                     <span>
                       {O_QUE_DIZER[falha]}
                       {falha === 'sem-login' && (
