@@ -1,6 +1,6 @@
 ---
 name: PwStreamer
-description: Transmissão ao vivo para vários canais a partir do navegador. Direção D, "Preto limpo": um preto neutro e linhas finas, com a cor reservada à ação da tela, ao acento do que está no programa e ao ar.
+description: Transmissão ao vivo para vários canais a partir do navegador. Sistema v4 sobre a direção D: um preto neutro e linhas finas, teclas planas e cantos macios, IBM Plex, e cor de função (azul para a ação e o escolhido, verde para o pronto, âmbar para a pendência, vermelho para o ar e o destrutivo).
 colors:
   navy-0: "#000000"
   navy-3: "#0B0B0D"
@@ -25,6 +25,13 @@ colors:
   brand-lift: "#7FAAEC"
   brand-tint: "#223A66"
   brand-tint-claro: "#DCE6F7"
+  brand-vivo: "#2E6BE6"
+  ok: "#3DDC84"
+  ok-deep: "#0A6B39"
+  aviso: "#F5B83D"
+  aviso-deep: "#8F5A00"
+  sel-escuro: "#18253F"
+  sel-claro: "#EAEFF7"
   acento: "#7FAAEC"
   tally: "#D91F2D"
   tally-deep: "#A81622"
@@ -34,47 +41,48 @@ colors:
   brand-grad-to: "#EC407A"
 typography:
   display:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1.875rem"
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-0.025em"
   title:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.43
   body-strong:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.43
   label:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.33
   button:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "14px"
     fontWeight: 600
     lineHeight: 1.2
   measure:
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    fontFamily: "IBM Plex Mono, ui-monospace, SFMono-Regular, Consolas, monospace"
     fontFeature: "tnum"
 rounded:
   focus: "4px"
   sm: "6px"
-  md: "8px"
+  md: "9px"
   lg: "10px"
   xl: "10px"
-  2xl: "12px"
+  2xl: "14px"
   3xl: "16px"
+  4xl: "20px"
   full: "9999px"
 spacing:
   chip-gap: "8px"
@@ -91,38 +99,51 @@ spacing:
   gutter-wide: "24px"
 components:
   button-primary:
-    backgroundColor: "{colors.brand-deep}"
+    backgroundColor: "{colors.brand-vivo}"
     textColor: "{colors.navy-100}"
     typography: "{typography.button}"
     rounded: "{rounded.xl}"
-    padding: "9px 18px"
+    padding: "8px 16px"
+    height: "40px"
   button-primary-lg:
-    backgroundColor: "{colors.brand-deep}"
+    backgroundColor: "{colors.brand-vivo}"
     textColor: "{colors.navy-100}"
-    rounded: "{rounded.xl}"
-    padding: "13px 24px"
+    rounded: "12px"
+    padding: "10px 20px"
+    height: "44px"
   button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.navy-89}"
+    backgroundColor: "rgba(255,255,255,0.06)"
+    textColor: "{colors.navy-96}"
     typography: "{typography.button}"
     rounded: "{rounded.xl}"
-    padding: "9px 18px"
+    padding: "8px 16px"
   button-ghost-hover:
-    backgroundColor: "{colors.navy-14}"
+    backgroundColor: "rgba(255,255,255,0.1)"
+  button-quiet:
+    backgroundColor: "transparent"
+    textColor: "{colors.navy-70}"
+    rounded: "{rounded.xl}"
+    padding: "8px 16px"
   button-sm:
     rounded: "{rounded.md}"
-    padding: "5px 11px"
+    padding: "5px 12px"
+    height: "34px"
   button-danger:
+    backgroundColor: "rgba(217,31,45,0.16)"
+    textColor: "{colors.tally-lift}"
+    rounded: "{rounded.xl}"
+    padding: "8px 16px"
+  button-danger-solid:
     backgroundColor: "{colors.tally}"
     textColor: "{colors.navy-100}"
     rounded: "{rounded.xl}"
-    padding: "9px 18px"
+    padding: "8px 16px"
   icon-button:
     textColor: "{colors.navy-96}"
     rounded: "{rounded.xl}"
     size: "44px"
   chip:
-    backgroundColor: "transparent"
+    backgroundColor: "rgba(255,255,255,0.06)"
     textColor: "{colors.navy-96}"
     typography: "{typography.body}"
     rounded: "{rounded.full}"
@@ -309,6 +330,8 @@ components:
 
 **Direção D, "Preto limpo" (fase 3 do redesenho, dezembro de 2026).** A direção escolhida em `audit/07-VISUAL-DIRECTIONS.md` mudou a pele do sistema, e não a sua gramática. A rampa azul-marinho virou um preto neutro na MESMA luminância degrau a degrau (todo contraste medido antes continua valendo), e os papéis desceram um degrau: a página é quase preta, as linhas são finas e apagadas, o campo afunda até o preto. O estúdio usa os mesmos papéis da casca escura; a segunda rampa do console (`nv-*`) saiu. O que está escolhido é branco e neutro (`--sel`, `--sel-ink`, e o contorno `--sel-line` onde precisa se ler de relance); a marca como tinta ficou num papel só, `--acento`, para "No palco" e "no programa". Os raios ficaram mais retos: controles a 10px, campos e menus a 12px, diálogos a 16px. O botão secundário voltou a ser contornado e transparente. A casca e o site ganharam o brilho de canto (`.brilho-de-canto`: a marca dissolvendo no violeta do logo, em cima à direita); o estúdio não. O tema claro é uma página branca com campos e hover em `navy-96`. O que segue foi escrito antes da D: onde um número de cor ou de raio daqui divergir de `src/index.css`, vale o CSS e este parágrafo.
 
+**Sistema v4 (dezembro de 2026, sobre a direção D).** Os mockups "Sistema v4" (`audit/11-SISTEMA-V3.md`, revisão v4) trocaram a pele outra vez, na linguagem da Magic UI, e mudaram duas regras. **Forma:** teclas planas, sem o fio de luz nem sombra (o primário é um azul cheio, `--acao`; o secundário é um tom discreto, `--fill`, com uma linha fina, `--line`; há um discreto só de texto, `quiet`); cantos de 10px em botões e campos, 14px em ladrilhos, menus e avisos, 16px em cartões e no palco, 20px em diálogos; pílulas para a situação. **Tipo:** IBM Plex Sans no texto e IBM Plex Mono em todo número que corre (`.num`). **Cor de função**, no lugar da Voz Única neutra: azul é a ação e o ESCOLHIDO (`--sel` é um tom azul com contorno `--sel-line` azul; na D era o mesmo cinza de `--raise` e `--line`, e ligado, desligado e hover mediam 1:1); verde é o pronto e a entrada viva (`--ok`, `--ok-fill`); âmbar é a pendência (`--aviso`, `--aviso-fill`); vermelho é o ar, a gravação, o destrutivo (`--sig-fill` em tom; cheio só no passo de confirmar) e o erro de campo, sempre com glifo e frase. Cada estado tem forma e palavra além da cor. **Contornos de controle** (`--line-ctl`) sobem a 3:1. **Fundo:** a casca troca o brilho de canto por uma trama de pontos quase invisível (`.fundo-pontos`; `.brilho-de-canto` é sinônimo até a fase 2). **Efeitos**, cada um com um trabalho e só nele, todos parados com movimento reduzido: o feixe na borda do palco no ar (`.efeito-feixe`), o brilho em "Entrar ao vivo" (`.efeito-brilho`) e a luz sob o ponteiro nos cartões clicáveis (`.efeito-luz`). A camada de tokens e as primitivas já estão no v4; as telas migram na fase 2. Onde o texto abaixo divergir, vale este parágrafo e o CSS.
+
 **Creative North Star: "O Lançador"**
 
 A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é "Entrar no estúdio". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Inter e em quatro tamanhos. A estrutura é feita de linhas de 1px nas seções; os controles são tonais, separados por luz.
@@ -323,9 +346,9 @@ O estúdio corta DIRETO por padrão, como nas referências: um monitor só, o pr
 
 **Key Characteristics:**
 - Uma ação colorida por tela; o resto em tinta neutra.
-- Vermelho = ar. Não entra em gráfico, em alerta, em erro de campo nem em decoração.
+- Vermelho = ar, gravação, destrutivo e erro de campo (com glifo). Nunca em gráfico nem em decoração.
 - Linhas de 1px (`--line`) separam seções e linhas de lista; sem cartões na casca.
-- Inter em `text-xs`, `text-sm`, `text-base` e `text-3xl`; mono tabular só para medidas; Poppins só no logotipo.
+- IBM Plex Sans no texto e IBM Plex Mono (tabular) em todo número que corre; Poppins só no logotipo.
 - Estado por ícone + texto, sempre com o nome acessível completo.
 - Três escopos de tema sobre a mesma rampa neutra: escuro (padrão), claro e console, que fixa o escuro mesmo dentro do tema claro.
 - Um único momento de movimento por página. Na casca, o chip de um canal recém-conectado entra deslizando uma vez; no site público, o contorno desliza sobre a captura do Painel; no estúdio, o programa que sai some na fusão. Diálogos entram só pela primitiva `Modal`.
@@ -390,11 +413,11 @@ Gráficos usam a rampa por **valor**, nunca por matiz (`--chart-1..5`, `--chart-
 
 ## Typography
 
-**UI Font:** Inter (com system-ui, -apple-system, Segoe UI) — todo o texto de trabalho
+**UI Font:** IBM Plex Sans (com system-ui, -apple-system, Segoe UI) — todo o texto de trabalho
 **Brand Font:** Poppins (`--font-display`) — só o logotipo
-**Label/Mono Font:** a pilha mono padrão do Tailwind (`font-mono`: ui-monospace, SFMono-Regular, Menlo…) com `tabular-nums`
+**Mono Font:** IBM Plex Mono (`--font-mono`, a classe `.num`) com `tabular-nums` — tempo no ar, gravação, contagem, preço
 
-**Character:** A Inter carrega a interface em quatro tamanhos e quatro pesos, com o contraste feito por tamanho e tinta, não por cor — a voz neutra e precisa das ferramentas profissionais. A Poppins geométrica, que antes falava em todo rótulo, ficou restrita à marca: é o que distingue o logotipo sem dar cara de template ao produto. O mono é a voz das medidas: aparece onde há um número que se lê como instrumento.
+**Character:** A IBM Plex Sans tem o desenho de ferramenta que o console pede, em vez da voz de qualquer painel; o contraste é feito por tamanho e tinta. A Poppins geométrica fica restrita à marca. A Plex Mono é a voz dos números que correm: o tempo no ar não treme a cada segundo porque os algarismos têm a mesma largura.
 
 ### Hierarchy
 - **Display** (600, `text-3xl`, tracking-tight): uma por tela. É o `h1` das páginas (`CabecalhoDePagina`) e, no Painel, o título da próxima live, com `text-balance`. No site, o `h1` do início (com `text-balance`), de Entrar e de Criar conta.
@@ -473,7 +496,7 @@ Quatro papéis por tema (tingidos de marinho no claro, mais fundos no console; d
 
 ## Shapes
 
-Cantos firmes e consistentes (direção D), e uma geometria que distingue controle de estrutura. Os controles são arredondados (botão 10px, botão denso 8px, botão de ícone 10px, campo de formulário 12px, linha da lista mestre 10px, menu 12px com itens de 10px, modal 16px). Chips, switches e o segmentado são pílulas completas (o segmentado é uma calha-pílula em `--well` com a opção ativa elevada). A caixa de seleção é a única exceção abaixo da escala: 20px com 5px de raio, porque os raios nomeados a fariam ler como botão de rádio. A estrutura (linhas, seções, a divisória do mestre-detalhe) é reta e sem raio. O anel de foco tem 4px de raio.
+Cantos macios e consistentes (sistema v4): botão e campo 10px, botão denso 9px, botão grande 12px, ladrilho, menu e aviso 14px (itens do menu 10px), cartão e palco 16px, diálogo 20px. Chips, switches e as pílulas de situação são pílulas completas. O segmentado é uma calha de 10px em `--fill` e a opção escolhida é um tom azul (`--sel`) com contorno `--sel-line`. A caixa de seleção é a única exceção abaixo da escala: 20px com 6px de raio, porque os raios nomeados a fariam ler como botão de rádio. A estrutura (linhas, seções, a divisória do mestre-detalhe) é reta e sem raio. O anel de foco tem 4px de raio.
 
 O campo de formulário mantém a borda sólida (`--line-ctl`) — é a gramática do campo. O tracejado é reservado para "adicionar": uma pendência nunca pode parecer uma vaga vazia. O ícone de plataforma na página de Canais fica numa moldura quadrada de 40px, com 16px de raio e borda em `--line`. A captura do Painel fica numa moldura de 16px de raio com borda `--line`, e o contorno dentro dela tem 12px.
 
@@ -483,15 +506,17 @@ No console, a mesa quadrada aposentou-se: os monitores têm canto suave (`--pw-f
 
 ### Buttons
 Firmes e sem enfeite. A aparência mora na classe `.btn` do `index.css` (em `@layer base`), e o `<Button>` só escolhe variante e tamanho. Assim, um `<button>` ainda não migrado adota o sistema acrescentando `className="btn"`.
-- **Shape:** cantos firmes (10px); o `sm` usa 8px.
-- **Primary:** preenchimento em `brand-deep` com texto branco, 9px × 18px, 14px/600, ícone a 8px do rótulo. Uma ação primária por tela, e nunca dois primários no mesmo viewport. O rótulo é o verbo do que ele faz ao objeto à vista ("Conectar canal" para um canal novo, "Salvar alterações" para um existente), e não o título do diálogo. A exceção medida é o início do site: "Criar conta" aparece no herói e no fecho da página. É a mesma ação, e os dois nunca aparecem no mesmo viewport.
-- **Large (`lg`):** 13px × 24px, 16px. Reservado à ação da tela, com seta à direita: "Entrar no estúdio" no Painel e "Criar conta" no início do site.
+- **Shape:** teclas planas, sem fio de luz nem sombra (sistema v4); cantos de 10px, o `sm` 9px, o `lg` 12px.
+- **Primary:** preenchimento em `--acao` (`brand-vivo` no escuro e no console, `brand-deep` no claro) com texto branco, 40px de altura (8px × 16px), 14px/600, ícone a 8px do rótulo. Uma ação primária por tela, e nunca dois primários no mesmo viewport. O rótulo é o verbo do que ele faz ao objeto à vista ("Conectar canal" para um canal novo, "Salvar alterações" para um existente), e não o título do diálogo. A exceção medida é o início do site: "Criar conta" aparece no herói e no fecho da página. É a mesma ação, e os dois nunca aparecem no mesmo viewport.
+- **Large (`lg`):** 44px de altura (10px × 20px), 15px. Reservado à ação da tela, com seta à direita: "Entrar no estúdio" no Painel e "Criar conta" no início do site.
 - **Hover / Focus / Active:** só `filter` anima: `brightness(1.1)` no hover e `0.93` no pressionado, 110ms linear. O foco é o anel global em `brand-lift`. Desabilitado fica a 45 % de opacidade. `loading` desabilita **e** marca `aria-busy`, trocando o ícone por um spinner.
 - **Indisponível, mas focável (`aria-disabled="true"`):** a mesma aparência do desabilitado (45 %, `cursor: not-allowed`, sem `filter`), e nem o hover nem o aperto reagem; o fantasma também não sobe para `--raise`. É o botão que existe para dizer por que não age: fica no Tab, o motivo vai num `aria-describedby`, e o clique o repete. `disabled` o tiraria do Tab, e quem usa teclado não ouviria o motivo. Hoje só o "Entrar ao vivo" do estúdio o usa (ver Console do estúdio e a dívida conhecida).
-- **Ghost (secundário):** transparente, texto `--ink-hi`, borda `--line-ctl`, hover em `--raise`, sem sombra. Usado em "Entrar" nas linhas de webinar (`sm`), no atalho "Estúdio" do cabeçalho, em "Cancelar" nos diálogos e em "Criar conta" no cabeçalho público, onde a cor é da ação da tela. No estúdio, toda ação é fantasma (`sm` na barra e nos painéis).
+- **Ghost (secundário):** um tom discreto (`--fill`) com uma linha fina (`--line`), texto `--ink-hi` 500, hover em `--fill-2`. Usado em "Entrar" nas linhas de webinar (`sm`), no atalho "Estúdio" do cabeçalho, em "Cancelar" nos diálogos e em "Criar conta" no cabeçalho público, onde a cor é da ação da tela. No estúdio, toda ação é fantasma (`sm` na barra e nos painéis).
 - **Botão do Google:** fantasma, na largura toda da coluna, com alvo de 44px (`min-h-11`) e o G nas cores do Google (16px) antes do rótulo: "Entrar com Google" em Entrar e "Criar conta com Google" em Criar conta. É a ação dessas telas, e não tem cor (ver a Regra da Marca Monocromática). O clique leva a página ao Google (`loginWithGoogle`, o redirecionamento do Supabase, sem janela por cima), e o botão fica em `loading` até a página sair. Antes de sair, confere se o login com Google está ligado no projeto; se não está, fica e diz. As falhas vão numa linha `role="alert"` acima do botão: `CircleAlert` (16px) e uma frase em `text-sm` `--ink-hi` com `text-pretty`, a mesma da falha ao salvar, tirada de `FRASE_DA_FALHA_AO_ENTRAR` pelo motivo (`FalhaAoEntrar`): "O login com Google ainda não está ligado neste ambiente.", "Sem conexão agora. Confira a internet e tente de novo." ou "Não deu para entrar. Tente de novo." A volta do Google sem sessão (`?error=` ou `#error=` no endereço) abre Entrar com "Não deu para entrar com o Google. Tente de novo." e limpa o endereço. O formulário de e-mail e senha, só em desenvolvimento, diz as falhas pelo mesmo mapa.
-- **Danger:** preenchimento carmim, para confirmar exclusões e, quando a transmissão existir, encerrá-la.
-- **Botão de ícone (`BotaoDeIcone`):** 44 × 44px, sem fundo, hover em `--raise`. O nome acessível (`rotulo`) é obrigatório na assinatura.
+- **Quiet (discreto):** só texto em `--ink-lo`, hover em `--fill`. Para ações de linha ("Ver todos", "Sair").
+- **Danger:** destrutivo em tom: a tinta de erro (`--sig-texto`) sobre `--sig-fill`. "Encerrar transmissão" na barra do estúdio.
+- **Danger solid:** carmim cheio com texto branco, só no passo de confirmar (o botão destrutivo do `ConfirmDialog`).
+- **Botão de ícone (`BotaoDeIcone`):** 44 × 44px, sem fundo, hover em `--fill-2`. O nome acessível (`rotulo`) é obrigatório na assinatura.
 
 ### Text actions (`AcaoDeTexto`)
 A voz de tudo o que é secundário: sem caixa, sem cor. Fica em `--ink-lo` e passa a `--ink-hi` com sublinhado no hover, em `text-sm` no corpo e `text-xs` no rodapé, no cabeçalho e ao lado de um rótulo de campo ("Mostrar chave"). A variante `sublinhada` serve para o link no meio de uma frase: tinta alta, sublinhado em `--line-ctl`, afastado 4px. Um ícone opcional à esquerda (ex.: `+` em "Conectar canal", `‹` em "Plataformas"). `className` só acerta margem e alvo: numa linha de lista, `-my-3 min-h-11` dá o alvo de 44px sem empurrar a altura da linha.

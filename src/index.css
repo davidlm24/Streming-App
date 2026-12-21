@@ -1,10 +1,8 @@
-/* A interface fala Inter; a Poppins ficou só na marca. Antes a Poppins
-   geométrica carregava cada rótulo de 12px em cinco pesos — era a maior
-   parte do que fazia o produto parecer template. A Inter entra em quatro
-   pesos para o texto de trabalho; a Poppins desce a dois, usados apenas
-   pelo logotipo via `--font-display`. (A Montserrat já tinha saído pelo
-   mesmo motivo: webfont servindo token que ninguém referenciava.) */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap');
+/* Sistema v4: a interface fala IBM Plex Sans, e todo número que corre
+   (tempo no ar, gravação, preço, contagem) fala IBM Plex Mono. A Inter era a
+   voz de qualquer painel; a Plex tem o desenho de ferramenta que o console
+   pede. A Poppins segue só na marca, pelo logotipo (`--font-display`). */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap');
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -22,9 +20,10 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   /* A voz da marca: só o logotipo fala nela. */
-  --font-display: "Poppins", "Inter", system-ui, sans-serif;
+  --font-display: "Poppins", "IBM Plex Sans", system-ui, sans-serif;
 
   /* ── curvas de movimento. As nativas do CSS são fracas demais para dar
         intenção: `ease-out` de fábrica mal desacelera. Duas curvas autorais
@@ -73,6 +72,20 @@
      ainda os chama direto (nenhum papel aponta para eles). */
   --color-brand-tint:       #223A66;
   --color-brand-tint-claro: #DCE6F7;
+  /* O azul da ação (sistema v4): o preenchimento do botão primário no escuro
+     e no console. 4,81:1 com texto branco. No claro a ação fica no brand-deep. */
+  --color-brand-vivo: #2E6BE6;
+
+  /* ── estados (sistema v4). Cada um com a tinta do escuro e a do claro;
+        a tinta clara passa 4,5:1 sobre o próprio tom no papel. ── */
+  --color-ok:        #3DDC84;
+  --color-ok-deep:   #0A6B39;
+  --color-aviso:     #F5B83D;
+  --color-aviso-deep:#8F5A00;
+  /* O azul da seleção: o fundo opaco do que está escolhido, já misturado com
+     a superfície (o portão de contraste lê hexadecimal). */
+  --color-sel-escuro: #18253F;
+  --color-sel-claro:  #EAEFF7;
 
   /* ── o gradiente da marca.
         A marca e o logotipo tinham dois violetas diferentes no meio do mesmo
@@ -95,17 +108,19 @@
   --z-modal:   70;   /* diálogo em si */
   --z-toast:   80;   /* avisos, sempre acima do diálogo */
 
-  /* ── raios. A direção D é mais reta que a soft-modern: controles a 10px,
-        campos e menus a 12px, diálogos a 16px. Mudar a ESCALA, e não os
-        pontos de uso, é o que torna isto uma linha por degrau. `xl` e `lg`
-        valem o mesmo de propósito: `rounded-xl` é o controle, `rounded-lg`
-        a moldura de imagem, e na D os dois têm 10px. */
+  /* ── raios (sistema v4, na linguagem da Magic UI): botões e campos a
+        10px, ladrilhos, menus e avisos a 14px, cartões e o palco a 16px,
+        diálogos a 20px; as pílulas de situação são `rounded-full`. Mudar a
+        ESCALA, e não os pontos de uso, é o que torna isto uma linha por
+        degrau. `xl` e `lg` valem o mesmo de propósito: `rounded-xl` é o
+        controle, `rounded-lg` a moldura de imagem. */
   --radius-sm:  6px;
-  --radius-md:  8px;
+  --radius-md:  9px;    /* botão pequeno */
   --radius-lg:  10px;
-  --radius-xl:  10px;
-  --radius-2xl: 12px;
-  --radius-3xl: 16px;
+  --radius-xl:  10px;   /* botões e campos */
+  --radius-2xl: 14px;   /* ladrilhos, menus, avisos */
+  --radius-3xl: 16px;   /* cartões e o palco */
+  --radius-4xl: 20px;   /* diálogos */
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -117,13 +132,31 @@
 :root {
   /* Direção D: um degrau abaixo em tudo. A página é quase preta (n-3), as
      linhas são finas e apagadas (n-14) e o campo afunda até o preto. */
-  --well:    var(--color-n-0);
+  --well:    var(--color-n-3);
   --bg:      var(--color-n-3);
   --surface: var(--color-n-6);
   --panel:   var(--color-n-10);
   --raise:   var(--color-n-14);
   --line:    var(--color-n-14);
-  --line-ctl:var(--color-n-22);
+  /* Sistema v4: o contorno de campo, interruptor e caixa sobe a n-46, e
+     passa 3:1 sobre toda superfície. Em n-22 ele ficava em 1,5:1. */
+  --line-ctl:var(--color-n-46);
+
+  /* O preenchimento discreto dos controles (botão secundário, segmentado,
+     chip, ladrilho) e o degrau de hover. Translúcidos: valem sobre a página,
+     o cartão e o painel sem um token para cada um. */
+  --fill:    rgb(255 255 255 / 0.06);
+  --fill-2:  rgb(255 255 255 / 0.1);
+
+  /* A ação da tela (botão primário). */
+  --acao:    var(--color-brand-vivo);
+
+  /* Estados: tinta e tom. A tinta passa 4,5:1 sobre o próprio tom. */
+  --ok:         var(--color-ok);
+  --ok-fill:    rgb(61 220 132 / 0.13);
+  --aviso:      var(--color-aviso);
+  --aviso-fill: rgb(245 184 61 / 0.13);
+  --sig-fill:   rgb(217 31 45 / 0.16);
 
   /* Com o --raise mais escuro, --ink-dim volta a n-58 (4,58:1 sobre ele, o
      pior caso) e a hierarquia ganha um degrau: hi, corpo, apagado, mudo. */
@@ -133,13 +166,13 @@
   --ink:     var(--color-n-89);
   --ink-hi:  var(--color-n-96);
 
-  /* O que está ESCOLHIDO (a cena no ar, a ferramenta aberta, o controle
-     ligado): na D, branco e neutro. Um preenchimento um degrau acima, a
-     tinta alta e, onde o escolhido precisa se ler de relance (a cena no
-     programa), um contorno branco. A cor fica para a ação e para o ar. */
-  --sel:      var(--color-n-14);
+  /* O que está ESCOLHIDO (a cena no programa, a ferramenta aberta, o
+     segmento marcado): no sistema v4, um tom de azul com contorno azul. Na D
+     era o mesmo cinza do --raise e da --line, e ligado, desligado e hover
+     ficavam em 1:1 entre si. */
+  --sel:      var(--color-sel-escuro);
   --sel-ink:  var(--color-n-96);
-  --sel-line: var(--color-n-96);
+  --sel-line: var(--color-brand-lift);
 
   /* A marca como TINTA: a única cor além da ação e do ar. Diz "está no
      programa" ("No palco", "no programa") e marca a aba aberta. */
@@ -149,6 +182,10 @@
      no canto de cima à direita da casca. Não entra no estúdio. */
   --brilho-1: rgb(44 95 176 / 0.3);
   --brilho-2: rgb(150 105 242 / 0.1);
+
+  /* A trama de pontos da casca e a luz sob o ponteiro (sistema v4). */
+  --pontos:  rgb(255 255 255 / 0.055);
+  --luz:     rgb(46 107 230 / 0.16);
 
   --stage: var(--color-n-0);
 
@@ -184,26 +221,38 @@
      branco; linhas finas. Diálogos e menus são brancos também e se separam
      pela sombra. */
   --well:    var(--color-n-96);
-  --bg:      var(--color-n-100);
+  --bg:      var(--color-n-96);
   --surface: var(--color-n-100);
-  --panel:   var(--color-n-96);
+  --panel:   var(--color-n-100);
   --raise:   var(--color-n-100);
   --line:    var(--color-n-89);
-  --line-ctl:var(--color-n-80);
+  /* n-58: 3,4:1 sobre o branco e 3,1:1 sobre o cinza da página. */
+  --line-ctl:var(--color-n-58);
 
-  /* n-46 dá 4,77:1 sobre --well e --panel (n-96), o pior caso. */
+  --fill:    rgb(9 9 11 / 0.045);
+  --fill-2:  rgb(9 9 11 / 0.08);
+  --acao:    var(--color-brand-deep);
+  --ok:         var(--color-ok-deep);
+  --ok-fill:    rgb(10 107 57 / 0.1);
+  --aviso:      var(--color-aviso-deep);
+  --aviso-fill: rgb(143 90 0 / 0.1);
+  --sig-fill:   rgb(200 38 29 / 0.09);
+
+  /* n-46 dá 4,72:1 sobre o cinza da página (n-96), o pior caso. */
   --ink-dim: var(--color-n-46);
   --sig-texto: var(--color-sig-deep);  /* ação destrutiva como texto, sobre claro */
   --ink-lo:  var(--color-n-36);
   --ink:     var(--color-n-18);
   --ink-hi:  var(--color-n-3);
 
-  --sel:      var(--color-n-96);
+  --sel:      var(--color-sel-claro);
   --sel-ink:  var(--color-n-3);
-  --sel-line: var(--color-n-3);
+  --sel-line: var(--color-brand-deep);
   --acento:   var(--color-brand-deep);
   --brilho-1: rgb(44 95 176 / 0.1);
   --brilho-2: rgb(150 105 242 / 0.06);
+  --pontos:  rgb(9 9 11 / 0.07);
+  --luz:     rgb(31 91 209 / 0.08);
 
   --stage: var(--color-n-0);   /* o palco de vídeo nunca clareia */
 
@@ -263,13 +312,22 @@
   /* Os mesmos papéis da casca escura (direção D): o estúdio desenhado é o
      mesmo preto limpo. O que o console ainda fixa é o ESCURO — dentro do
      tema claro, o estúdio continua aqui. */
-  --well:    var(--color-n-0);
+  --well:    var(--color-n-3);
   --bg:      var(--color-n-3);
   --surface: var(--color-n-6);
   --panel:   var(--color-n-10);
   --raise:   var(--color-n-14);
   --line:    var(--color-n-14);
-  --line-ctl:var(--color-n-22);
+  --line-ctl:var(--color-n-46);
+
+  --fill:    rgb(255 255 255 / 0.06);
+  --fill-2:  rgb(255 255 255 / 0.1);
+  --acao:    var(--color-brand-vivo);
+  --ok:         var(--color-ok);
+  --ok-fill:    rgb(61 220 132 / 0.13);
+  --aviso:      var(--color-aviso);
+  --aviso-fill: rgb(245 184 61 / 0.13);
+  --sig-fill:   rgb(217 31 45 / 0.16);
 
   --ink-dim: var(--color-n-58);
   --sig-texto: var(--color-sig-lift);  /* ação destrutiva como texto, no console */
@@ -277,9 +335,9 @@
   --ink:     var(--color-n-89);
   --ink-hi:  var(--color-n-96);
 
-  --sel:      var(--color-n-14);
+  --sel:      var(--color-sel-escuro);
   --sel-ink:  var(--color-n-96);
-  --sel-line: var(--color-n-96);
+  --sel-line: var(--color-brand-lift);
   --acento:   var(--color-brand-lift);
 
   /* Guias sobre a imagem (terços e área segura). Brancas em mistura por
@@ -417,12 +475,13 @@ select {
 input::placeholder,
 textarea::placeholder { color: var(--ink-dim); }
 select option { background-color: var(--surface); color: var(--ink-hi); }
-/* Campo inválido: a borda sobe para a tinta alta, junto do ícone e da frase
-   abaixo do campo. Vermelho não — o carmim é do ar. Fica aqui, e não num
-   utilitário, porque a regra acima é sem camada e venceria qualquer um. */
+/* Campo inválido: a borda fica na tinta de erro, junto do ícone e da frase
+   abaixo do campo (sistema v4: o erro de campo é vermelho com um glifo, e o
+   glifo e a frase dizem o que a cor diz). Fica aqui, e não num utilitário,
+   porque a regra acima é sem camada e venceria qualquer um. */
 input[aria-invalid="true"],
 textarea[aria-invalid="true"],
-select[aria-invalid="true"] { border-color: var(--ink-hi); }
+select[aria-invalid="true"] { border-color: var(--sig-texto); }
 
 /* foco visível — a auditoria encontrou 137 `focus:outline-none` e ZERO
    substituições `focus-visible:`. Isto devolve o foco de teclado ao app
@@ -446,18 +505,59 @@ html { scrollbar-gutter: stable; }
 ::-webkit-scrollbar-thumb:hover { background-color: var(--ink-dim); }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   BRILHO DE CANTO (direção D)
-   A marca dissolvendo no violeta do logo, no canto de cima à direita. Vai na
-   raiz da casca e do site, nunca no estúdio: lá nada disputa com o ar.
-   O elemento precisa de `isolation: isolate` (a classe põe), para o brilho
-   ficar acima do fundo dele e abaixo de todo o conteúdo.
+   FUNDO DA CASCA (sistema v4)
+   Uma trama de pontos quase invisível dá textura ao escuro vazio, no lugar do
+   brilho de canto da direção D. Vai na raiz da casca e do site, nunca no
+   estúdio: lá nada disputa com o ar. `.brilho-de-canto` fica como sinônimo
+   até a fase 2 trocar o nome nos pontos de uso.
    ══════════════════════════════════════════════════════════════════════════ */
-.brilho-de-canto { position: relative; isolation: isolate; }
-.brilho-de-canto::before {
-  content: ""; position: absolute; z-index: -1; top: 0; right: 0;
-  width: min(70%, 980px); height: 720px; pointer-events: none;
-  background: radial-gradient(ellipse 70% 80% at 100% 0%, var(--brilho-1), var(--brilho-2) 45%, transparent 72%);
+.fundo-pontos,
+.brilho-de-canto {
+  background-image: radial-gradient(var(--pontos) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   EFEITOS (sistema v4, da Magic UI) — cada um com um trabalho, e só nele.
+   O feixe diz "no ar" em volta do palco; o brilho marca "Entrar ao vivo";
+   a luz sob o ponteiro diz o que é clicável num cartão. Nenhum vira enfeite,
+   e todos param com movimento reduzido (o feixe vira um contorno parado).
+   ══════════════════════════════════════════════════════════════════════════ */
+@property --feixe-angulo { syntax: '<angle>'; initial-value: 40deg; inherits: false; }
+
+/* O feixe: uma luz vermelha que corre a borda. O filho direto leva o
+   conteúdo e o raio interno; o padding de 2px é a espessura da borda. */
+.efeito-feixe {
+  position: relative; padding: 2px; border-radius: calc(var(--radius-3xl) + 2px);
+  background: conic-gradient(from var(--feixe-angulo),
+    rgb(217 31 45 / 0.45) 0 62%, var(--color-sig-lift) 78%, var(--color-n-100) 84%,
+    var(--color-sig-lift) 90%, rgb(217 31 45 / 0.45) 100%);
+  animation: feixe 5s linear infinite;
+}
+.efeito-feixe > * { border-radius: var(--radius-3xl); overflow: hidden; }
+
+@keyframes feixe { to { --feixe-angulo: 400deg; } }
+
+/* O brilho: uma faixa clara que atravessa um botão primário. */
+.efeito-brilho { position: relative; overflow: hidden; isolation: isolate; }
+.efeito-brilho::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.32) 50%, transparent 62%);
+  background-size: 260% 100%;
+  animation: brilho 3.2s linear infinite;
+}
+
+@keyframes brilho { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+
+/* A luz sob o ponteiro: o cartão lê --luz-x e --luz-y (postos pelo ponteiro,
+   em JS, na fase 2); sem ponteiro, nada aparece. */
+.efeito-luz { position: relative; isolation: isolate; }
+.efeito-luz::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at var(--luz-x, 50%) var(--luz-y, -40%), var(--luz), transparent 62%);
+  opacity: 0; transition: opacity 200ms ease;
+}
+.efeito-luz:hover::before { opacity: 1; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    MOLDURA DE TALLY — PGM × PVW
@@ -492,51 +592,53 @@ html { scrollbar-gutter: stable; }
    fundo, borda e display quando o autor pede isso de propósito.
    ══════════════════════════════════════════════════════════════════════════ */
 @layer base {
+  /* Sistema v4: teclas planas, na linguagem da Magic UI. Sem o fio de luz e
+     sem sombra: o primário é um azul cheio, o secundário um tom discreto com
+     uma linha fina, o discreto só texto. */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 9px 18px;
-    border-radius: var(--radius-xl);  /* 10px na direção D */
-    /* 14px = text-sm. Era 13px: um tamanho fora da escala em cada botão. */
+    min-height: 40px; padding: 8px 16px;
+    border-radius: var(--radius-xl);  /* 10px */
     font-size: 14px; font-weight: 600; line-height: 1.2;
-    background: var(--color-brand-deep); color: var(--color-n-100);
+    background: var(--acao); color: var(--color-n-100);
     border: 1px solid transparent;
-    /* O fio de luz na aresta de cima e a sombra de controle: é o que faz o
-       preenchimento ler como objeto, e não como retângulo pintado. */
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), var(--shadow-ctl);
     cursor: pointer;
-    /* Só filter e transform animam: compostos na GPU, sem relayout. O aperto
-       encolhe a 0.97 — o botão responde ao dedo antes de responder ao banco. */
-    transition: filter 110ms linear, background-color 110ms linear,
-                transform 160ms var(--ease-saida), box-shadow 160ms var(--ease-saida);
+    /* Só filter, cor e transform animam: compostos na GPU, sem relayout. O
+       aperto encolhe a 0.97 — o botão responde ao dedo antes do banco. */
+    transition: filter 110ms linear, background-color 120ms linear,
+                transform 160ms var(--ease-saida);
   }
-  .btn:hover:not([disabled], [aria-disabled="true"])  { filter: brightness(1.08); }
+  .btn:hover:not([disabled], [aria-disabled="true"])  { filter: brightness(1.1); }
   .btn:active:not([disabled], [aria-disabled="true"]) { filter: brightness(0.95); transform: scale(0.97); }
 
-  /* Secundário (direção D): transparente, com contorno fino em --line-ctl e
-     a tinta alta. O volume vem do hover, que sobe ao --raise. Sem sombra:
-     sobre o preto limpo, um botão tonal sombreado lia como mancha. */
-  .btn--ghost { background: transparent; color: var(--ink-hi); border-color: var(--line-ctl); box-shadow: none; }
-  .btn--ghost:hover:not([disabled], [aria-disabled="true"]) { background: var(--raise); color: var(--ink-hi); filter: none; }
+  /* Secundário: um tom discreto e uma linha fina, a tinta alta. O hover sobe
+     o tom, sem mudar o brilho. */
+  .btn--ghost { background: var(--fill); color: var(--ink-hi); border-color: var(--line); font-weight: 500; }
+  .btn--ghost:hover:not([disabled], [aria-disabled="true"]) { background: var(--fill-2); filter: none; }
 
-  /* Encerrar. O carmim é o do ar — e encerrar a transmissão É sobre o ar,
-     então aqui ele está no seu lugar. 5,02:1 com texto branco. */
-  .btn--danger { background: var(--color-sig); color: var(--color-n-100); }
+  /* Discreto: só texto, para ações de linha ("Ver todos", "Sair"). */
+  .btn--quiet { background: transparent; color: var(--ink-lo); font-weight: 500; }
+  .btn--quiet:hover:not([disabled], [aria-disabled="true"]) { background: var(--fill); color: var(--ink-hi); filter: none; }
 
-  /* Denso. O estúdio e as tabelas de faturamento não comportam 9px/18px, e
-     sem este degrau a migração pararia neles — o de sempre: a primitiva não
-     cobre o caso apertado, o caso apertado fica solto, a primitiva não pega. */
-  .btn--sm { padding: 5px 11px; font-size: 12px; border-radius: var(--radius-md); gap: 6px; }
+  /* Destrutivo: a tinta de erro sobre um tom vermelho. Cheio só no passo de
+     confirmar (`.btn--danger-solid`), que é onde o ato acontece. */
+  .btn--danger { background: var(--sig-fill); color: var(--sig-texto); font-weight: 500; }
+  .btn--danger:hover:not([disabled], [aria-disabled="true"]) { filter: brightness(1.15); }
+  /* 5,02:1 com texto branco. */
+  .btn--danger-solid { background: var(--color-sig); color: var(--color-n-100); }
 
-  /* A ação da tela. Um por tela, no máximo: o botão de entrar no estúdio no
-     painel. 16px = text-base. */
-  .btn--lg { padding: 13px 24px; font-size: 16px; gap: 10px; }
+  /* Denso: barras e linhas de painel. */
+  .btn--sm { min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: var(--radius-md); gap: 6px; }
 
-  .btn[disabled] { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; box-shadow: none; }
+  /* A ação da tela. Um por região, no máximo. */
+  .btn--lg { min-height: 44px; padding: 10px 20px; font-size: 15px; gap: 10px; border-radius: 12px; }
+
+  .btn[disabled] { opacity: 0.4; cursor: not-allowed; filter: none; transform: none; }
 
   /* Indisponível, mas ainda focável: o botão que existe para dizer por que não
-     age (o "Entrar ao vivo" do estúdio, enquanto a transmissão não existe).
-     `disabled` o tiraria do Tab, e quem usa teclado não ouviria o motivo. */
-  .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; box-shadow: none; }
+     age (o "Entrar ao vivo" sem plano ou sem canal pronto). `disabled` o
+     tiraria do Tab, e quem usa teclado não ouviria o motivo. */
+  .btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; filter: none; transform: none; }
 
   /* `Enviando…`: desabilitado E anunciado. `aria-busy` sem `disabled` deixa o
      botão clicável duas vezes; `disabled` sem `aria-busy` não conta ao leitor
@@ -792,6 +894,10 @@ html { scrollbar-gutter: stable; }
   /* O ticker parado, lido da esquerda, em vez de fora do quadro. A regra de
      cima só encurta a duração; sem nome, a animação não roda. */
   .grafico-ticker__texto { animation-name: none; position: static; padding-left: 1.4cqw; }
+  /* Efeitos do sistema v4: o feixe vira um contorno vermelho parado e o
+     brilho some; a luz sob o ponteiro aparece sem transição. */
+  .efeito-feixe { animation: none; background: var(--color-sig); }
+  .efeito-brilho::after { display: none; }
 }
 /* stylelint-enable declaration-no-important */
 
@@ -842,3 +948,7 @@ html { scrollbar-gutter: stable; }
   color: var(--sel-ink);
   border-color: var(--sel-line);
 }
+
+/* Números que correm (tempo, contagem, preço) na mono, com algarismos de
+   largura fixa: o tempo no ar não treme a cada segundo. */
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

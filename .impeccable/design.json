@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T12:30:00.000Z",
+  "generatedAt": "2026-12-20T11:13:04.113Z",
   "title": "Design System: PwStreamer",
   "extensions": {
     "colorMeta": {
@@ -420,8 +420,8 @@
     ],
     "fieldError": {
       "primitive": "ErroDeCampo (src/components/ui/ErroDeCampo.tsx); única, usada no modal de canais, em Dados de cadastro e no \"Novo webinar\"",
-      "border": "input/textarea/select[aria-invalid=\"true\"] { border-color: var(--ink-hi) } (index.css, global)",
-      "message": "CircleAlert 14px + frase text-xs em --ink-hi com text-pretty, 8px abaixo do campo, no lugar da dica, ligada por aria-describedby",
+      "border": "input/textarea/select[aria-invalid=\"true\"] { border-color: var(--sig-texto) } (index.css, global)",
+      "message": "CircleAlert 14px + frase text-xs em --sig-texto com text-pretty, 8px abaixo do campo, no lugar da dica, ligada por aria-describedby",
       "saveFailure": "Linha role=\"alert\" acima das ações: CircleAlert 16px + frase text-sm em --ink-hi com text-pretty; pode terminar com uma AcaoDeTexto sublinhada que executa a saída que nomeia; um novo envio a apaga; num diálogo, no rodapé, acima das ações (no modal de canais, acima das ações do detalhe); numa lista (Canais), sob o item",
       "purpose": "Erro de campo e falha ao salvar sem carmim.",
       "loginFailure": "A falha ao entrar (Entrar e Criar conta) usa a mesma linha da falha ao salvar: role=\"alert\", CircleAlert 16 + text-sm --ink-hi, acima do botão do Google, com a frase de FRASE_DA_FALHA_AO_ENTRAR pelo motivo (FalhaAoEntrar): \"O login com Google ainda não está ligado neste ambiente.\", \"Sem conexão agora. Confira a internet e tente de novo.\" ou \"Não deu para entrar. Tente de novo.\" (o formulário de e-mail e senha, só em desenvolvimento, usa o mesmo mapa). O botão leva a página ao Google (signInWithOAuth, redirecionamento, sem janela) e fica em loading até a página sair; antes, confere se o provedor Google está ligado. A volta com ?error= ou #error= abre Entrar com \"Não deu para entrar com o Google. Tente de novo.\" e limpa o endereço."
@@ -576,30 +576,7 @@
       "foraAteOIngest": "Mudar planos, as chaves de transmissão e o registro de auditoria: o navegador os gravava direto no banco. Voltam com o ingest, feitos pelo servidor."
     },
     "lineCtlDebt": {
-      "note": "Dívida conhecida: --line-ctl fica abaixo de 3:1 (WCAG 1.4.11). O campo se lê pelo preenchimento --well e pelo rótulo; a caixa de seleção não usa essa borda.",
-      "measured": {
-        "dark": {
-          "well": 1.96,
-          "bg": 1.85,
-          "surface": 1.72,
-          "panel": 1.55,
-          "raise": 1.38
-        },
-        "light": {
-          "well": 1.74,
-          "bg": 2.1,
-          "surface": 2.24,
-          "panel": 1.88,
-          "raise": 2.3
-        },
-        "console": {
-          "well": 2.09,
-          "bg": 1.96,
-          "surface": 1.85,
-          "panel": 1.72,
-          "raise": 1.55
-        }
-      }
+      "note": "Resolvida no sistema v4: --line-ctl subiu a n-46 no escuro e no console e a n-58 no claro, e passa 3:1 sobre --bg, --surface e --panel (o portão de contraste confere)."
     },
     "debtBaseline": {
       "hex-arbitrario-em-classe": 0,
@@ -773,7 +750,7 @@
       "name": "Botão primário (ação da tela)",
       "kind": "button",
       "refersTo": "button-primary-lg",
-      "description": "Uma ação primária por tela, nunca dois no mesmo viewport. lg: \"Entrar no estúdio\" no Painel e \"Criar conta\" no herói e no fecho do início do site (a mesma ação, nunca no mesmo viewport).",
+      "description": "Azul cheio (--acao: brand-vivo no escuro e no console, brand-deep no claro), plano, 40px (lg 44px, raio 12px). Uma ação primária por região. lg: \"Entrar no estúdio\" no Painel e \"Criar conta\" no herói e no fecho do início do site. ",
       "html": "<button class=\"ds-btn ds-btn-lg\">Entrar no estúdio <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
       "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius: 16px; font-family: Poppins, system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 1.2; background: var(--color-brand-deep, #2C5FB0); color: #FFFFFF; border: 1px solid transparent; cursor: pointer; transition: filter 110ms linear, background-color 110ms linear; } .ds-btn-lg { padding: 13px 24px; font-size: 16px; gap: 10px; min-width: 256px; } .ds-btn:hover { filter: brightness(1.1); } .ds-btn:active { filter: brightness(0.93); } .ds-btn:focus-visible { outline: 2px solid var(--color-brand-lift, #7FAAEC); outline-offset: 2px; }"
     },
@@ -781,7 +758,7 @@
       "name": "Botão fantasma",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Secundário: \"Entrar\" nas linhas de webinar (sm), atalho \"Estúdio\", \"Cancelar\" e \"Criar conta\" no cabeçalho público.",
+      "description": "Secundário (sistema v4): tom discreto --fill com linha fina --line, texto --ink-hi 500, hover --fill-2. \"Entrar\" nas linhas de webinar (sm), atalho \"Estúdio\", \"Cancelar\" e \"Criar conta\" no cabeçalho público. Há também o discreto (quiet, só texto) e o destrutivo em tom (danger) ou cheio só na confirmação (danger-solid).",
       "html": "<button class=\"ds-btn-ghost ds-btn-sm\">Entrar</button>",
       "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius: 16px; font-family: Poppins, system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 1.2; background: transparent; color: var(--ink, #D9E1EA); border: 1px solid var(--line-ctl, #3C4349); cursor: pointer; transition: background-color 110ms linear; } .ds-btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 10px; gap: 6px; } .ds-btn-ghost:hover { background: var(--raise, #282D31); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--color-brand-lift, #7FAAEC); outline-offset: 2px; }"
     },
@@ -805,7 +782,7 @@
       "name": "Campo com erro",
       "kind": "input",
       "refersTo": "input-invalid",
-      "description": "Campo de 44px; erro por ErroDeCampo: ícone + frase em tinta alta (text-pretty) e borda em --ink-hi. Nunca carmim.",
+      "description": "Campo de 44px; erro por ErroDeCampo: ícone + frase na tinta de erro (--sig-texto, text-pretty) e borda do campo na mesma tinta.",
       "html": "<div class=\"ds-field\"><label class=\"ds-field-l\" for=\"ds-chave\">Chave de transmissão</label><input id=\"ds-chave\" class=\"ds-input\" type=\"password\" placeholder=\"Cole aqui a chave de transmissão\" aria-invalid=\"true\" aria-describedby=\"ds-chave-erro\"><p id=\"ds-chave-erro\" class=\"ds-field-err\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 8v4\"/><path d=\"M12 16h.01\"/></svg><span>Falta a chave. Sem ela o canal não recebe a live.</span></p></div>",
       "css": ".ds-field { font-family: Poppins, system-ui, sans-serif; max-width: 420px; } .ds-field-l { display: block; font-size: 14px; font-weight: 500; color: var(--ink-hi, #F0F5F9); } .ds-input { display: block; width: 100%; height: 44px; margin-top: 8px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line-ctl, #3C4349); background: var(--well, #0A0B0C); color: var(--ink-hi, #F0F5F9); font: inherit; font-size: 14px; } .ds-input::placeholder { color: var(--ink-dim, #A2ACB7); } .ds-input:focus-visible { outline: 2px solid var(--color-brand-lift, #7FAAEC); outline-offset: 2px; } .ds-input[aria-invalid=\"true\"] { border-color: var(--ink-hi, #F0F5F9); } .ds-field-err { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--ink-hi, #F0F5F9); text-wrap: pretty; } .ds-field-err svg { flex-shrink: 0; margin-top: 1px; }"
     },
@@ -821,7 +798,7 @@
       "name": "Switch",
       "kind": "input",
       "refersTo": "switch-on",
-      "description": "Ligado é tinta cheia, não a marca. Ocupado (gravando a mudança): fica onde estava até a confirmação, a 45 %, com aria-busy e aria-disabled, sem perder o foco, e ignora o clique.",
+      "description": "Pílula de 48×28px: desligado com contorno --line-ctl e polegar no mesmo tom; ligado em --acao com polegar branco. Ocupado (gravando a mudança): fica onde estava até a confirmação, a 40 %, com aria-busy e aria-disabled, sem perder o foco.",
       "html": "<button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Transmitir para YouTube Principal\"><span class=\"ds-switch-knob\"></span></button>",
       "css": ".ds-switch { position: relative; display: inline-flex; align-items: center; width: 40px; height: 24px; border-radius: 9999px; border: 1px solid var(--line-ctl, #3C4349); background: var(--panel, #202429); cursor: pointer; transition: background-color 150ms ease-out; } .ds-switch-knob { position: absolute; width: 16px; height: 16px; border-radius: 9999px; background: var(--ink-lo, #BEC7D1); transform: translateX(3px); transition: transform 150ms ease-out; } .ds-switch[aria-checked=\"true\"] { background: var(--ink-hi, #F0F5F9); border-color: var(--ink-hi, #F0F5F9); } .ds-switch[aria-checked=\"true\"] .ds-switch-knob { background: var(--bg, #111315); transform: translateX(18px); } .ds-switch:focus-visible { outline: 2px solid var(--color-brand-lift, #7FAAEC); outline-offset: 2px; } .ds-switch[aria-busy=\"true\"] { opacity: 0.45; cursor: progress; }"
     },
@@ -829,7 +806,7 @@
       "name": "Caixa de seleção",
       "kind": "input",
       "refersTo": "checkbox",
-      "description": "CaixaDeSelecao: a linha rotulada inteira (44px) é o alvo; caixa de 20px/5px, desmarcada em borda --ink-dim sobre --well, marcada em tinta cheia --ink-hi com ✓ em --bg. Nunca azul.",
+      "description": "CaixaDeSelecao: a linha rotulada inteira (44px) é o alvo; caixa de 20px/6px, desmarcada em borda --line-ctl sobre --well, marcada em --acao com ✓ branco.",
       "html": "<div class=\"ds-cx-grid\"><label class=\"ds-cx\"><span class=\"ds-cx-box\"><input type=\"checkbox\" checked><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span><span class=\"ds-cx-nome\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" class=\"ds-cx-ic\"><path d=\"M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17\"/><path d=\"m10 15 5-3-5-3z\"/></svg>YouTube</span><span class=\"ds-cx-estado\">pronto</span></span></label><label class=\"ds-cx\"><span class=\"ds-cx-box\"><input type=\"checkbox\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span><span class=\"ds-cx-nome\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" class=\"ds-cx-ic\"><path d=\"M21 2H3v16h5v4l4-4h5l4-4V2zm-10 9V7m5 4V7\"/></svg>Twitch</span><span class=\"ds-cx-estado\">não conectado</span></span></label></div>",
       "css": ".ds-cx-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; max-width: 400px; font-family: Poppins, system-ui, sans-serif; } .ds-cx { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; } .ds-cx-box { position: relative; display: inline-flex; width: 20px; height: 20px; flex-shrink: 0; } .ds-cx-box input { appearance: none; margin: 0; width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--ink-dim, #A2ACB7); background: var(--well, #0A0B0C); cursor: pointer; transition: background-color 150ms, border-color 150ms; } .ds-cx-box input:checked { background: var(--ink-hi, #F0F5F9); border-color: var(--ink-hi, #F0F5F9); } .ds-cx-box input:focus-visible { outline: 2px solid var(--color-brand-lift, #7FAAEC); outline-offset: 2px; } .ds-cx-box svg { position: absolute; inset: 0; margin: auto; color: var(--bg, #111315); opacity: 0; pointer-events: none; } .ds-cx-box input:checked + svg { opacity: 1; } .ds-cx-nome { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-hi, #F0F5F9); } .ds-cx-ic { color: var(--ink-lo, #BEC7D1); flex-shrink: 0; } .ds-cx-estado { display: block; font-size: 12px; line-height: 1.33; color: var(--ink-lo, #BEC7D1); }"
     },
@@ -837,7 +814,7 @@
       "name": "Segmentado",
       "kind": "input",
       "refersTo": "segmented-active",
-      "description": "Poucas opções exclusivas; a ativa sobe um degrau na rampa.",
+      "description": "Poucas opções exclusivas: calha de 10px em --fill; a escolhida é um tom azul (--sel) com contorno --sel-line.",
       "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Tema\"><button aria-pressed=\"true\">Escuro</button><button aria-pressed=\"false\">Claro</button></div>",
       "css": ".ds-seg { display: inline-flex; padding: 2px; border-radius: 16px; border: 1px solid var(--line-ctl, #3C4349); } .ds-seg button { padding: 6px 12px; border-radius: 10px; border: 0; background: transparent; color: var(--ink-lo, #BEC7D1); font-family: Poppins, system-ui, sans-serif; font-size: 14px; cursor: pointer; transition: color 150ms, background-color 150ms; } .ds-seg button:hover { color: var(--ink-hi, #F0F5F9); } .ds-seg button[aria-pressed=\"true\"] { background: var(--raise, #282D31); color: var(--ink-hi, #F0F5F9); } .ds-seg button:focus-visible { outline: 2px solid var(--color-brand-lift, #7FAAEC); outline-offset: 2px; }"
     },
@@ -1016,7 +993,7 @@
   ],
   "narrative": {
     "northStar": "O Lançador",
-    "overview": "Direção D, \"Preto limpo\" (dezembro de 2026): a rampa azul-marinho virou um preto neutro na mesma luminância, os papéis desceram um degrau, a seleção é branca e neutra, a marca como tinta mora em --acento, os raios ficaram mais retos (controles 10px, campos e menus 12px, diálogos 16px) e a casca ganhou o brilho de canto; o estúdio usa os mesmos papéis da casca escura. A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é \"Entrar no estúdio\". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Poppins e em quatro tamanhos. A estrutura é feita de linhas de 1px.\n\nA cor é escassa de propósito. O azul da marca preenche só o botão da ação da tela, e o vermelho do tally pertence ao ar (e, como texto, às ações que apagam algo). Todo o resto, inclusive os estados \"ligado\", \"selecionado\" e \"atual\", sobe ou desce na rampa neutra. O estado é dito por ícone e palavra, e não por matiz. A rampa foi gerada com luminância casada contra o cinza neutro, e por isso o marinho não custa contraste.\n\nO site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é \"Começar grátis\" (criar a conta), e o produto aparece funcionando, em demonstrações da interface com dados de exemplo que dizem ser demonstração (Vitrine do início).\n\nA densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo ([data-surface=\"console\"]), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies e as linhas dele vão num marinho próprio (nv-*), mais escuro que a rampa e com um tom discreto de azul, para o console ler como a sala escura do produto e não como grafite; o palco continua preto.\n\nO estúdio é uma mesa de corte para montar e ensaiar o programa, na geometria dos consoles de referência: o programa grande com os controles da captura logo abaixo, o preview sob eles com as cenas em ícones, o Corte e a Fusão na caixa do próximo corte, e o chat e as ferramentas à direita. Escolher uma cena a leva ao preview; \"Corte\" ou \"Fusão\" leva o preview ao programa. Convidados entram por um link de sala, como numa chamada, e vão ao ar pela cena Grade. O ar existe: \"Entrar ao vivo\" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o estúdio ganha cor, o carmim do tally no programa, do selo \"Ao vivo\" e de \"Encerrar transmissão\" (Regra do Ar). Fora do ar, nenhuma cor, e a bandeja diz em palavras que nada está sendo transmitido. O relatório e a telemetria ficam para depois; a gravação é local, um arquivo baixado neste computador.",
+    "overview": "Sistema v4 (dezembro de 2026, sobre a direção D): teclas planas na linguagem da Magic UI (primário azul cheio em --acao, secundário em tom --fill com linha fina, discreto só texto), cantos de 10/14/16/20px, IBM Plex Sans e Mono, e cor de função: azul para a ação e o escolhido (--sel em tom azul com contorno --sel-line), verde para o pronto (--ok), âmbar para a pendência (--aviso), vermelho para o ar, a gravação, o destrutivo e o erro de campo, sempre com forma e palavra. Contornos de controle a 3:1. A casca troca o brilho de canto por uma trama de pontos; três efeitos com função (feixe no palco no ar, brilho em \"Entrar ao vivo\", luz sob o ponteiro nos cartões) param com movimento reduzido. Direção D, \"Preto limpo\" (dezembro de 2026): a rampa azul-marinho virou um preto neutro na mesma luminância, os papéis desceram um degrau, a seleção é branca e neutra, a marca como tinta mora em --acento, os raios ficaram mais retos (controles 10px, campos e menus 12px, diálogos 16px) e a casca ganhou o brilho de canto; o estúdio usa os mesmos papéis da casca escura. A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é \"Entrar no estúdio\". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Poppins e em quatro tamanhos. A estrutura é feita de linhas de 1px.\n\nA cor é escassa de propósito. O azul da marca preenche só o botão da ação da tela, e o vermelho do tally pertence ao ar (e, como texto, às ações que apagam algo). Todo o resto, inclusive os estados \"ligado\", \"selecionado\" e \"atual\", sobe ou desce na rampa neutra. O estado é dito por ícone e palavra, e não por matiz. A rampa foi gerada com luminância casada contra o cinza neutro, e por isso o marinho não custa contraste.\n\nO site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é \"Começar grátis\" (criar a conta), e o produto aparece funcionando, em demonstrações da interface com dados de exemplo que dizem ser demonstração (Vitrine do início).\n\nA densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo ([data-surface=\"console\"]), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies e as linhas dele vão num marinho próprio (nv-*), mais escuro que a rampa e com um tom discreto de azul, para o console ler como a sala escura do produto e não como grafite; o palco continua preto.\n\nO estúdio é uma mesa de corte para montar e ensaiar o programa, na geometria dos consoles de referência: o programa grande com os controles da captura logo abaixo, o preview sob eles com as cenas em ícones, o Corte e a Fusão na caixa do próximo corte, e o chat e as ferramentas à direita. Escolher uma cena a leva ao preview; \"Corte\" ou \"Fusão\" leva o preview ao programa. Convidados entram por um link de sala, como numa chamada, e vão ao ar pela cena Grade. O ar existe: \"Entrar ao vivo\" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o estúdio ganha cor, o carmim do tally no programa, do selo \"Ao vivo\" e de \"Encerrar transmissão\" (Regra do Ar). Fora do ar, nenhuma cor, e a bandeja diz em palavras que nada está sendo transmitido. O relatório e a telemetria ficam para depois; a gravação é local, um arquivo baixado neste computador.",
     "keyCharacteristics": [
       "Uma ação colorida por tela; o resto em tinta neutra.",
       "Vermelho = ar. Não entra em gráfico, em alerta, em erro de campo nem em decoração.",
@@ -1030,12 +1007,12 @@
     "rules": [
       {
         "name": "Regra da Voz Única",
-        "body": "Numa tela da casca, só o botão da ação da tela tem cor. Ligado, selecionado, atual e pronto são ditos pela rampa (--ink-hi, --raise), nunca pelo azul. Switch ligado e caixa marcada são tinta cheia; segmento ativo e linha escolhida sobem um degrau; destino atual ganha um traço de 2px em --ink-hi. No console, a Voz Única tem duas vozes além do carmim do ar, da mais rara à mais comum: carmim = o ar; a marca = a ação da tela (\"Entrar ao vivo\" em brand-deep) e o que está ESCOLHIDO (fundo --sel, tinta --sel-ink: a cena no ar, a ferramenta aberta, o convidado no palco, o controle ligado); a rampa = tudo o mais. Exceção deliberada à casca: o console é uma superfície densa de operação, e \"qual é o atual\" precisa ser achado de relance.",
+        "body": "Sistema v4: cor de função, no lugar da voz única neutra. Azul é a ação da tela (--acao, um primário por região) e o que está ESCOLHIDO (--sel, tom azul, com contorno --sel-line). Verde é o pronto e a entrada viva (--ok, --ok-fill). Âmbar é a pendência (--aviso, --aviso-fill). Vermelho é o ar, a gravação e o destrutivo (Regra do Ar). Tudo o mais fica na rampa. Cada estado leva também uma forma (● ◐ ▲ ✕ ■ ○) e uma palavra: a cor nunca fala sozinha.",
         "section": "colors"
       },
       {
         "name": "Regra do Ar",
-        "body": "O carmim é o sinal de \"no ar\". Fora do ar, aparece só onde algo é apagado ou encerrado. Não entra em pendência, em aviso, em erro de campo, em gráfico nem em ícone de marca. Uma pendência de canal (\"sem chave\") fica na tinta do nome, com ícone de alerta. No estúdio, o vermelho é só do ar: a moldura do programa, o selo \"Ao vivo\" e \"Encerrar transmissão\", e só com um canal de fato recebendo a live; o medidor de áudio perto do limite sobe para --ink-hi, não fica vermelho.",
+        "body": "O carmim é o sinal de \"no ar\" e da gravação. Fora disso, aparece no destrutivo (em tom, --sig-fill com --sig-texto; cheio só no passo de confirmar) e no erro de campo, sempre com glifo e frase. Não entra em pendência (que é âmbar), em gráfico nem em ícone de marca.",
         "section": "colors"
       },
       {
@@ -1045,7 +1022,7 @@
       },
       {
         "name": "Regra do Erro em Tinta Alta",
-        "body": "O que precisa de atenção (pendência, erro de campo, texto não salvo, falha ao salvar) sobe para --ink-hi e ganha um ícone; o que está em ordem fica em --ink-lo. A diferença é de degrau na rampa, nunca de matiz.",
+        "body": "Sistema v4: o erro de campo fica na tinta de erro (--sig-texto) com ícone e frase, e a borda do campo inválido também. A pendência é âmbar (--aviso) com ▲. O que está em ordem fica em --ink-lo. A cor nunca vem sem o ícone e a frase.",
         "section": "colors"
       },
       {
@@ -1080,7 +1057,7 @@
       },
       {
         "name": "Regra do Chão Plano",
-        "body": "Nada em repouso na página tem sombra. Sombra só em camada que flutua (menu, diálogo, aviso). O console segue a mesma regra: a barra, as colunas, a mesa e a bandeja se separam por linhas de 1px, e o único flutuante é o menu dos aparelhos.",
+        "body": "Nada em repouso tem sombra, e no sistema v4 os botões também não (sem o fio de luz). Sombra só em camada que flutua: menu, diálogo, aviso e, no estúdio, o dock dos controles.",
         "section": "elevation"
       },
       {

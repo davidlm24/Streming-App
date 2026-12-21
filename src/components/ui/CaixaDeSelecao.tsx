@@ -26,13 +26,13 @@ export function CaixaDeSelecao({ children, className = '', ...props }: CaixaDeSe
         <input
           type="checkbox"
           {...props}
-          className="peer size-5 cursor-pointer appearance-none rounded-[5px] border border-[var(--ink-dim)] bg-[var(--well)] transition-colors duration-150 checked:border-[var(--ink-hi)] checked:bg-[var(--ink-hi)] disabled:cursor-not-allowed disabled:opacity-45"
+          className="peer size-5 cursor-pointer appearance-none rounded-md border border-[var(--line-ctl)] bg-[var(--well)] transition-colors duration-150 checked:border-[var(--acao)] checked:bg-[var(--acao)] disabled:cursor-not-allowed disabled:opacity-40"
         />
         <Check
           size={14}
           strokeWidth={3}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 m-auto text-[var(--bg)] opacity-0 peer-checked:opacity-100"
+          className="pointer-events-none absolute inset-0 m-auto text-[var(--color-n-100)] opacity-0 peer-checked:opacity-100"
         />
       </span>
       {children}
