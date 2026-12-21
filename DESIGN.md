@@ -595,6 +595,13 @@ A pilha no canto de baixo (`fixed bottom-4`, `--shadow-float`), numa região `ro
 - **Webinars:** a frase do cabeçalho é "Cada webinar guarda o horário, os canais e o roteiro de uma live." Vazia, a lista diz "Nenhum webinar agendado. Agende um para guardar o horário, os canais e o roteiro da próxima live."
 - **Painel sem live agendada:** "Nenhuma live agendada", com "Entre no estúdio para preparar a live agora, ou agende o próximo webinar." ("agende o próximo webinar" é a ação de texto sublinhada que abre o "Novo webinar").
 
+### Painel (sistema v4)
+Cartões em vez de colunas com linhas. Na coluna maior (8 de 12, a partir de `lg`), o cartão da próxima live e, embaixo, "Quem recebe esta live"; na menor, "Antes de entrar no ar" e a Agenda. No celular, uma coluna só, nessa ordem. Cada cartão (`Cartao` em `Dashboard.tsx`) tem 16px de raio, linha `--line`, fundo `--surface` (branco sobre a página cinza no tema claro), o título em `text-base` 600 dentro dele e, à direita do título, a situação numa `Pilula`:
+- **Próxima live:** o único display da tela (o `h1` "Painel" segue só para leitor de tela), a contagem ("Começa em 3 h", até 24 horas antes) numa pílula azul, e a ação da tela, "Preparar no estúdio". Tem a luz sob o ponteiro (`.efeito-luz`; com movimento reduzido ela fica parada no alto).
+- **Quem recebe:** "● Como planejado" ou "● N canais prontos" em verde, "▲ Diferente do plano" em âmbar, "✕ Ninguém recebe" em vermelho, "○ Nenhum canal" neutro. Cada canal que recebe leva "● Recebe" ou "▲ Recebe · fora do plano"; o que falta diz o motivo em âmbar, com o conserto ao lado. "Conectar canal" mora no pé do cartão, junto da frase que resume a diferença.
+- **Antes de entrar no ar:** "● Tudo pronto" ou "▲ N pendências"; cada linha leva ✓ verde ou ⓘ âmbar e a frase de `lib/prontidao`.
+- Antes de a lista de webinars responder, nenhum cartão afirma nada: sem pílula e sem linhas.
+
 ### Linha de prontidão (assinatura do Painel)
 É a resposta a "para onde a live vai". O título "Canais" traz a contagem honesta ("1 de 3 prontos", que cobre exatamente os chips mostrados). Seguem os chips dos canais ligados e as pendências da próxima live (plataforma anunciada mas desligada ou não conectada). À direita, "N outros desligados" e "+ Conectar canal" como ações de texto. O estado de cada canal vem de uma regra só, `src/lib/canais.ts` (`pronto` | `incompleto` | `desligado`), lida pelo Painel, pela página de Canais e pelo modal de canais.
 
