@@ -4,6 +4,7 @@ import { subscribeUserProfiles, type PerfilDeCliente } from '../lib/dadosDaConta
 import { getPlan, type PlanId } from '../lib/plans';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { CabecalhoDePagina, Pagina, SecaoDePagina } from './ui/Pagina';
+import { Pilula, type TomDaPilula } from './ui/Pilula';
 
 interface SuperAdminPanelProps {
   onBack: () => void;
@@ -36,6 +37,13 @@ function situacaoDoTeste(plano: string, fimDoTeste?: string, agora = new Date())
     ...(fim.getFullYear() !== agora.getFullYear() ? { year: 'numeric' as const } : {}),
   });
   return fim.getTime() > agora.getTime() ? `teste até ${dia}` : `teste encerrado em ${dia}`;
+}
+
+/** O tom da pílula do plano de um cliente: pago em verde, teste em curso neutro, teste encerrado em âmbar. */
+function tomDoPlano(plano: string, fimDoTeste?: string, agora = new Date()): { tom: TomDaPilula; sinal: string } {
+  if (plano !== 'Free Trial') return { tom: 'ok', sinal: '●' };
+  const fim = fimDoTeste ? new Date(fimDoTeste).getTime() : NaN;
+  return !Number.isNaN(fim) && fim <= agora.getTime() ? { tom: 'aviso', sinal: '▲' } : { tom: 'neutro', sinal: '●' };
 }
 
 type EstadoDaLista = 'carregando' | 'ok' | 'sem-conexao' | 'sem-login' | 'recusado';
@@ -108,6 +116,7 @@ export function SuperAdminPanel({ onBack, onSair, user }: SuperAdminPanelProps) 
       <SecaoDePagina
         id="admin-clientes"
         titulo="Clientes"
+        cartao
         contagem={estado === 'ok' && clientes.length > 0 && `${clientes.length} ${clientes.length === 1 ? 'cadastrado' : 'cadastrados'}`}
         acao={
           // A busca só existe com a lista aberta: sobre uma frase de falha, ela ficava pendurada
@@ -134,7 +143,7 @@ export function SuperAdminPanel({ onBack, onSair, user }: SuperAdminPanelProps) 
           {termo && estado === 'ok' ? (encontrados.length === 0 ? 'Nenhum cliente com esse nome ou e-mail.' : encontrados.length === 1 ? '1 encontrado' : `${encontrados.length} encontrados`) : ''}
         </p>
         {frase ? (
-          <p className="mt-4 max-w-prose text-pretty text-sm text-[var(--ink-lo)]" role={estado === 'ok' ? undefined : 'status'}>
+          <p className="max-w-prose py-4 text-pretty text-sm text-[var(--ink-lo)]" role={estado === 'ok' ? undefined : 'status'}>
             {frase}
             {estado === 'sem-login' && (
               <>
@@ -146,7 +155,7 @@ export function SuperAdminPanel({ onBack, onSair, user }: SuperAdminPanelProps) 
             )}
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+          <ul className="mt-2 divide-y divide-[var(--line)]">
             {encontrados.map((cliente) => {
               const teste = situacaoDoTeste(cliente.plan, cliente.trialEndsAt);
               return (
@@ -155,9 +164,10 @@ export function SuperAdminPanel({ onBack, onSair, user }: SuperAdminPanelProps) 
                     <p className="truncate text-sm font-medium text-[var(--ink-hi)]">{cliente.name || cliente.email}</p>
                     {cliente.name && <p className="mt-1 truncate text-xs text-[var(--ink-lo)]">{cliente.email}</p>}
                   </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-sm text-[var(--ink)]">{getPlan(cliente.plan as PlanId)?.name ?? cliente.plan}</p>
-                    {teste && <p className="mt-1 text-xs text-[var(--ink-lo)]">{teste}</p>}
+                  {/* O plano numa pílula (sinal e palavra), a data do teste embaixo */}
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <Pilula {...tomDoPlano(cliente.plan, cliente.trialEndsAt)}>{getPlan(cliente.plan as PlanId)?.name ?? cliente.plan}</Pilula>
+                    {teste && <p className="text-xs text-[var(--ink-lo)]">{teste}</p>}
                   </div>
                 </li>
               );

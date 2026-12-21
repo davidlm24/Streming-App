@@ -49,16 +49,33 @@ const Indisponivel = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-/** O tempo gravado até agora, ao lado do controle (mono, como toda leitura), e "sem som" quando for o caso. */
-function TempoDeGravacao({ inicioEm, semSom }: { inicioEm: number; semSom: boolean }) {
+/**
+ * O tempo gravado até agora (mono, como toda leitura), e "sem som" quando for
+ * o caso. A partir de 1280px fica ao lado do controle; abaixo disso vira um
+ * selo sobre o ladrilho, para o dock não ganhar uma segunda fileira (e o palco
+ * não encolher) no instante em que a gravação começa.
+ */
+function TempoDeGravacao({ inicioEm, semSom, selo = false }: { inicioEm: number; semSom: boolean; selo?: boolean }) {
   const [agora, setAgora] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setAgora(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
+  const tempo = formatarTempo(Math.floor((agora - inicioEm) / 1000));
+  if (selo) {
+    return (
+      <span
+        className={`pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line)] bg-[var(--raise)] px-1.5 font-mono text-xs leading-4 tabular-nums xl:hidden ${semSom ? 'text-[var(--aviso)]' : 'text-[var(--ink-hi)]'}`}
+      >
+        {semSom && <span aria-hidden="true">▲ </span>}
+        {tempo}
+        {semSom && <span className="sr-only">, sem som</span>}
+      </span>
+    );
+  }
   return (
-    <span className="mt-3.5 self-start whitespace-nowrap text-sm text-[var(--ink-hi)] max-sm:hidden">
-      <span className="font-mono tabular-nums">{formatarTempo(Math.floor((agora - inicioEm) / 1000))}</span>
+    <span className="mt-3.5 self-start whitespace-nowrap text-sm text-[var(--ink-hi)] max-xl:hidden">
+      <span className="font-mono tabular-nums">{tempo}</span>
       {semSom && <span className="text-xs text-[var(--aviso)]"> · sem&nbsp;som</span>}
     </span>
   );
@@ -91,7 +108,7 @@ const Divisor = () => <span aria-hidden="true" className="mx-1 h-10 w-px self-ce
 /** O controle com a escolha do aparelho encostada à direita, quando há mais de um. */
 function ComMenu({ children, rotulo, itens }: { children: ReactNode; rotulo: string; itens: ItemDeMenu[] }) {
   return (
-    <div className="flex items-start max-sm:min-w-0 max-sm:flex-1">
+    <div className="flex items-start max-sm:justify-center">
       {children}
       {itens.length > 1 && (
         <Menu
@@ -100,7 +117,7 @@ function ComMenu({ children, rotulo, itens }: { children: ReactNode; rotulo: str
           gatilho={<ChevronDown size={14} aria-hidden="true" />}
           lado="cima"
           alinhar="esquerda"
-          classeDoGatilho="-ml-2 mt-0.5 inline-flex h-12 w-6 items-center justify-center rounded-r-2xl text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--fill-2)] hover:text-[var(--ink-hi)] cursor-pointer max-sm:hidden"
+          classeDoGatilho="-ml-2 mt-0.5 inline-flex h-12 w-6 items-center justify-center rounded-r-2xl text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--fill-2)] hover:text-[var(--ink-hi)] cursor-pointer"
         />
       )}
     </div>
@@ -172,7 +189,7 @@ export function BandejaDoEstudio({
     <div
       role="group"
       aria-label="Captura e gravação"
-      className="flex max-w-full items-start gap-2.5 rounded-[var(--radius-4xl)] border border-[var(--line)] bg-[var(--raise)] px-4 pb-2.5 pt-3 shadow-[var(--shadow-float)] max-sm:w-full max-sm:gap-0 max-sm:px-1.5"
+      className="flex max-w-full flex-wrap items-start justify-center gap-x-1 gap-y-3 rounded-[var(--radius-4xl)] border border-[var(--line)] bg-[var(--raise)] px-3 pb-2.5 pt-3 shadow-[var(--shadow-float)] xl:gap-x-2.5 xl:px-4 max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-0 max-sm:px-1.5"
     >
       {microfoneIndisponivel ? (
         // Sem trilha, não há o que ligar: o controle diz que falta e leva ao conserto
@@ -195,11 +212,10 @@ export function BandejaDoEstudio({
             onClick={onAlternarMicrofone}
             icone={mudo ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
             ladrilhoClassName={juntoDoMenu(itensDoMicrofone)}
-            className="max-sm:w-auto max-sm:flex-1"
           />
         </ComMenu>
       )}
-      {/* O medidor fica para telas com chão: no celular não há largura para ele */}
+      {/* O medidor fica para telas com chão: no celular não há largura para ele, e abaixo de 1280px ele encolhe */}
       <span className="mt-4 hidden self-start sm:block">
         <MedidorDeAudio key={versaoDoAudio} stream={stream} mudo={mudo} />
       </span>
@@ -224,7 +240,6 @@ export function BandejaDoEstudio({
             onClick={onAlternarCamera}
             icone={cameraDesligada ? <CameraOff size={18} aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}
             ladrilhoClassName={juntoDoMenu(itensDaCamera)}
-            className="max-sm:w-auto max-sm:flex-1"
           />
         </ComMenu>
       )}
@@ -247,18 +262,20 @@ export function BandejaDoEstudio({
 
       {/* Gravar é real: o programa composto vira um .webm baixado. O tempo ao
           lado diz que anda; o estado está na cor, no ícone e na palavra. */}
-      <ControleDoDock
-        tom={gravando ? 'gravando' : 'neutro'}
-        pressionado={gravando}
-        rotulo={gravando ? 'Gravando' : 'Gravar'}
-        detalhe={gravando ? 'clique para parar a gravação' : 'o programa num arquivo .webm, neste computador'}
-        title={gravando ? 'Parar a gravação' : 'Gravar o programa num arquivo .webm, neste computador'}
-        onClick={onAlternarGravacao}
-        icone={gravando ? <Square size={16} fill="currentColor" aria-hidden="true" /> : <Circle size={18} aria-hidden="true" />}
-        className="max-sm:w-auto max-sm:flex-1"
-      />
+      <span className="relative flex self-start max-sm:justify-self-center">
+        <ControleDoDock
+          tom={gravando ? 'gravando' : 'neutro'}
+          pressionado={gravando}
+          rotulo={gravando ? 'Gravando' : 'Gravar'}
+          detalhe={gravando ? 'clique para parar a gravação' : 'o programa num arquivo .webm, neste computador'}
+          title={gravando ? 'Parar a gravação' : 'Gravar o programa num arquivo .webm, neste computador'}
+          onClick={onAlternarGravacao}
+          icone={gravando ? <Square size={16} fill="currentColor" aria-hidden="true" /> : <Circle size={18} aria-hidden="true" />}
+        />
+        {gravando && inicioDaGravacao !== null && <TempoDeGravacao inicioEm={inicioDaGravacao} semSom={gravandoSemSom} selo />}
+      </span>
       {gravando && inicioDaGravacao !== null && <TempoDeGravacao inicioEm={inicioDaGravacao} semSom={gravandoSemSom} />}
-      {/* As guias ajudam a enquadrar num monitor grande; no celular o dock fica com o que se usa ao vivo */}
+      {/* As guias ajudam a enquadrar; no celular também, numa segunda fileira do dock */}
       <ControleDoDock
         tom={mostrarGuias ? 'escolhido' : 'neutro'}
         pressionado={mostrarGuias}
@@ -266,7 +283,7 @@ export function BandejaDoEstudio({
         title={mostrarGuias ? 'Esconder as guias de enquadramento' : 'Mostrar as guias de enquadramento'}
         onClick={onAlternarGuias}
         icone={<Grid3x3 size={18} aria-hidden="true" />}
-        className="max-sm:hidden"
+        className="max-sm:w-auto"
       />
 
       <Divisor />

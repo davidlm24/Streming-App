@@ -22,7 +22,7 @@ export function LegalModal({ isOpen, type, onClose }: LegalModalProps) {
       footer={
         <button
           onClick={onClose}
-          className="px-5 py-2 bg-[var(--raise)] hover:bg-[var(--panel)] text-[var(--ink-hi)] rounded-xl text-xs font-bold active:scale-95 transition-colors cursor-pointer"
+          className="px-5 py-2 bg-[var(--fill)] hover:bg-[var(--fill-2)] text-[var(--ink-hi)] rounded-xl text-xs font-bold active:scale-95 transition-colors cursor-pointer"
         >
           Fechar documento
         </button>

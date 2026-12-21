@@ -5,6 +5,7 @@ import { useFocoNaLista } from './ui/Menu';
 import { CabecalhoDePagina, Pagina } from './ui/Pagina';
 import { WebinarLinha, type WebinarResumo } from './WebinarLista';
 import { contagem, organizarAgenda } from '../lib/agenda';
+import { useAgora } from '../lib/useAgora';
 import type { SituacaoDosWebinars } from '../lib/dadosDaConta';
 import { AvisoDeCopiaDosWebinars, FalhaAoCarregarWebinars } from './FalhaDosWebinars';
 
@@ -28,9 +29,11 @@ export function WebinarsPagina({ webinars, situacao, onTentarDeNovo, onAgendar, 
   const carregado = situacao.fonte !== 'nenhuma';
   // Próximas (a mais cedo primeiro), sem data (texto antigo, sem palpite) e anteriores (a mais recente
   // primeiro), numa lista só: o foco volta à linha vizinha quando um webinar sai, e o título de cada grupo é uma linha
-  const agenda = organizarAgenda(webinars);
+  // A hora relida a cada minuto: sem ela a contagem ficava parada no valor da abertura da página
+  const agora = useAgora();
+  const agenda = organizarAgenda(webinars, agora);
   // A contagem só da próxima live com horário: "Começa em 2 h" (ou "Começou há 12 min", dentro da janela)
-  const falta = agenda.proxima && !agenda.proximaSemData ? contagem(agenda.proxima.startsAt) : null;
+  const falta = agenda.proxima && !agenda.proximaSemData ? contagem(agenda.proxima.startsAt, agora) : null;
   const grupos = [
     { id: 'proximos', titulo: 'Próximos', itens: agenda.proxima && !agenda.proximaSemData ? [agenda.proxima, ...agenda.proximos] : agenda.proximos },
     { id: 'sem-data', titulo: 'Sem data confirmada', itens: agenda.proxima && agenda.proximaSemData ? [agenda.proxima, ...agenda.semData] : agenda.semData },
