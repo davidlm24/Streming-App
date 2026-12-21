@@ -4,6 +4,7 @@ import type { Destination } from '../types';
 import { estadoDoCanal, nomeDaPlataforma, plataformaPeloNome } from '../lib/canais';
 import { rotuloDoHorario } from '../lib/horario';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
+import { useAgora } from '../lib/useAgora';
 import type { SituacaoDosWebinars } from '../lib/dadosDaConta';
 import { linhaDaTransmissao, linhaDosAparelhos, type AparelhosPresentes, type PermissaoDosAparelhos } from '../lib/prontidao';
 import { fraseDaDivergencia, fraseDaFalta, resumoDosDestinos, type Faltando } from '../lib/destinos';
@@ -35,24 +36,6 @@ interface DashboardProps {
   onEditarCanal: (id: string) => void;
   onVerCanais: () => void;
   onVerWebinars: () => void;
-}
-
-/** O relógio da tela: relê a cada minuto e quando a aba volta, para a próxima live não ficar velha. */
-function useAgora(): number {
-  const [agora, setAgora] = useState(() => Date.now());
-  useEffect(() => {
-    const atualizar = () => setAgora(Date.now());
-    const id = window.setInterval(atualizar, 60_000);
-    const aoVoltar = () => {
-      if (document.visibilityState === 'visible') atualizar();
-    };
-    document.addEventListener('visibilitychange', aoVoltar);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener('visibilitychange', aoVoltar);
-    };
-  }, []);
-  return agora;
 }
 
 /**

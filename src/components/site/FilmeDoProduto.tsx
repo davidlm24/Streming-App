@@ -81,7 +81,7 @@ export function FilmeDoProduto() {
               <button
                 type="button"
                 onClick={() => pular(c.inicio)}
-                className="flex w-full flex-col gap-0.5 rounded-lg p-2 text-left text-sm text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--panel)] hover:text-[var(--ink-hi)] cursor-pointer"
+                className="flex w-full flex-col gap-0.5 rounded-lg p-2 text-left text-sm text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--fill)] hover:text-[var(--ink-hi)] cursor-pointer"
               >
                 <span className="font-mono text-xs tabular-nums">{tempo(c.inicio)}</span>
                 {c.legenda}
