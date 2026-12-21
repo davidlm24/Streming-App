@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { PLANS, descontoAnual, formatPrice, type Plan, type PlanId } from '../lib/plans';
 import { LinhaDeAcao } from './ui/LinhaDeAcao';
+import { Pilula } from './ui/Pilula';
 import { Segmentado } from './ui/Segmentado';
 
 export type Periodo = 'mensal' | 'anual';
@@ -96,7 +97,18 @@ export function ListaDePlanos({
               tipo="expandir"
               expandido={expandido}
               controla={idDaLista}
-              titulo={atual ? `${plano.name} · seu plano` : plano.name}
+              titulo={
+                atual ? (
+                  <>
+                    {plano.name}
+                    <Pilula tom="escolhido" sinal="●">
+                      Seu plano
+                    </Pilula>
+                  </>
+                ) : (
+                  plano.name
+                )
+              }
               descricao={limitesDoPlano(plano)}
               lateral={<Preco plano={plano} periodo={periodo} />}
               onClick={() => setAberto(expandido ? null : plano.id)}
@@ -105,7 +117,7 @@ export function ListaDePlanos({
               <ul id={idDaLista} className="space-y-2 pb-5">
                 {plano.features.map((item) => (
                   <li key={item} className="flex items-start gap-2 text-sm text-[var(--ink)]">
-                    <Check size={14} aria-hidden="true" className="mt-1 shrink-0 text-[var(--ink-lo)]" />
+                    <Check size={14} aria-hidden="true" className="mt-1 shrink-0 text-[var(--ok)]" />
                     <span>{item}</span>
                   </li>
                 ))}

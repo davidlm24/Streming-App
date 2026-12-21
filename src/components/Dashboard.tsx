@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { Check, CircleAlert, Plus } from 'lucide-react';
 import type { Destination } from '../types';
 import { estadoDoCanal, nomeDaPlataforma, plataformaPeloNome } from '../lib/canais';
 import { rotuloDoHorario } from '../lib/horario';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
+import { useAgora } from '../lib/useAgora';
 import type { SituacaoDosWebinars } from '../lib/dadosDaConta';
 import { linhaDaTransmissao, linhaDosAparelhos, type AparelhosPresentes, type PermissaoDosAparelhos } from '../lib/prontidao';
 import { fraseDaDivergencia, fraseDaFalta, resumoDosDestinos, type Faltando } from '../lib/destinos';
@@ -12,6 +13,7 @@ import { AvisoDeCopiaDosWebinars, FalhaAoCarregarWebinars } from './FalhaDosWebi
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 import { Menu } from './ui/Menu';
+import { Pilula } from './ui/Pilula';
 import { PlataformaIcone } from './ui/PlataformaIcone';
 import { Horario, type WebinarResumo } from './WebinarLista';
 
@@ -36,28 +38,53 @@ interface DashboardProps {
   onVerWebinars: () => void;
 }
 
-/** O relógio da tela: relê a cada minuto e quando a aba volta, para a próxima live não ficar velha. */
-function useAgora(): number {
-  const [agora, setAgora] = useState(() => Date.now());
-  useEffect(() => {
-    const atualizar = () => setAgora(Date.now());
-    const id = window.setInterval(atualizar, 60_000);
-    const aoVoltar = () => {
-      if (document.visibilityState === 'visible') atualizar();
-    };
-    document.addEventListener('visibilitychange', aoVoltar);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener('visibilitychange', aoVoltar);
-    };
-  }, []);
-  return agora;
+/**
+ * Um cartão do painel (sistema v4): canto de 16px, linha fina, o título
+ * dentro e, à direita dele, a situação numa pílula.
+ */
+function Cartao({
+  id,
+  titulo,
+  situacao,
+  acao,
+  children,
+}: {
+  id: string;
+  titulo: string;
+  situacao?: ReactNode;
+  acao?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex min-w-0 flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface)]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pb-2.5 pt-4">
+        <h2 id={id} className="text-base font-semibold text-[var(--ink-hi)]">{titulo}</h2>
+        {(situacao || acao) && (
+          <div className="ml-auto flex items-center gap-3">
+            {situacao}
+            {acao}
+          </div>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const LINHA = 'flex min-h-12 items-center gap-3 border-t border-[var(--line)] px-5 py-2.5 first:border-t-0';
+
+/** A luz sob o ponteiro (.efeito-luz) segue o cursor; com movimento reduzido, fica parada no alto. */
+function moverALuz(e: PointerEvent<HTMLElement>) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--luz-x', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--luz-y', `${e.clientY - r.top}px`);
 }
 
 /**
- * O painel (direção D): a próxima live em cima, com a ação da tela, e embaixo
- * três colunas de estado. O que falta antes de entrar no ar, quem de fato
- * recebe esta live comparado com o que ela planejou, e a agenda.
+ * O painel (sistema v4): a próxima live num cartão com a ação da tela e,
+ * em volta, três cartões de estado. Quem de fato recebe esta live comparado
+ * com o que ela planejou, o que falta antes de entrar no ar, e a agenda.
  *
  * Abrir o estúdio não começa a transmissão: entrar ao vivo é uma decisão do
  * estúdio, depois de conferir. Por isso a ação daqui é "Preparar no estúdio".
@@ -86,72 +113,67 @@ export function Dashboard({
 
   return (
     <main className="flex-1 w-full">
-      <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-12 sm:px-6 sm:pt-14">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 md:pt-16">
         <h1 className="sr-only">Painel</h1>
 
         {carregado && situacao.falhou && (
-          <div className="mb-6">
+          <div className="mb-5">
             <AvisoDeCopiaDosWebinars onTentarDeNovo={onTentarDeNovo} />
           </div>
         )}
 
-        {/* A próxima live e a ação da tela */}
-        <section aria-labelledby="painel-proxima" className="flex flex-wrap items-end gap-x-12 gap-y-6 pb-10">
-          {!carregado && situacao.falhou ? (
-            <div className="min-w-0 flex-[999_1_32rem]">
-              <FalhaAoCarregarWebinars id="painel-proxima" onTentarDeNovo={onTentarDeNovo} />
-            </div>
-          ) : !carregado ? (
-            <div aria-busy="true" aria-live="polite" className="min-w-0 flex-[999_1_32rem]">
-              <span className="sr-only">Carregando seus webinars…</span>
-              <div className="h-3 w-28 rounded bg-[var(--panel)] motion-safe:animate-pulse" />
-              <div className="mt-4 h-10 w-3/4 rounded-lg bg-[var(--panel)] motion-safe:animate-pulse" />
-              <div className="mt-4 h-4 w-1/3 rounded bg-[var(--panel)] motion-safe:animate-pulse" />
-            </div>
-          ) : proxima ? (
-            <div className="min-w-0 flex-[999_1_32rem]">
-              <p className="text-xs font-medium text-[var(--ink-dim)]">
-                {agenda.proximaComecou ? 'Começou há pouco' : agenda.proximaSemData ? 'Próxima live · sem data confirmada' : 'Próxima live'}
-              </p>
-              <h2 id="painel-proxima" className="mt-3 text-3xl font-semibold tracking-tight text-balance text-[var(--ink-hi)]">
-                {proxima.title}
-              </h2>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--ink-lo)]">
-                <span>
-                  <Horario texto={rotuloDoHorario(proxima, new Date(agora))} />
-                  {proxima.startsAt && fuso && <> · {fuso}</>}
-                  {proxima.type === 'pre-recorded' && <> · vídeo gravado</>}
-                </span>
-                {proxima.channels.length > 0 && (
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1" aria-label={`Planejada para ${proxima.channels.join(', ')}`}>
-                    {proxima.channels.map((nome) => (
-                      <span key={nome} className="inline-flex items-center gap-1.5">
-                        <PlataformaIcone plataforma={plataformaPeloNome(nome) ?? 'custom'} />
-                        {nome}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
+            {/* A próxima live e a ação da tela */}
+            <section
+              aria-labelledby="painel-proxima"
+              onPointerMove={moverALuz}
+              className="efeito-luz flex min-w-0 flex-col gap-4 rounded-3xl border border-[var(--line)] bg-[var(--surface)] px-5 py-5 sm:px-6"
+            >
+              {!carregado && situacao.falhou ? (
+                <FalhaAoCarregarWebinars id="painel-proxima" onTentarDeNovo={onTentarDeNovo} />
+              ) : !carregado ? (
+                <div aria-busy="true" aria-live="polite">
+                  <span className="sr-only">Carregando seus webinars…</span>
+                  <div className="h-3 w-28 rounded bg-[var(--fill-2)] motion-safe:animate-pulse" />
+                  <div className="mt-4 h-10 w-3/4 rounded-lg bg-[var(--fill-2)] motion-safe:animate-pulse" />
+                  <div className="mt-4 h-4 w-1/3 rounded bg-[var(--fill-2)] motion-safe:animate-pulse" />
+                </div>
+              ) : proxima ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <p className="text-xs font-medium text-[var(--ink-lo)]">
+                      {agenda.proximaComecou ? 'Começou há pouco' : agenda.proximaSemData ? 'Próxima live · sem data confirmada' : 'Próxima live'}
+                    </p>
+                    {falta && (
+                      <span className="ml-auto">
+                        <Pilula tom="escolhido">{falta}</Pilula>
                       </span>
-                    ))}
-                  </span>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="min-w-0 flex-[999_1_32rem]">
-              <p className="text-xs font-medium text-[var(--ink-dim)]">Próxima live</p>
-              <h2 id="painel-proxima" className="mt-3 text-3xl font-semibold tracking-tight text-[var(--ink-hi)]">
-                Nenhuma live agendada
-              </h2>
-              <p className="mt-3 max-w-prose text-sm text-[var(--ink-lo)] text-pretty">
-                Agende o próximo webinar para guardar o horário, os canais planejados e o roteiro. Ou abra o estúdio e prepare a live agora.
-              </p>
-            </div>
-          )}
-
-          {carregado && (
-            <div className="flex flex-col items-start gap-3">
-              {falta && <p className="text-sm text-[var(--ink-lo)]">{falta}</p>}
-              <div className="flex flex-wrap gap-2">
-                {proxima ? (
-                  <>
+                    )}
+                  </div>
+                  <div>
+                    <h2 id="painel-proxima" className="text-3xl font-semibold tracking-tight text-balance text-[var(--ink-hi)]">
+                      {proxima.title}
+                    </h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--ink-lo)]">
+                      <span>
+                        <Horario texto={rotuloDoHorario(proxima, new Date(agora))} />
+                        {proxima.startsAt && fuso && <> · {fuso}</>}
+                        {proxima.type === 'pre-recorded' && <> · vídeo gravado</>}
+                      </span>
+                      {proxima.channels.length > 0 && (
+                        <span className="flex flex-wrap items-center gap-x-3 gap-y-1" aria-label={`Planejada para ${proxima.channels.join(', ')}`}>
+                          {proxima.channels.map((nome) => (
+                            <span key={nome} className="inline-flex items-center gap-1.5">
+                              <PlataformaIcone plataforma={plataformaPeloNome(nome) ?? 'custom'} />
+                              {nome}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button size="lg" onClick={() => onEntrarNoEstudio(proxima)}>
                       Preparar no estúdio
                     </Button>
@@ -161,85 +183,83 @@ export function Dashboard({
                     <Button variant="ghost" size="lg" onClick={() => onEditarWebinar(proxima, 'data')}>
                       Reagendar
                     </Button>
-                  </>
-                ) : (
-                  <>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <p className="text-xs text-[var(--ink-lo)]">Abrir o estúdio não começa a transmissão.</p>
+                    <AcaoDeTexto tamanho="xs" onClick={() => onEntrarNoEstudio()}>Abrir o estúdio sem agenda</AcaoDeTexto>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-medium text-[var(--ink-lo)]">Próxima live</p>
+                  <div>
+                    <h2 id="painel-proxima" className="text-3xl font-semibold tracking-tight text-[var(--ink-hi)]">
+                      Nenhuma live agendada
+                    </h2>
+                    <p className="mt-2 max-w-prose text-sm text-[var(--ink-lo)] text-pretty">
+                      Agende o próximo webinar para guardar o horário, os canais planejados e o roteiro. Ou abra o estúdio e prepare a live agora.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
                     <Button size="lg" onClick={onAgendar} icon={<Plus size={18} aria-hidden="true" />}>
                       Agendar webinar
                     </Button>
                     <Button variant="ghost" size="lg" onClick={() => onEntrarNoEstudio()}>
                       Abrir o estúdio
                     </Button>
-                  </>
-                )}
-              </div>
-              {proxima && <p className="text-xs text-[var(--ink-dim)]">Abrir o estúdio não começa a transmissão.</p>}
-            </div>
-          )}
-        </section>
+                  </div>
+                </>
+              )}
+            </section>
 
-        {/* grid-cols-1 dá à coluna do celular um mínimo de zero: sem ele, a mais larga das três empurrava a página para o lado */}
-        <div className="grid grid-cols-1 border-y border-[var(--line)] lg:grid-cols-3 lg:divide-x lg:divide-[var(--line)]">
-          <section aria-labelledby="painel-prontidao" className="py-6 lg:pr-8">
-            <h2 id="painel-prontidao" className="text-xs font-medium text-[var(--ink-dim)]">
-              Antes de entrar no ar
-            </h2>
-            {(carregado || situacao.falhou) && (
-              <Prontidao
-                canaisProntos={canais.filter((c) => estadoDoCanal(c) === 'pronto').length}
-                algumLigado={canais.some((c) => c.selected)}
-                contaSemPlano={contaSemPlano}
-                onVerPlanos={onVerPlanos}
-              />
-            )}
-          </section>
+            <QuemRecebe
+              canais={canais}
+              planejadas={proxima?.channels}
+              temProxima={!!proxima}
+              onConectarCanal={onConectarCanal}
+              onEditarCanal={onEditarCanal}
+              onVerCanais={onVerCanais}
+            />
+          </div>
 
-          <QuemRecebe
-            canais={canais}
-            planejadas={proxima?.channels}
-            temProxima={!!proxima}
-            onConectarCanal={onConectarCanal}
-            onEditarCanal={onEditarCanal}
-            onVerCanais={onVerCanais}
-          />
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-4">
+            <Prontidao
+              mostrar={carregado || situacao.falhou}
+              canaisProntos={canais.filter((c) => estadoDoCanal(c) === 'pronto').length}
+              algumLigado={canais.some((c) => c.selected)}
+              contaSemPlano={contaSemPlano}
+              onVerPlanos={onVerPlanos}
+            />
 
-          <section aria-labelledby="painel-agenda" className="border-t border-[var(--line)] py-6 lg:border-t-0 lg:pl-8">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 id="painel-agenda" className="text-xs font-medium text-[var(--ink-dim)]">
-                Agenda
-              </h2>
-              <div className="flex gap-4">
-                <AcaoDeTexto tamanho="xs" onClick={onAgendar}>Agendar</AcaoDeTexto>
-                {webinars.length > 0 && <AcaoDeTexto tamanho="xs" onClick={onVerWebinars}>Ver todos</AcaoDeTexto>}
-              </div>
-            </div>
-            {!carregado ? null : agenda.proximos.length + agenda.semData.length + agenda.anteriores.length === 0 ? (
-              <p className="mt-3 text-sm text-[var(--ink-lo)]">{proxima ? 'Nenhuma outra live agendada.' : 'Nenhum webinar ainda.'}</p>
-            ) : (
-              <ul className="mt-1 divide-y divide-[var(--line)]">
-                {agenda.proximos.slice(0, 3).map((w) => (
-                  <LinhaDaAgenda key={w.id} webinar={w} agora={agora} onEntrar={onEntrarNoEstudio} onEditar={onEditarWebinar} />
-                ))}
-                {agenda.semData.slice(0, 2).map((w) => (
-                  <LinhaDaAgenda key={w.id} webinar={w} agora={agora} onEntrar={onEntrarNoEstudio} onEditar={onEditarWebinar} />
-                ))}
-                {agenda.anteriores.slice(0, 1).map((w) => (
-                  <LinhaDaAgenda key={w.id} webinar={w} agora={agora} anterior onEntrar={onEntrarNoEstudio} onEditar={onEditarWebinar} />
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <div className="mt-6 flex flex-wrap gap-2">
-          {proxima && (
-            <Button variant="ghost" size="sm" onClick={() => onEntrarNoEstudio()}>
-              Abrir o estúdio sem agenda
-            </Button>
-          )}
-          <Button variant="ghost" size="sm" onClick={() => onConectarCanal()} icon={<Plus size={14} aria-hidden="true" />}>
-            Conectar canal
-          </Button>
+            <Cartao
+              id="painel-agenda"
+              titulo="Agenda"
+              acao={
+                <div className="flex gap-4">
+                  <AcaoDeTexto tamanho="xs" onClick={onAgendar}>Agendar</AcaoDeTexto>
+                  {webinars.length > 0 && <AcaoDeTexto tamanho="xs" onClick={onVerWebinars}>Ver todos</AcaoDeTexto>}
+                </div>
+              }
+            >
+              {!carregado ? (
+                <div className="pb-4" />
+              ) : agenda.proximos.length + agenda.semData.length + agenda.anteriores.length === 0 ? (
+                <p className="px-5 pb-5 text-sm text-[var(--ink-lo)]">{proxima ? 'Nenhuma outra live agendada.' : 'Nenhum webinar ainda.'}</p>
+              ) : (
+                <ul className="pb-1.5">
+                  {agenda.proximos.slice(0, 3).map((w) => (
+                    <LinhaDaAgenda key={w.id} webinar={w} agora={agora} onEntrar={onEntrarNoEstudio} onEditar={onEditarWebinar} />
+                  ))}
+                  {agenda.semData.slice(0, 2).map((w) => (
+                    <LinhaDaAgenda key={w.id} webinar={w} agora={agora} onEntrar={onEntrarNoEstudio} onEditar={onEditarWebinar} />
+                  ))}
+                  {agenda.anteriores.slice(0, 1).map((w) => (
+                    <LinhaDaAgenda key={w.id} webinar={w} agora={agora} anterior onEntrar={onEntrarNoEstudio} onEditar={onEditarWebinar} />
+                  ))}
+                </ul>
+              )}
+            </Cartao>
+          </div>
         </div>
       </div>
     </main>
@@ -269,7 +289,7 @@ function LinhaDaAgenda({
     webinar.channels.length ? webinar.channels.join(' e ').replace(/ e (?=.* e )/g, ', ') : null,
   ].filter(Boolean).join(' · ');
   return (
-    <li className="flex items-start gap-3 py-3">
+    <li className={LINHA}>
       <span className={`w-24 shrink-0 font-mono text-sm tabular-nums ${anterior ? 'text-[var(--ink-dim)]' : 'text-[var(--ink-hi)]'}`}>{curta ?? 'sem data'}</span>
       <div className="min-w-0 flex-1">
         <p className={`truncate text-sm font-medium ${anterior ? 'text-[var(--ink-lo)]' : 'text-[var(--ink-hi)]'}`}>{webinar.title}</p>
@@ -353,14 +373,18 @@ function useAparelhosPresentes(): AparelhosPresentes | null {
 /**
  * O que a próxima live tem e o que falta, antes de entrar no estúdio: os
  * aparelhos, se o servidor transmite, se a conta tem plano e se há canal
- * pronto. As frases vêm de lib/prontidao, as mesmas regras do estúdio.
+ * pronto. As frases vêm de lib/prontidao, as mesmas regras do estúdio. A
+ * pílula do cartão resume: tudo pronto em verde, pendência em âmbar.
  */
 function Prontidao({
+  mostrar,
   canaisProntos,
   algumLigado,
   contaSemPlano,
   onVerPlanos,
 }: {
+  /** Antes de a lista de webinars responder, o cartão não afirma nada. */
+  mostrar: boolean;
   canaisProntos: number;
   algumLigado: boolean;
   contaSemPlano: boolean;
@@ -376,24 +400,46 @@ function Prontidao({
     ...(aparelhos ? [aparelhos] : []),
     linhaDaTransmissao({ transmissaoDisponivel, contaSemPlano, canaisProntos, algumLigado }),
   ];
+  const pendentes = linhas.filter((l) => !l.ok).length;
 
   return (
-    <ul aria-label="Prontidão" className="mt-3 space-y-3 text-sm text-[var(--ink-hi)]">
-      {linhas.map(({ ok, frase, acao }) => (
-        <li key={frase} className="flex items-start gap-2">
-          {ok ? <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0" /> : <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />}
-          <span className="text-pretty">
-            {frase}
-            {acao === 'planos' && (
-              <>
-                {' '}
-                <AcaoDeTexto sublinhada onClick={onVerPlanos}>Ver planos</AcaoDeTexto>
-              </>
-            )}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <Cartao
+      id="painel-prontidao"
+      titulo="Antes de entrar no ar"
+      situacao={
+        mostrar &&
+        (pendentes === 0 ? (
+          <Pilula tom="ok" sinal="●">Tudo pronto</Pilula>
+        ) : (
+          <Pilula tom="aviso" sinal="▲">{pendentes === 1 ? '1 pendência' : `${pendentes} pendências`}</Pilula>
+        ))
+      }
+    >
+      {mostrar ? (
+        <ul aria-label="Prontidão" className="pb-1.5 text-sm text-[var(--ink-hi)]">
+          {linhas.map(({ ok, frase, acao }) => (
+            <li key={frase} className={`${LINHA} items-start`}>
+              {ok ? (
+                <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--ok)]" />
+              ) : (
+                <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--aviso)]" />
+              )}
+              <span className="text-pretty">
+                {frase}
+                {acao === 'planos' && (
+                  <>
+                    {' '}
+                    <AcaoDeTexto sublinhada onClick={onVerPlanos}>Ver planos</AcaoDeTexto>
+                  </>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="pb-4" />
+      )}
+    </Cartao>
   );
 }
 
@@ -425,41 +471,54 @@ function QuemRecebe({
     f.motivo === 'nao-conectado' ? () => onConectarCanal(f.plataforma) : f.motivo === 'desligado' ? onVerCanais : () => onEditarCanal(f.canalId!);
   const rotuloDoConserto = (f: Faltando) => (f.motivo === 'nao-conectado' ? 'Conectar' : f.motivo === 'desligado' ? 'Ligar' : 'Consertar');
 
-  return (
-    <section aria-labelledby="painel-destinos" className="border-t border-[var(--line)] py-6 lg:border-t-0 lg:px-8">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id="painel-destinos" className="text-xs font-medium text-[var(--ink-dim)]">
-          {temProxima ? 'Quem recebe esta live' : 'Quem recebe a live'}
-        </h2>
-        <AcaoDeTexto tamanho="xs" onClick={onVerCanais}>Revisar canais</AcaoDeTexto>
-      </div>
+  const situacaoDosDestinos =
+    canais.length === 0 && resumo.faltando.length === 0 ? (
+      <Pilula sinal="○">Nenhum canal</Pilula>
+    ) : resumo.recebem.length === 0 ? (
+      <Pilula tom="erro" sinal="✕">Ninguém recebe</Pilula>
+    ) : divergencia ? (
+      <Pilula tom="aviso" sinal="▲">Diferente do plano</Pilula>
+    ) : resumo.temPlano ? (
+      <Pilula tom="ok" sinal="●">Como planejado</Pilula>
+    ) : (
+      <Pilula tom="ok" sinal="●">{resumo.recebem.length === 1 ? '1 canal pronto' : `${resumo.recebem.length} canais prontos`}</Pilula>
+    );
 
+  return (
+    <Cartao
+      id="painel-destinos"
+      titulo={temProxima ? 'Quem recebe esta live' : 'Quem recebe a live'}
+      situacao={situacaoDosDestinos}
+      acao={<AcaoDeTexto tamanho="xs" onClick={onVerCanais}>Revisar canais</AcaoDeTexto>}
+    >
       {canais.length === 0 && resumo.faltando.length === 0 ? (
-        <p className="mt-3 text-sm text-[var(--ink-lo)] text-pretty">
+        <p className="px-5 text-sm text-[var(--ink-lo)] text-pretty">
           Nenhum canal conectado. É para os canais que a live vai: YouTube, Facebook, Twitch ou um servidor RTMP seu.
         </p>
       ) : (
-        <ul className="mt-1 divide-y divide-[var(--line)]">
+        <ul>
           {resumo.recebem.map((r) => (
-            <li key={r.id} className="flex items-center gap-3 py-3">
+            <li key={r.id} className={`${LINHA} flex-wrap`}>
               <PlataformaIcone plataforma={r.plataforma} className="shrink-0 text-[var(--ink-hi)]" />
-              <div className="min-w-0 flex-1">
+              {/* Estreito, a pílula desce para baixo do nome em vez de cortá-lo */}
+              <div className="min-w-36 flex-1">
                 <p className="truncate text-sm font-medium text-[var(--ink-hi)]">{r.nome}</p>
-                <p className="truncate text-xs text-[var(--ink-lo)]">
-                  {nomeDaPlataforma(r.plataforma)}
-                  {extras.has(r.id) && ' · fora do plano'}
-                </p>
+                <p className="truncate text-xs text-[var(--ink-lo)]">{nomeDaPlataforma(r.plataforma)}</p>
               </div>
-              <span className="text-sm font-medium text-[var(--ink-hi)]">Recebe</span>
+              {extras.has(r.id) ? (
+                <span className="ml-auto"><Pilula tom="aviso" sinal="▲">Recebe · fora do plano</Pilula></span>
+              ) : (
+                <span className="ml-auto"><Pilula tom="ok" sinal="●">Recebe</Pilula></span>
+              )}
             </li>
           ))}
           {resumo.faltando.map((f) => (
-            <li key={f.plataforma} className="flex items-center gap-3 py-3">
+            <li key={f.plataforma} className={LINHA}>
               <PlataformaIcone plataforma={f.plataforma} className="shrink-0 text-[var(--ink-hi)]" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-[var(--ink-hi)]">{f.nomePlanejado}</p>
-                <p className="flex items-center gap-1 text-xs text-[var(--ink-hi)]">
-                  <CircleAlert size={12} aria-hidden="true" />
+                <p className="flex items-center gap-1 text-xs text-[var(--aviso)]">
+                  <CircleAlert size={12} aria-hidden="true" className="shrink-0" />
                   {fraseDaFalta(f)}
                 </p>
               </div>
@@ -471,11 +530,16 @@ function QuemRecebe({
         </ul>
       )}
 
-      <p className="mt-3 text-xs text-[var(--ink-lo)] text-pretty">
-        {resumo.recebem.length === 0 && canais.length > 0
-          ? 'Nenhum canal ligado está pronto: entrando ao vivo agora, a live não iria a lugar nenhum.'
-          : divergencia ?? (resumo.temPlano ? 'Tudo o que esta live planejou está pronto, e nada além disso.' : 'Os canais ligados e prontos em Canais são os que recebem a live.')}
-      </p>
-    </section>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-[var(--line)] px-5 py-4">
+        <p className="min-w-0 flex-[1_1_16rem] text-xs text-[var(--ink-lo)] text-pretty">
+          {resumo.recebem.length === 0 && canais.length > 0
+            ? 'Nenhum canal ligado está pronto: entrando ao vivo agora, a live não iria a lugar nenhum.'
+            : divergencia ?? (resumo.temPlano ? 'Tudo o que esta live planejou está pronto, e nada além disso.' : 'Os canais ligados e prontos em Canais são os que recebem a live.')}
+        </p>
+        <Button variant="ghost" size="sm" onClick={() => onConectarCanal()} icon={<Plus size={14} aria-hidden="true" />}>
+          Conectar canal
+        </Button>
+      </div>
+    </Cartao>
   );
 }

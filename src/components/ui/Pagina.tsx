@@ -43,7 +43,9 @@ export function CabecalhoDePagina({
 }
 
 /**
- * Seção de página: título pequeno, separada por uma linha — nunca por cartão.
+ * Seção de página: título pequeno, separada por uma linha. Com `cartao`
+ * (sistema v4, Ajustes e Canais), a seção vira um cartão de 16px de raio,
+ * com o título dentro; as páginas ainda não migradas seguem com a linha.
  * `acao` fica à direita do título (ex.: Mensal/Anual na lista de planos).
  * `contagem` vai ao lado do título, em `text-sm` `--ink-lo` ("12
  * cadastrados"), como a contagem dos canais no Painel.
@@ -53,12 +55,14 @@ export function SecaoDePagina({
   titulo,
   contagem,
   acao,
+  cartao = false,
   children,
 }: {
   id: string;
   titulo: string;
   contagem?: ReactNode;
   acao?: ReactNode;
+  cartao?: boolean;
   children: ReactNode;
 }) {
   const cabecalho = (
@@ -68,7 +72,14 @@ export function SecaoDePagina({
     </h2>
   );
   return (
-    <section aria-labelledby={id} className="mt-12 border-t border-[var(--line)] pt-6">
+    <section
+      aria-labelledby={id}
+      className={
+        cartao
+          ? 'mt-5 rounded-3xl border border-[var(--line)] bg-[var(--surface)] px-5 pb-1 pt-4 first-of-type:mt-8'
+          : 'mt-12 border-t border-[var(--line)] pt-6'
+      }
+    >
       {acao ? (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           {cabecalho}

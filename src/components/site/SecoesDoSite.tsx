@@ -253,7 +253,7 @@ export function SecaoEstudio() {
                   {...abas.tab(c.id)}
                   onClick={() => setAba(c.id)}
                   className={`min-h-11 rounded-xl px-3 text-left text-sm transition-colors duration-150 cursor-pointer ${
-                    c.id === aba ? 'bg-[var(--sel)] font-medium text-[var(--sel-ink)] ring-1 ring-[var(--sel-line)]' : 'text-[var(--ink-lo)] hover:bg-[var(--panel)] hover:text-[var(--ink-hi)]'
+                    c.id === aba ? 'bg-[var(--sel)] font-medium text-[var(--sel-ink)] ring-1 ring-[var(--sel-line)]' : 'text-[var(--ink-lo)] hover:bg-[var(--fill)] hover:text-[var(--ink-hi)]'
                   }`}
                 >
                   {c.rotulo}
@@ -515,7 +515,7 @@ export function SecaoFerramentas() {
         </Ferramenta>
 
         <Ferramenta Icone={Film} titulo="Clipes de vídeo" legenda="Uma vinheta ou um depoimento entra no programa com o som, sem sair do estúdio.">
-          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--panel)]" role="progressbar" aria-label="Clipe de exemplo" aria-valuemin={0} aria-valuemax={12} aria-valuenow={clipe}>
+          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--fill-2)]" role="progressbar" aria-label="Clipe de exemplo" aria-valuemin={0} aria-valuemax={12} aria-valuenow={clipe}>
             <div className="h-full bg-[var(--ink-hi)] transition-[width] duration-1000 ease-linear motion-reduce:transition-none" style={{ width: `${(clipe / 12) * 100}%` }} />
           </div>
           <div className="flex items-center justify-between">

@@ -1,7 +1,7 @@
 import { AcaoDeTexto } from './components/ui/AcaoDeTexto';
 import { apiFetch } from './lib/apiFetch';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { AppHeader, type VisaoDoApp } from './components/AppHeader';
+import { AppHeader, situacaoDoPlano, type VisaoDoApp } from './components/AppHeader';
 import type { MudancaNoCanal, SituacaoDoCanal } from './components/CanaisPagina';
 import { rotuloDoHorario } from './lib/horario';
 import { AuthAndPricing } from './components/AuthAndPricing';
@@ -660,7 +660,7 @@ export default function App() {
          fora do escopo e recebiam os tokens de texto do tema claro sobre
          fundo escuro: 2,24–3,55:1. */
       data-surface={currentView === 'studio' ? 'console' : undefined}
-      className={`bg-[var(--bg)] font-sans text-[var(--ink-hi)] flex flex-col ${currentView === 'studio' ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'brilho-de-canto min-h-[100dvh]'}`}>
+      className={`bg-[var(--bg)] font-sans text-[var(--ink-hi)] flex flex-col ${currentView === 'studio' ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'fundo-pontos relative min-h-[100dvh] pb-[var(--barra-de-baixo)] md:pl-19'}`}>
       
       <Suspense fallback={<div className="flex-1" />}>
       {/* O estúdio tem a própria barra, dentro dele. As outras telas, a casca do app. */}
@@ -719,6 +719,7 @@ export default function App() {
         <ConfiguracoesPagina
           ehSuperAdmin={user?.role === 'super-admin'}
           onIrPara={setCurrentView}
+          plano={user ? situacaoDoPlano(user) : undefined}
         />
       ) : (
         <Dashboard

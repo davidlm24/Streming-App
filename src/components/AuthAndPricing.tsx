@@ -254,8 +254,8 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
   const avisos = (
     <>
       {authError && (
-        <p role="alert" className="mt-6 flex items-start gap-2 text-pretty text-sm text-[var(--ink-hi)]">
-          <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <p role="alert" className="mb-5 flex items-start gap-2 text-pretty text-sm text-[var(--ink-hi)]">
+          <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--sig-texto)]" />
           <span>{authError}</span>
         </p>
       )}
@@ -263,10 +263,12 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
   );
 
   const classeDoCampo = 'mt-2 h-11 w-full rounded-xl border px-3 text-sm';
+  // Sistema v4: o que se faz na tela mora num cartão, sob o título
+  const classeDoCartao = 'mt-8 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6';
   const classeDoRotulo = 'block text-sm font-medium text-[var(--ink-hi)]';
 
   return (
-    <div className="brilho-de-canto flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]" id="auth-pricing-panel">
+    <div className="fundo-pontos flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]" id="auth-pricing-panel">
       <PublicHeader atual={view} onNavegar={irPara} onSecao={irASecao} />
 
       {view === 'landing' && <InicioPublico onCriarConta={() => irPara('register')} onEntrar={() => irPara('login')} />}
@@ -279,65 +281,67 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
             </h1>
             <p className="mt-2 text-sm text-[var(--ink-lo)]">Com a conta Google do seu cadastro.</p>
 
-            {avisos}
+            <div className={classeDoCartao}>
+              {avisos}
 
-            <Button
-              variant="ghost"
-              onClick={handleGoogleLogin}
-              loading={entrandoComGoogle}
-              icon={<LogoDoGoogle />}
-              className="mt-8 min-h-11 w-full"
-            >
-              Entrar com Google
-            </Button>
+              <Button
+                variant="ghost"
+                onClick={handleGoogleLogin}
+                loading={entrandoComGoogle}
+                icon={<LogoDoGoogle />}
+                className="min-h-11 w-full"
+              >
+                Entrar com Google
+              </Button>
 
-            {entradaAutomaticaDesligada() && (
-              <p className="mt-6 text-xs text-[var(--ink-lo)]">
-                Você saiu, então a entrada automática de desenvolvimento está desligada.{' '}
-                <AcaoDeTexto
-                  sublinhada
-                  onClick={() => {
-                    religarEntradaAutomatica();
-                    window.location.replace('/');
-                  }}
-                >
-                  Religar
-                </AcaoDeTexto>
-              </p>
-            )}
+              {entradaAutomaticaDesligada() && (
+                <p className="mt-6 text-xs text-[var(--ink-lo)]">
+                  Você saiu, então a entrada automática de desenvolvimento está desligada.{' '}
+                  <AcaoDeTexto
+                    sublinhada
+                    onClick={() => {
+                      religarEntradaAutomatica();
+                      window.location.replace('/');
+                    }}
+                  >
+                    Religar
+                  </AcaoDeTexto>
+                </p>
+              )}
 
-            {IS_DEV && aceitaEmail && (
-              <form onSubmit={handleLogin} className="mt-8 border-t border-[var(--line)] pt-6">
-                <p className="text-xs text-[var(--ink-lo)]">Só em desenvolvimento: e-mail e senha.</p>
-                <div className="mt-4 space-y-5">
-                  <div>
-                    <label htmlFor="entrar-email" className={classeDoRotulo}>E-mail</label>
-                    <input
-                      id="entrar-email"
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={classeDoCampo}
-                    />
+              {IS_DEV && aceitaEmail && (
+                <form onSubmit={handleLogin} className="mt-6 border-t border-[var(--line)] pt-6">
+                  <p className="text-xs text-[var(--ink-lo)]">Só em desenvolvimento: e-mail e senha.</p>
+                  <div className="mt-4 space-y-5">
+                    <div>
+                      <label htmlFor="entrar-email" className={classeDoRotulo}>E-mail</label>
+                      <input
+                        id="entrar-email"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className={classeDoCampo}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="entrar-senha" className={classeDoRotulo}>Senha</label>
+                      <input
+                        id="entrar-senha"
+                        type="password"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={classeDoCampo}
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="entrar-senha" className={classeDoRotulo}>Senha</label>
-                    <input
-                      id="entrar-senha"
-                      type="password"
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className={classeDoCampo}
-                    />
-                  </div>
-                </div>
-                <Button type="submit" loading={isSubmittingAuth} className="mt-6 w-full">
-                  Entrar
-                </Button>
-              </form>
-            )}
+                  <Button type="submit" loading={isSubmittingAuth} className="mt-6 w-full">
+                    Entrar
+                  </Button>
+                </form>
+              )}
+            </div>
 
             <p className="mt-8 text-sm text-[var(--ink-lo)]">
               Ainda não tem conta?{' '}
@@ -359,72 +363,74 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
               30&nbsp;dias grátis, sem cartão. No teste, a live vai para até {limiteDeCanaisLigados('Free Trial')}&nbsp;canais ao mesmo tempo.
             </p>
 
-            {avisos}
+            <div className={classeDoCartao}>
+              {avisos}
 
-            <Button
-              variant="ghost"
-              onClick={handleGoogleLogin}
-              loading={entrandoComGoogle}
-              icon={<LogoDoGoogle />}
-              className="mt-8 min-h-11 w-full"
-            >
-              Criar conta com Google
-            </Button>
-            <p className="mt-3 text-pretty text-xs text-[var(--ink-lo)]">
-              Ao criar a conta, você aceita os{' '}
-              <AcaoDeTexto tamanho="xs" sublinhada onClick={() => abrirDocumento('terms')}>
-                Termos de uso
-              </AcaoDeTexto>{' '}
-              e a{' '}
-              <AcaoDeTexto tamanho="xs" sublinhada onClick={() => abrirDocumento('privacy')}>
-                Política de privacidade
-              </AcaoDeTexto>
-              .
-            </p>
+              <Button
+                variant="ghost"
+                onClick={handleGoogleLogin}
+                loading={entrandoComGoogle}
+                icon={<LogoDoGoogle />}
+                className="min-h-11 w-full"
+              >
+                Criar conta com Google
+              </Button>
+              <p className="mt-3 text-pretty text-xs text-[var(--ink-lo)]">
+                Ao criar a conta, você aceita os{' '}
+                <AcaoDeTexto tamanho="xs" sublinhada onClick={() => abrirDocumento('terms')}>
+                  Termos de uso
+                </AcaoDeTexto>{' '}
+                e a{' '}
+                <AcaoDeTexto tamanho="xs" sublinhada onClick={() => abrirDocumento('privacy')}>
+                  Política de privacidade
+                </AcaoDeTexto>
+                .
+              </p>
 
-            {IS_DEV && aceitaEmail && (
-              <form onSubmit={handleRegister} className="mt-8 border-t border-[var(--line)] pt-6">
-                <p className="text-xs text-[var(--ink-lo)]">Só em desenvolvimento: nome, e-mail e senha.</p>
-                <div className="mt-4 space-y-5">
-                  <div>
-                    <label htmlFor="criar-nome" className={classeDoRotulo}>Nome</label>
-                    <input
-                      id="criar-nome"
-                      type="text"
-                      autoComplete="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className={classeDoCampo}
-                    />
+              {IS_DEV && aceitaEmail && (
+                <form onSubmit={handleRegister} className="mt-6 border-t border-[var(--line)] pt-6">
+                  <p className="text-xs text-[var(--ink-lo)]">Só em desenvolvimento: nome, e-mail e senha.</p>
+                  <div className="mt-4 space-y-5">
+                    <div>
+                      <label htmlFor="criar-nome" className={classeDoRotulo}>Nome</label>
+                      <input
+                        id="criar-nome"
+                        type="text"
+                        autoComplete="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className={classeDoCampo}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="criar-email" className={classeDoRotulo}>E-mail</label>
+                      <input
+                        id="criar-email"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className={classeDoCampo}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="criar-senha" className={classeDoRotulo}>Senha</label>
+                      <input
+                        id="criar-senha"
+                        type="password"
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={classeDoCampo}
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="criar-email" className={classeDoRotulo}>E-mail</label>
-                    <input
-                      id="criar-email"
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={classeDoCampo}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="criar-senha" className={classeDoRotulo}>Senha</label>
-                    <input
-                      id="criar-senha"
-                      type="password"
-                      autoComplete="new-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className={classeDoCampo}
-                    />
-                  </div>
-                </div>
-                <Button type="submit" loading={isSubmittingAuth} className="mt-6 w-full">
-                  Criar conta <ArrowRight size={16} aria-hidden="true" />
-                </Button>
-              </form>
-            )}
+                  <Button type="submit" loading={isSubmittingAuth} className="mt-6 w-full">
+                    Criar conta <ArrowRight size={16} aria-hidden="true" />
+                  </Button>
+                </form>
+              )}
+            </div>
 
             <p className="mt-8 text-sm text-[var(--ink-lo)]">
               Já tem conta?{' '}

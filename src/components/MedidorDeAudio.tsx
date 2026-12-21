@@ -91,7 +91,7 @@ export function MedidorDeAudio({ stream, mudo }: { stream: MediaStream | null; m
 
   return (
     <span aria-hidden="true" className="flex items-center gap-2">
-      <span className="relative block h-2 w-16 overflow-hidden rounded-full bg-[var(--well)] sm:w-24">
+      <span className="relative block h-2 w-16 overflow-hidden rounded-full bg-[var(--well)] xl:w-24">
         <span
           ref={barraRef}
           style={{ '--nivel': 0 } as CSSProperties}
@@ -105,7 +105,7 @@ export function MedidorDeAudio({ stream, mudo }: { stream: MediaStream | null; m
         />
       </span>
       {/* No celular fica só a barra: a leitura em dB não cabe na bandeja de uma linha */}
-      <span ref={leituraRef} className="hidden w-12 font-mono text-xs tabular-nums text-[var(--ink-lo)] sm:inline">
+      <span ref={leituraRef} className="hidden w-12 font-mono text-xs tabular-nums text-[var(--ink-lo)] xl:inline">
         —
       </span>
     </span>

@@ -43,8 +43,8 @@ const ICON: Record<ToastKind, React.ComponentType<{ size?: number; className?: s
 };
 
 const TONE: Record<ToastKind, string> = {
-  success: 'text-emerald-400',
-  error: 'text-[var(--color-sig-lift)]',
+  success: 'text-[var(--ok)]',
+  error: 'text-[var(--sig-texto)]',
   // A tinta da marca que troca com o tema: brand-lift no escuro, brand-deep no claro
   info: 'text-[var(--acento)]',
 };
@@ -156,7 +156,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div
-        className="fixed bottom-4 right-4 left-4 sm:left-auto flex flex-col gap-2.5 pointer-events-none"
+        className="fixed bottom-[calc(1rem+var(--barra-de-baixo))] right-4 left-4 sm:left-auto flex flex-col gap-2.5 pointer-events-none"
         style={{ zIndex: 'var(--z-toast)' }}
         // `polite` para não interromper leitor de tela no meio de uma frase.
         role="status"
@@ -173,7 +173,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               onPointerLeave={() => soltar(`mouse-${t.id}`)}
               onFocus={() => segurar(`foco-${t.id}`)}
               onBlur={() => soltar(`foco-${t.id}`)}
-              className="pointer-events-auto sm:w-80 flex items-start gap-3 bg-[var(--raise)] border border-[var(--line)] rounded-2xl p-3.5 shadow-[var(--shadow-float)] animate-in fade-in slide-in-from-bottom-2 duration-200"
+              className="pointer-events-auto sm:w-80 flex items-start gap-3 bg-[var(--panel)] border border-[var(--line)] rounded-2xl p-3.5 shadow-[var(--shadow-float)] animate-in fade-in slide-in-from-bottom-2 duration-200"
             >
               <Icon size={16} className={`${TONE[t.kind]} shrink-0 mt-0.5`} />
               <div className="min-w-0 flex-1">

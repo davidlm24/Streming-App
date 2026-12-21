@@ -32,16 +32,16 @@ export function Switch({ checked, onChange, rotulo, disabled = false, ocupado = 
       onClick={() => {
         if (!ocupado) onChange(!checked);
       }}
-      className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full border transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 aria-busy:cursor-progress aria-busy:opacity-45 ${
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 aria-busy:cursor-progress aria-busy:opacity-40 ${
         checked
-          ? 'bg-[var(--ink-hi)] border-[var(--ink-hi)]'
-          : 'bg-[var(--panel)] border-[var(--line-ctl)]'
+          ? 'bg-[var(--acao)] border-[var(--acao)]'
+          : 'bg-transparent border-[var(--line-ctl)]'
       }`}
     >
       <span
         aria-hidden="true"
-        className={`absolute size-4 rounded-full shadow-[var(--shadow-ctl)] transition-transform duration-200 ease-[var(--ease-saida)] ${
-          checked ? 'translate-x-[1.125rem] bg-[var(--bg)]' : 'translate-x-[0.1875rem] bg-[var(--ink-lo)]'
+        className={`absolute size-5 rounded-full transition-transform duration-200 ease-[var(--ease-saida)] ${
+          checked ? 'translate-x-[1.375rem] bg-[var(--color-n-100)]' : 'translate-x-[0.1875rem] bg-[var(--line-ctl)]'
         }`}
       />
     </button>

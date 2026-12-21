@@ -8,7 +8,7 @@ import { CircleAlert } from 'lucide-react';
  */
 export function ErroDeCampo({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p id={id} className="mt-2 flex items-start gap-1.5 text-pretty text-xs text-[var(--ink-hi)]">
+    <p id={id} className="mt-2 flex items-start gap-1.5 text-pretty text-xs text-[var(--sig-texto)]">
       <CircleAlert size={14} aria-hidden="true" className="mt-px shrink-0" />
       <span>{children}</span>
     </p>

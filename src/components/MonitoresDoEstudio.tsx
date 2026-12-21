@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { AvisoDoBloqueio, type BloqueioDoCorte } from './CenasETransicao';
@@ -103,8 +103,10 @@ const ROTULO = 24;
 const VAO = 16;
 /** A fileira de ícones de cena, na largura do programa (44px). */
 const CENAS = 44;
-/** A faixa reservada no pé da coluna para a bandeja flutuante (pílula de 60px + o respiro). */
-const FLUTUANTE = 76;
+/** A faixa mínima reservada no pé da coluna para o dock flutuante (100px com as palavras sob os ícones, + o respiro). */
+const FLUTUANTE = 116;
+/** O respiro entre o dock e o que fica acima dele, somado à altura medida do dock. */
+const RESPIRO_DO_DOCK = 16;
 /** A menor largura do painel do próximo corte, ao lado do preview. */
 const PAINEL_MINIMO = 224;
 /** A parte da altura das imagens que fica com o programa. */
@@ -168,6 +170,20 @@ export function MesaDeMonitores({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [medidas, setMedidas] = useState<Medidas | null>(null);
+  // A faixa do dock segue a altura real dele: numa coluna estreita o dock
+  // quebra em duas fileiras, e a faixa fixa deixava a segunda cobrir o palco.
+  const [faixa, setFaixa] = useState(FLUTUANTE);
+  const observadorDoDock = useRef<ResizeObserver | null>(null);
+  const medirODock = useCallback((el: HTMLDivElement | null) => {
+    observadorDoDock.current?.disconnect();
+    observadorDoDock.current = null;
+    if (!el) return;
+    const medir = () => setFaixa(Math.max(FLUTUANTE, Math.ceil(el.getBoundingClientRect().height) + RESPIRO_DO_DOCK));
+    const observador = new ResizeObserver(medir);
+    observador.observe(el);
+    observadorDoDock.current = observador;
+    medir();
+  }, []);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -185,11 +201,11 @@ export function MesaDeMonitores({
         if (H === 0) return;
         if (unico) {
           // O rótulo, os dois vãos, a fileira de cenas e a faixa da flutuante saem da altura útil
-          const largura = Math.min(W, larguraDaMoldura(H - ROTULO - 2 * VAO - CENAS - FLUTUANTE));
+          const largura = Math.min(W, larguraDaMoldura(H - ROTULO - 2 * VAO - CENAS - faixa));
           proximas = { desktop: true, unico, largura, alturaDoPrograma: alturaDaMoldura(largura), larguraDoPreview: 0, alturaDoPreview: 0 };
         } else {
           // Os dois rótulos, os três vãos, a fileira de cenas e a faixa da flutuante saem da altura útil
-          const alturaDasImagens = H - 2 * ROTULO - 3 * VAO - CENAS - FLUTUANTE;
+          const alturaDasImagens = H - 2 * ROTULO - 3 * VAO - CENAS - faixa;
           const largura = Math.min(W, larguraDaMoldura(alturaDasImagens * PARTE_DO_PROGRAMA));
           const alturaDoPrograma = alturaDaMoldura(largura);
           const alturaLivre = alturaDasImagens - alturaDoPrograma;
@@ -215,7 +231,7 @@ export function MesaDeMonitores({
       observador.disconnect();
       desktop.removeEventListener('change', calcular);
     };
-  }, [unico]);
+  }, [unico, faixa]);
 
   return (
     <div ref={ref} className="relative lg:h-full">
@@ -244,7 +260,9 @@ export function MesaDeMonitores({
           </div>
           {/* A bandeja flutua na faixa reservada: centrada, descolada da borda, sem cobrir a imagem */}
           <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
-            <div className="pointer-events-auto max-w-full">{controles}</div>
+            <div ref={medirODock} className="pointer-events-auto max-w-full">
+              {controles}
+            </div>
           </div>
         </>
       ) : (
@@ -274,7 +292,7 @@ export function MesaDeMonitores({
           )}
           {/* No celular a pílula gruda no pé da rolagem, flutuando sobre o caminho já rolado */}
           <div className="pointer-events-none sticky bottom-3 z-10 flex justify-center">
-            <div className="pointer-events-auto max-w-full">{controles}</div>
+            <div className="pointer-events-auto w-full sm:w-auto sm:max-w-full">{controles}</div>
           </div>
         </div>
       )}

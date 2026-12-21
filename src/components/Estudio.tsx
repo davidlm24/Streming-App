@@ -1516,7 +1516,6 @@ export function Estudio({
         gravando={gravacao !== null}
         mesaDeCorte={monitores.sempreDois}
         onMesaDeCorte={(ligada) => setMonitores({ sempreDois: ligada })}
-        fraseDoAr={fraseDoAr}
       />
 
       {/* O console, como nas referências: o programa com os controles da
@@ -1609,6 +1608,17 @@ export function Estudio({
             onConvidar={() => void convidar()}
             onAbrirSala={() => abrirFerramenta('convidados')}
           />
+          {/* A linha da situação, no pé da coluna (sistema v4): o que está, ou não, indo aos canais, com a saída */}
+          <p
+            className="hidden shrink-0 truncate border-t border-[var(--line)] px-4 py-2 text-xs text-[var(--ink-lo)] lg:block"
+            title={fraseDoAr}
+          >
+            <span aria-hidden="true" className={aoVivo ? 'text-[var(--ok)]' : !transmissao && falhaAoEntrar ? 'text-[var(--aviso)]' : ''}>
+              {aoVivo ? '●' : !transmissao && falhaAoEntrar ? '▲' : '○'}
+            </span>{' '}
+            {fraseDoAr} · <span className="font-mono tabular-nums">{resolucao.saida}</span>
+            {gravacao !== null && <> · gravando</>}
+          </p>
         </div>
 
         <aside

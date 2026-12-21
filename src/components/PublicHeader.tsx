@@ -81,7 +81,7 @@ export function PublicHeader({ atual, onNavegar, onSecao }: PublicHeaderProps) {
                 ...(atual !== 'login' ? [{ rotulo: 'Entrar', onSelect: () => onNavegar('login') }] : []),
               ]}
               alinhar="direita"
-              classeDoGatilho="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[var(--ink-hi)] hover:bg-[var(--panel)] cursor-pointer"
+              classeDoGatilho="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[var(--ink-hi)] hover:bg-[var(--fill)] cursor-pointer"
               gatilho={<IconeDoMenu size={20} aria-hidden="true" />}
             />
           </span>

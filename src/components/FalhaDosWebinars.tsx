@@ -27,7 +27,7 @@ export function FalhaAoCarregarWebinars({ onTentarDeNovo, titulo = 'h2', id }: {
 export function AvisoDeCopiaDosWebinars({ onTentarDeNovo }: { onTentarDeNovo: () => void }) {
   return (
     <p role="status" className="flex flex-wrap items-start gap-x-2 gap-y-1 text-sm text-[var(--ink-lo)]">
-      <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+      <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--aviso)]" />
       <span className="text-pretty">Sem resposta do servidor: esta é a lista salva neste aparelho, e pode estar desatualizada.</span>
       <AcaoDeTexto onClick={onTentarDeNovo}>Tentar de novo</AcaoDeTexto>
     </p>

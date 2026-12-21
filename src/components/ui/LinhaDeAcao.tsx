@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 
 interface LinhaDeAcaoProps {
-  titulo: string;
+  /** O texto da linha; pode levar uma pílula ao lado (o plano atual, na lista de planos). */
+  titulo: ReactNode;
   descricao: string;
   /** Um valor à direita, antes do indicador (ex.: o preço de um plano). */
   lateral?: ReactNode;
@@ -32,7 +33,7 @@ export function LinhaDeAcao({ titulo, descricao, lateral, onClick, tipo = 'avanc
       className="group flex w-full items-center gap-4 py-4 text-left cursor-pointer"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-[var(--ink-hi)]">{titulo}</span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-[var(--ink-hi)]">{titulo}</span>
         <span className="mt-1 block text-xs text-[var(--ink-lo)]">{descricao}</span>
       </span>
       {lateral && <span className="shrink-0 text-right">{lateral}</span>}

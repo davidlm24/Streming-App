@@ -90,7 +90,7 @@ export function Menu({ rotulo, itens, gatilho, classeDoGatilho, cabecalho, lado 
         aria-expanded={aberto}
         aria-controls={aberto ? idMenu : undefined}
         onClick={() => setAberto((a) => !a)}
-        className={classeDoGatilho ?? 'inline-flex size-8 items-center justify-center rounded-lg text-[var(--ink-lo)] hover:text-[var(--ink-hi)] hover:bg-[var(--raise)] transition-colors duration-150 cursor-pointer'}
+        className={classeDoGatilho ?? 'inline-flex size-8 items-center justify-center rounded-lg text-[var(--ink-lo)] hover:text-[var(--ink-hi)] hover:bg-[var(--fill-2)] transition-colors duration-150 cursor-pointer'}
       >
         {gatilho ?? <MoreHorizontal size={16} aria-hidden="true" />}
       </button>
@@ -107,7 +107,7 @@ export function Menu({ rotulo, itens, gatilho, classeDoGatilho, cabecalho, lado 
             lado === 'cima'
               ? alinhar === 'esquerda' ? 'origin-bottom-left' : 'origin-bottom-right'
               : alinhar === 'esquerda' ? 'origin-top-left' : 'origin-top-right'
-          } z-40 min-w-48 rounded-2xl border border-[var(--line)] bg-[var(--raise)] p-1.5 shadow-[var(--shadow-menu)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-150`}
+          } z-40 min-w-48 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-1.5 shadow-[var(--shadow-menu)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-150`}
         >
           {cabecalho && <div className="border-b border-[var(--line)] px-3 pb-2.5 pt-2 mb-1">{cabecalho}</div>}
           {itens.map((item, i) => (
@@ -119,7 +119,7 @@ export function Menu({ rotulo, itens, gatilho, classeDoGatilho, cabecalho, lado 
               aria-checked={item.tipo ? !!item.marcado : undefined}
               tabIndex={-1}
               onClick={() => { fechar(); item.onSelect(); }}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors duration-150 cursor-pointer hover:bg-[var(--panel)] focus-visible:bg-[var(--panel)] ${
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 cursor-pointer hover:bg-[var(--fill-2)] focus-visible:bg-[var(--fill-2)] ${
                 item.perigo ? 'text-[var(--sig-texto)]' : 'text-[var(--ink)] hover:text-[var(--ink-hi)]'
               }`}
             >

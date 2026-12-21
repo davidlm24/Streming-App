@@ -16,8 +16,13 @@ import { Loader2 } from 'lucide-react';
  * gradual sem ficar pela metade.
  */
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** `primary` preenche com a marca, `ghost` é o secundário, `danger` encerra. */
-  variant?: 'primary' | 'ghost' | 'danger';
+  /**
+   * `primary` é a ação da tela (azul cheio, um por região); `ghost` é o
+   * secundário (tom discreto e linha fina); `quiet` é só texto, para ações de
+   * linha; `danger` é destrutivo em tom (encerrar, excluir); `danger-solid` é
+   * o destrutivo cheio, só no passo de confirmar.
+   */
+  variant?: 'primary' | 'ghost' | 'quiet' | 'danger' | 'danger-solid';
   /** `sm` para superfícies densas — estúdio, tabelas de faturamento. */
   /** `lg` só para a ação da tela (ex.: entrar no estúdio, no painel). */
   size?: 'sm' | 'md' | 'lg';
@@ -36,7 +41,9 @@ const SIZE = { sm: 'btn--sm', md: '', lg: 'btn--lg' } as const;
 const VARIANT = {
   primary: '',
   ghost: 'btn--ghost',
+  quiet: 'btn--quiet',
   danger: 'btn--danger',
+  'danger-solid': 'btn--danger-solid',
 } as const;
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
