@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { CalendarClock, PenLine, Trash2 } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Menu, type ItemDeMenu } from './ui/Menu';
+import { Pilula, type TomDaPilula } from './ui/Pilula';
 import { rotuloDoHorario } from '../lib/horario';
 
 export interface WebinarResumo {
@@ -53,6 +54,8 @@ interface WebinarLinhaProps {
   onExcluir?: (webinar: WebinarResumo) => void;
   /** Editar abre no título; reagendar, na data. */
   onEditar?: (webinar: WebinarResumo, foco: 'titulo' | 'data') => void;
+  /** A situação da linha em pílula (a contagem da próxima live); sem ela, a linha só diz o horário. */
+  situacao?: { tom: TomDaPilula; sinal?: string; texto: string };
 }
 
 /**
@@ -75,10 +78,10 @@ export function acoesDoWebinar(webinar: WebinarResumo, { onExcluir, onEditar }: 
 }
 
 /** Uma linha de webinar: uma ação visível (entrar), o resto no menu. */
-export function WebinarLinha({ webinar, onEntrar, onExcluir, onEditar }: WebinarLinhaProps) {
+export function WebinarLinha({ webinar, onEntrar, onExcluir, onEditar, situacao }: WebinarLinhaProps) {
   const acoes = acoesDoWebinar(webinar, { onExcluir, onEditar });
   return (
-    <li className="flex items-center gap-4 py-4">
+    <li className="flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-[var(--ink-hi)] text-pretty">{webinar.title}</p>
         <p className="mt-1 text-xs text-[var(--ink-lo)]">
@@ -86,6 +89,13 @@ export function WebinarLinha({ webinar, onEntrar, onExcluir, onEditar }: Webinar
           {webinar.channels.length > 0 && <> · {webinar.channels.join(', ')}</>}
           {webinar.type === 'pre-recorded' && <> · vídeo gravado</>}
         </p>
+        {situacao && (
+          <div className="mt-2">
+            <Pilula tom={situacao.tom} sinal={situacao.sinal}>
+              {situacao.texto}
+            </Pilula>
+          </div>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <Button variant="ghost" size="sm" onClick={() => onEntrar(webinar)}>
