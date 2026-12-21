@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useState, type Ref } from 'react';
 import { ChevronDown, Radio } from 'lucide-react';
 import { formatarTempo } from '../lib/graficos';
 import { PwStreamLogo } from './PwStreamLogo';
@@ -7,6 +7,7 @@ import { Button } from './ui/Button';
 import { Menu, type ItemDeMenu } from './ui/Menu';
 import { useToast } from './ui/Toast';
 import { PularParaOConteudo } from './ui/PularParaOConteudo';
+import { Pilula } from './ui/Pilula';
 
 /** O que a barra sabe da transmissão. */
 export type TransmissaoNaBarra =
@@ -49,8 +50,6 @@ interface BarraDoEstudioProps {
   /** A mesa de corte (preview + Corte/Fusão) ligada — o padrão é o corte direto. */
   mesaDeCorte: boolean;
   onMesaDeCorte: (ligada: boolean) => void;
-  /** A frase do ar, no miolo da barra em telas largas: o que está (ou não) sendo transmitido. */
-  fraseDoAr?: ReactNode;
 }
 
 /** O tempo no ar, no pulso de um segundo, em mono como toda leitura. */
@@ -63,13 +62,27 @@ function TempoNoAr({ inicioEm }: { inicioEm: number }) {
   return <span className="font-mono tabular-nums">{formatarTempo(Math.floor((agora - inicioEm) / 1000))}</span>;
 }
 
-/** O sinal do ar: a palavra no carmim que é só dele, com o ponto que a acompanha nos monitores. */
-export function SeloDoAr({ className = '' }: { className?: string }) {
+/**
+ * A situação do ar, em pílula (sistema v4): "○ Ensaio" fora do ar; no ar, a
+ * pílula cheia no carmim com o ponto que pulsa e o tempo que anda. O sinal e
+ * a palavra dizem o mesmo que a cor.
+ */
+function PilulaDoAr({ transmissao, acesa }: { transmissao: TransmissaoNaBarra; acesa: boolean }) {
+  if (transmissao.fase === 'no-ar' && acesa) {
+    return (
+      <span className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-sig)] px-3.5 text-sm font-semibold text-[var(--color-n-100)]">
+        <span aria-hidden="true" className="pulso-do-ar h-2 w-2 rounded-full bg-[var(--color-n-100)]" />
+        No ar
+        <TempoNoAr inicioEm={transmissao.inicioEm} />
+      </span>
+    );
+  }
+  if (transmissao.fase === 'parada') return <Pilula sinal="○">Ensaio</Pilula>;
+  const palavra = transmissao.fase === 'entrando' ? 'Entrando' : transmissao.fase === 'encerrando' ? 'Encerrando' : 'Conectando';
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-sig-lift)] ${className}`}>
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--color-sig)]" />
-      Ao vivo
-    </span>
+    <Pilula tom="aviso" sinal="◐">
+      {palavra}
+    </Pilula>
   );
 }
 
@@ -101,7 +114,6 @@ export function BarraDoEstudio({
   gravando,
   mesaDeCorte,
   onMesaDeCorte,
-  fraseDoAr,
 }: BarraDoEstudioProps) {
   const toast = useToast();
   const idDoMotivo = useId();
@@ -111,10 +123,6 @@ export function BarraDoEstudio({
     { rotulo: 'Saída em 1080p (Full HD)', tipo: 'radio', marcado: resolucao === '1080p', onSelect: () => onResolucao('1080p') },
     { rotulo: 'Mesa de corte (preview e Corte/Fusão)', tipo: 'checkbox', marcado: mesaDeCorte, onSelect: () => onMesaDeCorte(!mesaDeCorte) },
   ];
-  const canais =
-    canaisLigados === 0
-      ? 'Nenhum canal ligado'
-      : `Canais: ${canaisProntos} de ${canaisLigados} ${canaisLigados === 1 ? 'pronto' : 'prontos'}`;
   const noAr = transmissao.fase === 'no-ar' ? transmissao : null;
   // O carmim só acende com um canal de fato recebendo a live (Regra do Ar);
   // antes disso a barra diz que está conectando, e depois de todos caírem, que não há canal
@@ -130,6 +138,25 @@ export function BarraDoEstudio({
     noAr && noAr.canaisComProblema > 0 && noAr.canaisQueDesistiram !== noAr.canaisTotal
       ? `${contagem} · ${noAr.canaisComProblema} com problema`
       : contagem;
+  // O botão dos canais: a fração curta à vista, a frase inteira para o leitor de tela
+  const botaoDosCanais = noAr
+    ? {
+        sinal: noAr.canaisNoAr === 0 && noAr.canaisQueDesistiram === noAr.canaisTotal ? '✕' : noAr.canaisComProblema > 0 || noAr.canaisNoAr === 0 ? '▲' : '●',
+        tom:
+          noAr.canaisNoAr === 0 && noAr.canaisQueDesistiram === noAr.canaisTotal
+            ? 'text-[var(--sig-texto)]'
+            : noAr.canaisComProblema > 0 || noAr.canaisNoAr === 0
+              ? 'text-[var(--aviso)]'
+              : 'text-[var(--ok)]',
+        fracao: `${noAr.canaisNoAr}/${noAr.canaisTotal}`,
+        frase: canaisNoAr,
+      }
+    : {
+        sinal: canaisLigados === 0 ? '○' : canaisProntos === canaisLigados ? '●' : '▲',
+        tom: canaisLigados === 0 ? 'text-[var(--ink-lo)]' : canaisProntos === canaisLigados ? 'text-[var(--ok)]' : 'text-[var(--aviso)]',
+        fracao: canaisLigados === 0 ? '' : `${canaisProntos}/${canaisLigados}`,
+        frase: canaisLigados === 0 ? 'nenhum canal ligado' : `${canaisProntos} de ${canaisLigados} ${canaisLigados === 1 ? 'pronto' : 'prontos'}`,
+      };
 
   // O que o leitor de tela ouve: só quando a fase muda (o tempo no ar não entra)
   const faseFalada =
@@ -149,81 +176,71 @@ export function BarraDoEstudio({
       <p role="status" className="sr-only">
         {faseFalada}
       </p>
-      <header className="flex h-12 shrink-0 items-center gap-4 border-b border-[var(--line)] bg-[var(--surface)] px-3 sm:px-4">
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-3 sm:px-4">
         <PularParaOConteudo />
         <button
           type="button"
           onClick={onSair}
           aria-label="PwStreamer, voltar ao Painel"
-          className="flex shrink-0 items-center cursor-pointer"
+          className="flex shrink-0 items-center rounded-xl cursor-pointer"
         >
           {/* A marca fala no console, mas quieta: o gradiente sem o brilho nem o círculo que pisca */}
-          <span className="hidden sm:inline-flex">
-            <PwStreamLogo iconSize={24} textSize="sm" discreto />
-          </span>
-          <span className="inline-flex sm:hidden">
-            <PwStreamLogo iconSize={24} showText={false} discreto />
-          </span>
+          <PwStreamLogo iconSize={28} showText={false} discreto />
         </button>
 
-        <h1 id="estudio-titulo" tabIndex={-1} className="min-w-0 shrink-0 truncate text-sm font-medium text-[var(--ink-hi)]">
-          Estúdio
-          {sessao && <span className="font-normal text-[var(--ink-lo)]"> · {sessao}</span>}
+        <h1 id="estudio-titulo" tabIndex={-1} className="flex min-w-0 items-baseline gap-2 truncate text-sm">
+          <span className="shrink-0 text-[var(--ink-lo)]">Estúdio</span>
+          {sessao && (
+            <>
+              <span aria-hidden="true" className="text-[var(--ink-dim)]">
+                /
+              </span>
+              <span className="sr-only">: </span>
+              <span className="truncate font-semibold text-[var(--ink-hi)]">{sessao}</span>
+            </>
+          )}
         </h1>
 
-        {/* A frase do ar morava na bandeja; a bandeja agora flutua, e a leitura corrida fica aqui */}
-        {fraseDoAr && (
-          <p
-            className="hidden min-w-0 flex-1 truncate text-center text-xs text-[var(--ink-lo)] xl:block"
-            title={typeof fraseDoAr === 'string' ? fraseDoAr : undefined}
-          >
-            {fraseDoAr}
-          </p>
-        )}
-
-        <div className="ml-auto flex shrink-0 items-center gap-4">
+        <div className="ml-auto flex shrink-0 items-center gap-2.5">
           <Menu
             rotulo={`Saída do programa: ${resolucao}${gravando ? ', gravando' : ''}${mesaDeCorte ? ', mesa de corte ligada' : ''}`}
             itens={itensDaSaida}
             alinhar="direita"
-            classeDoGatilho="hidden min-h-11 items-center gap-1.5 rounded-xl px-2 transition-colors duration-150 hover:bg-[var(--panel)] cursor-pointer sm:inline-flex"
+            classeDoGatilho="hidden min-h-11 items-center gap-1.5 rounded-xl px-2.5 transition-colors duration-150 hover:bg-[var(--fill)] cursor-pointer sm:inline-flex"
             gatilho={
               <span className="flex items-center gap-1.5">
-                <span className="flex flex-col items-start gap-0.5 leading-none">
-                  <span className="text-xs font-semibold leading-none text-[var(--ink-hi)]">{resolucao}</span>
-                  <span className="text-xs leading-none text-[var(--ink-lo)]">{gravando ? 'Gravando' : 'Saída'}</span>
-                </span>
+                <span className="font-mono text-xs tabular-nums text-[var(--ink-hi)]">{resolucao}</span>
+                <span className="text-xs text-[var(--ink-lo)]">{gravando ? '· gravando' : '· saída'}</span>
                 <ChevronDown size={14} aria-hidden="true" className="text-[var(--ink-lo)]" />
               </span>
             }
           />
-          {noAr ? (
-            <span className="hidden items-center gap-3 text-xs text-[var(--ink-hi)] md:inline-flex">
-              {acesa && <SeloDoAr />}
-              {acesa && <TempoNoAr inicioEm={noAr.inicioEm} />}
-              <AcaoDeTexto tamanho="xs" onClick={onCanais} className="min-h-11">
-                {canaisNoAr}
-              </AcaoDeTexto>
+          <span className="hidden md:inline-flex">
+            <PilulaDoAr transmissao={transmissao} acesa={acesa} />
+          </span>
+          <Button variant="ghost" size="sm" onClick={onCanais} className="hidden md:inline-flex">
+            <span aria-hidden="true" className={botaoDosCanais.tom}>
+              {botaoDosCanais.sinal}
             </span>
-          ) : (
-            <span className="hidden md:inline-flex">
-              <AcaoDeTexto tamanho="xs" onClick={onCanais} className="min-h-11">
-                {canais}
-              </AcaoDeTexto>
-            </span>
-          )}
+            Canais
+            {botaoDosCanais.fracao && (
+              <span aria-hidden="true" className="font-mono tabular-nums text-[var(--ink-lo)]">
+                {botaoDosCanais.fracao}
+              </span>
+            )}
+            <span className="sr-only">: {botaoDosCanais.frase}</span>
+          </Button>
 
           {transmissao.fase === 'parada' && (
             <>
-              {/* A ação da tela do console, e por isso a única com a cor da marca (Regra da Voz Única) */}
+              {/* A ação da tela do console: a única com a cor da marca, e a única com o brilho que atravessa */}
               <Button
                 variant="primary"
-                size="sm"
                 aria-disabled={impedimento ? 'true' : undefined}
                 aria-describedby={impedimento ? idDoMotivo : undefined}
-                icon={<Radio size={14} aria-hidden="true" />}
+                icon={<Radio size={16} aria-hidden="true" />}
                 onClick={() => (impedimento ? toast.info('Ainda não dá para entrar ao vivo', impedimento) : onEntrarAoVivo())}
-                className="hidden sm:inline-flex"
+                className={`hidden sm:inline-flex ${impedimento ? '' : 'efeito-brilho'}`}
               >
                 Entrar ao vivo
               </Button>
@@ -235,21 +252,22 @@ export function BarraDoEstudio({
             </>
           )}
           {transmissao.fase === 'entrando' && (
-            <Button variant="primary" size="sm" loading icon={<Radio size={14} aria-hidden="true" />} className="hidden sm:inline-flex">
+            <Button variant="primary" loading icon={<Radio size={16} aria-hidden="true" />} className="hidden sm:inline-flex">
               Entrando ao vivo…
             </Button>
           )}
+          {/* Encerrar é um controle à parte, nunca o mesmo botão que entrou: em tom, e cheio só na confirmação */}
           {transmissao.fase === 'no-ar' && (
-            <Button variant="danger" size="sm" onClick={onEncerrar} className="hidden sm:inline-flex">
-              Encerrar transmissão
+            <Button variant="danger" onClick={onEncerrar} className="hidden sm:inline-flex">
+              Encerrar transmissão…
             </Button>
           )}
           {transmissao.fase === 'encerrando' && (
-            <Button variant="danger" size="sm" loading className="hidden sm:inline-flex">
+            <Button variant="danger" loading className="hidden sm:inline-flex">
               Encerrando…
             </Button>
           )}
-          <Button variant="ghost" size="sm" onClick={onSair}>
+          <Button variant="quiet" size="sm" onClick={onSair}>
             Sair do estúdio
           </Button>
         </div>
@@ -261,9 +279,7 @@ export function BarraDoEstudio({
       >
         {noAr ? (
           <span className="inline-flex items-center gap-2">
-            {acesa && <SeloDoAr />}
-            {acesa && <TempoNoAr inicioEm={noAr.inicioEm} />}
-            {acesa && <span aria-hidden="true">·</span>}
+            <PilulaDoAr transmissao={transmissao} acesa={acesa} />
             <AcaoDeTexto tamanho="xs" onClick={onCanais} className="min-h-11">
               {canaisNoAr}
             </AcaoDeTexto>

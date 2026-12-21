@@ -181,7 +181,7 @@ export function PainelDoEstudio({
                 onClick={() => escolherGrupo(id)}
                 title={descricao}
                 className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0 text-xs lg:px-1 transition-colors duration-150 cursor-pointer ${
-                  atual ? 'bg-[var(--sel)] text-[var(--sel-ink)] shadow-[var(--shadow-ctl)]' : 'text-[var(--ink-lo)] hover:bg-[var(--panel)] hover:text-[var(--ink-hi)]'
+                  atual ? 'bg-[var(--fill-2)] font-medium text-[var(--ink-hi)]' : 'text-[var(--ink-lo)] hover:bg-[var(--fill)] hover:text-[var(--ink-hi)]'
                 }`}
               >
                 <Icone size={18} aria-hidden="true" />

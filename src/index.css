@@ -552,6 +552,9 @@ html { scrollbar-gutter: stable; }
 
 @keyframes brilho { from { background-position: 130% 0; } to { background-position: -30% 0; } }
 
+/* O ponto do ar: pulsa devagar na pílula "No ar" do estúdio. */
+.pulso-do-ar { animation: pulse-blink 1.6s ease-in-out infinite; }
+
 /* A luz sob o ponteiro: o cartão lê --luz-x e --luz-y (postos pelo ponteiro,
    em JS, na fase 2); sem ponteiro, nada aparece. */
 .efeito-luz { position: relative; isolation: isolate; }
@@ -658,7 +661,15 @@ html { scrollbar-gutter: stable; }
   border-radius: calc(var(--pw-frame-radius, var(--radius-2xl)) + 2px); }
 .pw-frame--pvw { background: var(--color-n-89); }   /* Y 74,54 % — 3,802:1 contra o tally */
 .pw-frame--pgm { background: var(--color-n-14); }
-[data-air="on"] .pw-frame--pgm { background: var(--color-sig); }
+/* No ar, o anel do programa vira o feixe (sistema v4): uma luz que corre a
+   borda diz "no ar" do outro lado da sala. As marcas de canto continuam: são
+   o sinal que não depende da cor. Movimento reduzido: o anel vermelho parado. */
+[data-air="on"] .pw-frame--pgm {
+  background: conic-gradient(from var(--feixe-angulo),
+    rgb(217 31 45 / 0.45) 0 62%, var(--color-sig-lift) 78%, var(--color-n-100) 84%,
+    var(--color-sig-lift) 90%, rgb(217 31 45 / 0.45) 100%);
+  animation: feixe 5s linear infinite;
+}
 [data-air="on"] .pw-frame--pgm::after {
   content: ""; position: absolute; inset: -10px; pointer-events: none;
   --m: var(--color-n-92); --aw: 13%; --ah: 22%; --t: 4px;
@@ -901,6 +912,8 @@ html { scrollbar-gutter: stable; }
      brilho some; a luz sob o ponteiro aparece sem transição. */
   .efeito-feixe { animation: none; background: var(--color-sig); }
   .efeito-brilho::after { display: none; }
+  .pulso-do-ar { animation: none; }
+  [data-air="on"] .pw-frame--pgm { animation: none; background: var(--color-sig); }
 }
 /* stylelint-enable declaration-no-important */
 
