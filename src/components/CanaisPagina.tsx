@@ -1,13 +1,14 @@
 import { useRef } from 'react';
 import { CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { Destination } from '../types';
-import { estadoDoCanal, nomeDaPlataforma, pendenciaDoCanal } from '../lib/canais';
+import { estadoDoCanal, nomeDaPlataforma, pendenciaCurta, pendenciaDoCanal } from '../lib/canais';
 import type { FalhaAoSalvar } from '../lib/dadosDaConta';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 import { useConfirm } from './ui/ConfirmDialog';
 import { Menu, useFocoNaLista } from './ui/Menu';
 import { CabecalhoDePagina, Pagina } from './ui/Pagina';
+import { Pilula } from './ui/Pilula';
 import { PlataformaIcone } from './ui/PlataformaIcone';
 import { Switch } from './ui/Switch';
 
@@ -121,16 +122,19 @@ export function CanaisPagina({
       />
 
       {canais.length === 0 ? (
-        <div className="mt-12 border-t border-[var(--line)] pt-6">
+        <section aria-label="Seus canais" className="mt-8 rounded-3xl border border-[var(--line)] bg-[var(--surface)] px-5 py-6">
           <p className="max-w-prose text-sm text-[var(--ink-lo)]">
             Nenhum canal conectado ainda. Conecte o YouTube, o Facebook, a Twitch ou um servidor RTMP seu — a live vai para todos ao mesmo tempo.
           </p>
-        </div>
+        </section>
       ) : (
-        <ul {...foco.lista} className="mt-12 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+        // Sistema v4: a lista num cartão, como "Quem recebe esta live" no Painel
+        <ul {...foco.lista} className="mt-8 divide-y divide-[var(--line)] rounded-3xl border border-[var(--line)] bg-[var(--surface)]">
           {canais.map((canal) => {
             const estado = estadoDoCanal(canal);
             const pendencia = pendenciaDoCanal(canal);
+            // Na pílula, a forma curta ("Sem chave"); a frase inteira fica no title
+            const curta = pendenciaCurta(canal);
             const situacao = situacaoDosCanais[canal.id];
             const gravando = situacao?.tipo === 'salvando' ? situacao : null;
             // A falha sai quando o canal chega ao que se pediu: por outra aba, ou
@@ -142,31 +146,34 @@ export function CanaisPagina({
                 ? situacao
                 : null;
             return (
-              <li key={canal.id} ref={(el) => { linhasRef.current.set(canal.id, el); }} className="py-4">
-                <div className="flex items-center gap-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)]">
+              <li key={canal.id} ref={(el) => { linhasRef.current.set(canal.id, el); }} className="px-4 py-3.5 sm:px-5">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--fill)] text-[var(--ink-hi)]">
                     <PlataformaIcone plataforma={canal.platform} size={18} />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-[var(--ink-hi)]">{canal.name}</p>
-                    {/* Quebra como texto: no celular, "Falta o servidor e a chave"
-                        desce inteira para a linha de baixo em vez de se espremer
-                        em três ao lado do interruptor. */}
-                    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[var(--ink-lo)]">
-                      <span>{nomeDaPlataforma(canal.platform)} ·</span>
-                      {gravando ? (
-                        // Enquanto o banco não confirma, o estado de antes não vale mais
-                        <span>{gravando.mudanca === 'remover' ? 'Removendo…' : 'Salvando…'}</span>
-                      ) : estado === 'incompleto' ? (
-                        // Pendência na tinta do nome, com ícone: não pode ler igual a "Desligado"
-                        <span className="inline-flex items-start gap-1 text-[var(--ink-hi)]">
-                          <CircleAlert size={12} aria-hidden="true" className="mt-0.5 shrink-0" />
-                          {pendencia}
-                        </span>
-                      ) : (
-                        <span>{estado === 'pronto' ? 'Pronto' : 'Desligado'}</span>
-                      )}
-                    </p>
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <div className="min-w-0 flex-1 basis-40">
+                      <p className="truncate text-sm font-medium text-[var(--ink-hi)]">{canal.name}</p>
+                      <p className="mt-0.5 text-xs text-[var(--ink-lo)]">{nomeDaPlataforma(canal.platform)}</p>
+                    </div>
+                    {/* A situação numa pílula: o sinal e a palavra dizem o mesmo que a cor.
+                        No celular ela desce inteira para baixo do nome. */}
+                    {gravando ? (
+                      // Enquanto o banco não confirma, o estado de antes não vale mais
+                      <Pilula sinal="◐">{gravando.mudanca === 'remover' ? 'Removendo…' : 'Salvando…'}</Pilula>
+                    ) : estado === 'incompleto' ? (
+                      <span title={pendencia ?? undefined}>
+                        <Pilula tom="aviso" sinal="▲">
+                          {curta ? curta[0].toUpperCase() + curta.slice(1) : pendencia}
+                        </Pilula>
+                      </span>
+                    ) : estado === 'pronto' ? (
+                      <Pilula tom="ok" sinal="●">
+                        Pronto
+                      </Pilula>
+                    ) : (
+                      <Pilula sinal="○">Desligado</Pilula>
+                    )}
                   </div>
                   <Switch
                     checked={canal.selected}
@@ -184,8 +191,8 @@ export function CanaisPagina({
                 </div>
                 {/* A falha ao salvar, na coluna do nome: o que não mudou, por quê, e a saída */}
                 {falha && (
-                  <p role="alert" className="mt-3 flex items-start gap-2 pl-14 text-pretty text-sm text-[var(--ink-hi)]">
-                    <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <p role="alert" className="mt-3 flex items-start gap-2 text-pretty text-sm text-[var(--ink-hi)] sm:pl-14">
+                    <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--sig-texto)]" />
                     <span>
                       {fraseDaFalha(canal.name, falha.mudanca, falha.motivo)}{' '}
                       {falha.motivo === 'sem-login' ? (

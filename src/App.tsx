@@ -1,7 +1,7 @@
 import { AcaoDeTexto } from './components/ui/AcaoDeTexto';
 import { apiFetch } from './lib/apiFetch';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { AppHeader, type VisaoDoApp } from './components/AppHeader';
+import { AppHeader, situacaoDoPlano, type VisaoDoApp } from './components/AppHeader';
 import type { MudancaNoCanal, SituacaoDoCanal } from './components/CanaisPagina';
 import { rotuloDoHorario } from './lib/horario';
 import { AuthAndPricing } from './components/AuthAndPricing';
@@ -719,6 +719,7 @@ export default function App() {
         <ConfiguracoesPagina
           ehSuperAdmin={user?.role === 'super-admin'}
           onIrPara={setCurrentView}
+          plano={user ? situacaoDoPlano(user) : undefined}
         />
       ) : (
         <Dashboard
