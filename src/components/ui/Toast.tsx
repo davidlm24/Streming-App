@@ -156,7 +156,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div
-        className="fixed bottom-4 right-4 left-4 sm:left-auto flex flex-col gap-2.5 pointer-events-none"
+        className="fixed bottom-[calc(1rem+var(--barra-de-baixo))] right-4 left-4 sm:left-auto flex flex-col gap-2.5 pointer-events-none"
         style={{ zIndex: 'var(--z-toast)' }}
         // `polite` para não interromper leitor de tela no meio de uma frase.
         role="status"
