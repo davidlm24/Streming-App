@@ -140,7 +140,7 @@ export async function gravarComConfirmacao(gravar: (uid: string) => Promise<void
 // conta responder, e as cópias da mídia do estúdio (midiaDoNavegador). Saem
 // quando a pessoa sai da conta e quando a sessão acaba, para não ficarem para
 // o próximo num computador compartilhado.
-const COPIAS_DA_CONTA = ['pwstream_user', 'pwstream_transmission_settings_', 'pwstream_destinations_', 'pwstream_webinars_', 'pwstream_banners_', 'pwstream_tickers_'];
+const COPIAS_DA_CONTA = ['pwstream_user', 'pwstream_transmission_settings_', 'pwstream_destinations_', 'pwstream_webinars_', 'pwstream_banners_', 'pwstream_tickers_', 'pw_ultimo_estudio_'];
 
 /** Resolve quando o navegador apagou as cópias, ou quando desistiu de esperar por ele. */
 function apagarCopiasDaConta(): Promise<void> {

@@ -301,7 +301,11 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
                 autoFocus
                 placeholder="Como vão chamar você"
                 className="h-11 rounded-2xl border border-[var(--line-ctl)] bg-[var(--well)] px-3 text-sm text-[var(--ink-hi)] placeholder:text-[var(--ink-dim)]"
+                aria-describedby="nome-no-ar"
               />
+              <span id="nome-no-ar" className="text-xs text-[var(--ink-lo)]">
+                O público pode ver este nome quando você estiver no ar.
+              </span>
             </label>
             <Button type="submit" disabled={fase !== 'pronto'} loading={fase === 'preparando'} className="w-full">
               {temCamera || temMicrofone || fase !== 'pronto' ? 'Entrar na sala' : 'Entrar para ver e ouvir'}

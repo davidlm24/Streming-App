@@ -60,6 +60,9 @@ import {
 } from './Teleprompter';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { useToast } from './ui/Toast';
+import { acaoDaTecla, tecladoOcupado } from '../lib/atalhosDoEstudio';
+import { fraseDoUltimo, guardarUltimo, lerUltimo, retratoDoPrograma, type UltimoEstudio } from '../lib/ultimoEstudio';
+import { Button } from './ui/Button';
 import { useConfirm } from './ui/ConfirmDialog';
 import { ConfirmarAoVivo } from './ConfirmarAoVivo';
 
@@ -111,6 +114,15 @@ const entre = (valor: unknown, { minimo, maximo, padrao }: { minimo: number; max
 
 const QR_INICIAL: QrDoEstudio = { link: '', titulo: '', preco: '', ...QR_PADRAO, noPreview: false };
 
+/**
+ * O que o app consulta quando o botão Voltar do navegador quer sair do
+ * estúdio: com uma live ou uma gravação em curso, a saída pergunta antes.
+ */
+export interface GuardaDaSaida {
+  precisa: () => boolean;
+  sair: () => Promise<void>;
+}
+
 interface EstudioProps {
   /** A conta: a mídia, o QR code, os banners e os tickers do estúdio são dela. */
   usuario: { uid: string; name?: string };
@@ -130,6 +142,8 @@ interface EstudioProps {
   canais: Destination[];
   onCanais: () => void;
   onSair: () => void;
+  /** Preenchida enquanto o estúdio está aberto. */
+  guardaDaSaida: { current: GuardaDaSaida | null };
   /** O chat mora no app: sobrevive às idas e voltas do estúdio. */
   comentarios: Comment[];
   onComentar: (texto: string) => void;
@@ -164,6 +178,7 @@ export function Estudio({
   canais,
   onCanais,
   onSair,
+  guardaDaSaida,
   comentarios,
   onComentar,
   onLimparChat,
@@ -764,6 +779,9 @@ export function Estudio({
     if (precisaDaTela(cenaDoPreviewRef.current) && !substitutoRef.current) escolherCena(CENA_INICIAL);
   };
 
+  // A cena que "Repor como estava" não pôde trazer sem a tela: entra quando a tela chegar
+  const cenaAEsperaDaTelaRef = useRef<string | null>(null);
+
   const alternarTela = async () => {
     if (screenStream) {
       pararTela();
@@ -772,12 +790,14 @@ export function Estudio({
     // Cancelar o seletor do navegador não muda nada
     const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).catch(() => null);
     if (!stream) return;
+    const esperada = cenaPeloId(cenaAEsperaDaTelaRef.current ?? undefined);
+    cenaAEsperaDaTelaRef.current = null;
     setScreenStream(stream);
     stream.getVideoTracks()[0]?.addEventListener('ended', pararTela);
     // A tela entra no preview, pronta para o corte. Se o preview já tem uma
     // cena com tela (a que esperava por ela), fica a que foi escolhida
     if (precisaDaTela(cenaDoPreviewRef.current)) return;
-    const comTela = cenaPeloId('cena-tela-e-camera');
+    const comTela = esperada ?? cenaPeloId('cena-tela-e-camera');
     if (comTela) escolherCena(comTela);
   };
 
@@ -826,6 +846,7 @@ export function Estudio({
 
   // No modo direto a cena sem tela nem chega a entrar: o clique explica e aponta o conserto
   const escolherCenaDaMesa = (c: Cena) => {
+    cenaAEsperaDaTelaRef.current = null;
     if (direto && precisaDaTela(c) && !temTela) {
       toast.info('Essa cena precisa da tela', 'Compartilhe a tela, ou ponha um clipe ou uma apresentação no lugar dela pela ferramenta Mídia.');
       return;
@@ -1315,6 +1336,16 @@ export function Estudio({
     if (gravacaoRef.current) void pararEGuardar();
     onSair();
   };
+  // Sem lista de dependências: a guarda lê a live e a gravação deste render
+  useEffect(() => {
+    guardaDaSaida.current = {
+      precisa: () => faseDoAr === 'entrando' || !!transmissaoRef.current || !!gravacaoRef.current,
+      sair: sairDoEstudio,
+    };
+    return () => {
+      guardaDaSaida.current = null;
+    };
+  });
   const [colunas, setColunas] = usePreferencia<Colunas>('pw_colunas_do_estudio', COLUNAS_INICIAIS, (c) => ({
     painel: entre(c.painel, COLUNAS.painel),
     painelRecolhido: c.painelRecolhido === true,
@@ -1458,6 +1489,80 @@ export function Estudio({
 
   const ligados = canais.filter((d) => d.selected);
 
+  // ── Repor como estava ─────────────────────────────────────────────────────
+  // Recarregar perdia a cena e os gráficos que estavam ligados. O estúdio abre
+  // limpo do mesmo jeito, e oferece o que o programa tinha
+  const [paraRepor, setParaRepor] = useState<UltimoEstudio | null>(() => lerUltimo(usuario.uid, webinar?.id ?? null));
+  const guardouRef = useRef(false);
+  const webinarId = webinar?.id ?? null;
+  useEffect(() => {
+    const retrato = retratoDoPrograma(programa, relogio, webinarId, Date.now());
+    // Limpo desde que abriu, não apaga o que ainda está sendo oferecido
+    if (!retrato && !guardouRef.current) return;
+    guardarUltimo(usuario.uid, retrato);
+    guardouRef.current = retrato !== null;
+  }, [programa, relogio, webinarId, usuario.uid]);
+  const cenaParaRepor = paraRepor ? cenaPeloId(paraRepor.cenaId) : undefined;
+  const reporPedeATela = !!cenaParaRepor && precisaDaTela(cenaParaRepor) && !temTela && !!navigator.mediaDevices?.getDisplayMedia;
+  const fecharRepor = () => {
+    setParaRepor(null);
+    // O botão some com o aviso: o foco fica no estúdio, e não no <body>
+    areaDoEstudioRef.current?.focus({ preventScroll: true });
+  };
+  const repor = () => {
+    if (!paraRepor) return;
+    const { bannerId, tickerId, cronometro, oferta } = paraRepor;
+    if (cenaParaRepor && precisaDaTela(cenaParaRepor) && !temTela) cenaAEsperaDaTelaRef.current = cenaParaRepor.id;
+    else if (cenaParaRepor && cenaParaRepor.id !== CENA_INICIAL.id) escolherCena(cenaParaRepor);
+    setEscolha((e) => ({
+      ...e,
+      bannerId: bannerId ?? e.bannerId,
+      tickerId: tickerId ?? e.tickerId,
+      cronometro: cronometro ? { titulo: cronometro.titulo, noPreview: true } : e.cronometro,
+    }));
+    if (cronometro) setRelogio(cronometro.relogio);
+    if (oferta) setQr((q) => ({ ...q, noPreview: true }));
+    fecharRepor();
+    // No mesmo clique: o navegador só abre o seletor de tela dentro do gesto
+    if (reporPedeATela) void alternarTela();
+  };
+  const dispensarRepor = () => {
+    guardarUltimo(usuario.uid, null);
+    fecharRepor();
+  };
+
+  // ── Os nomes no programa ──────────────────────────────────────────────────
+  const [nomes, setNomes] = usePreferencia('pw_nomes_no_programa', { ligados: true }, (n) => ({ ligados: n.ligados !== false }));
+
+  // ── Os atalhos do teclado ─────────────────────────────────────────────────
+  const [atalhos, setAtalhos] = usePreferencia('pw_atalhos_do_estudio', { letras: true }, (a) => ({ letras: a.letras !== false }));
+  // Com o foco em outro lugar, o leitor de tela não ouviria o botão mudar
+  const [falaDoAtalho, setFalaDoAtalho] = useState('');
+  const aoTeclarRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  aoTeclarRef.current = (e) => {
+    const acao = acaoDaTecla(e, { letras: atalhos.letras, cenas: CENAS.length });
+    if (!acao || e.defaultPrevented || tecladoOcupado(e.target)) return;
+    e.preventDefault();
+    if (acao.tipo === 'cena') {
+      const escolhida = CENAS[acao.indice];
+      escolherCenaDaMesa(escolhida);
+      if (!precisaDaTela(escolhida) || temTela) setFalaDoAtalho(`Cena ${escolhida.nome}`);
+    } else if (acao.tipo === 'microfone') {
+      if (!leitura.microfone) return abrirFerramenta('preparar');
+      alternarMicrofone();
+      setFalaDoAtalho(mudo ? 'Microfone ligado' : 'Microfone mudo');
+    } else {
+      if (!leitura.camera) return abrirFerramenta('preparar');
+      alternarCamera();
+      setFalaDoAtalho(cameraDesligada ? 'Câmera ligada' : 'Câmera desligada');
+    }
+  };
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => aoTeclarRef.current(e);
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, []);
+
   const painel = (() => {
     switch (ferramenta) {
       case 'preparar':
@@ -1490,6 +1595,8 @@ export function Estudio({
             onTentarDeNovo={() => void tentarAparelhosDeNovo()}
             tentando={tentandoAparelhos}
             esperando={esperandoAparelhos}
+            letrasLigadas={atalhos.letras}
+            onLetras={(letras) => setAtalhos({ letras })}
           />
         );
       case 'chat':
@@ -1576,6 +1683,8 @@ export function Estudio({
             onSilenciar={silenciar}
             onTirar={(id) => void tirarDaSala(id)}
             onTentarDeNovo={(id) => malha.tentarDeNovo(id)}
+            nomesNoPrograma={nomes.ligados}
+            onNomesNoPrograma={(ligados) => setNomes({ ligados })}
           />
         );
       case 'camera':
@@ -1614,6 +1723,7 @@ export function Estudio({
       cameraDesligada={cameraDesligada}
       camera={ajustes}
       relogio={relogio}
+      nomes={nomes.ligados}
       mostrarGuias={mostrarGuias}
       playerDoClipe={player}
       paginaDaApresentacao={apresentacao.mostrada}
@@ -1634,6 +1744,7 @@ export function Estudio({
       paginaDaApresentacao: apresentacao.mostrada,
       convidados: pessoasDaSala.map((p) => ({ id: `g-${p.id}`, nome: p.nome, semVideo: p.semVideo })),
       silenciados: silenciados.map((id) => `g-${id}`),
+      nomes: nomes.ligados,
     });
   });
 
@@ -1688,6 +1799,25 @@ export function Estudio({
         className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_var(--col-painel)] lg:overflow-hidden"
       >
         <div className="order-1 flex min-w-0 flex-col lg:order-none lg:min-h-0">
+          <p role="status" className="sr-only">
+            {falaDoAtalho}
+          </p>
+          {paraRepor && (
+            <section
+              aria-label="Repor como estava"
+              className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-1.5 text-sm text-[var(--ink)]"
+            >
+              <p className="min-w-0 flex-1 basis-64 text-pretty">{fraseDoUltimo(paraRepor, temTela)}</p>
+              <div className="flex shrink-0 items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={repor} className="min-h-11">
+                  {reporPedeATela ? 'Repor e compartilhar a tela' : 'Repor como estava'}
+                </Button>
+                <AcaoDeTexto tamanho="xs" onClick={dispensarRepor} className="min-h-11">
+                  Dispensar
+                </AcaoDeTexto>
+              </div>
+            </section>
+          )}
           <div className="min-h-0 flex-1 p-3 sm:p-4 compacto:p-3">
           <MesaDeMonitores
             cenaDoPrograma={cenaPeloId(programa.sceneId)?.nome ?? ''}
@@ -1733,6 +1863,7 @@ export function Estudio({
                 cameraIndisponivel={!leitura.camera}
                 onAparelhoIndisponivel={() => abrirFerramenta('preparar')}
                 esperandoAparelhos={esperandoAparelhos}
+                letrasLigadas={atalhos.letras}
               />
             }
             cenas={

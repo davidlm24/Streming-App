@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react';
+import { telaDoEndereco } from '../lib/enderecos';
 import { PwStreamLogo } from './PwStreamLogo';
 import { Button } from './ui/Button';
 
 /**
- * Os endereços que o app conhece: o início (o painel, com conta), /admin e a
- * sala do convidado. Qualquer outro mostrava o início sem dizer nada, e quem
+ * Os endereços que o app conhece: os das telas (lib/enderecos) e a sala do
+ * convidado. Qualquer outro mostrava o início sem dizer nada, e quem
  * digitou errado não tinha como saber que o link estava quebrado.
  */
 export function enderecoConhecido(caminho: string): boolean {
-  const limpo = caminho.replace(/\/+$/, '') || '/';
-  return limpo === '/' || limpo === '/index.html' || limpo === '/admin' || /^\/sala\/[^/]+(\/[^/]+)?$/.test(limpo);
+  return telaDoEndereco(caminho) !== null || /^\/sala\/[^/]+(\/[^/]+)?\/*$/.test(caminho);
 }
 
 /**

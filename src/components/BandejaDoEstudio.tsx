@@ -39,6 +39,8 @@ interface BandejaDoEstudioProps {
   onAparelhoIndisponivel: () => void;
   /** O navegador ainda mostra o pedido de permissão. */
   esperandoAparelhos: boolean;
+  /** Os atalhos M e V ligados: a dica de cada botão os conta. */
+  letrasLigadas: boolean;
 }
 
 /** O ícone do aparelho que não veio: o desligado com a marca de alerta. */
@@ -159,6 +161,7 @@ export function BandejaDoEstudio({
   cameraIndisponivel,
   onAparelhoIndisponivel,
   esperandoAparelhos,
+  letrasLigadas,
 }: BandejaDoEstudioProps) {
   const dispositivos = useDispositivos(stream);
   // Uma trilha que parou não está em uso: o menu não pode marcar o aparelho que caiu
@@ -220,7 +223,8 @@ export function BandejaDoEstudio({
             // pressionado" dizia ao leitor de tela o contrário do que é
             rotulo={mudo ? 'Mudo' : 'Microfone'}
             detalhe={mudo ? 'microfone desligado' : 'ligado'}
-            title={mudo ? 'Microfone mudo: clique para ligar' : 'Microfone ligado: clique para silenciar'}
+            title={`${mudo ? 'Microfone mudo: clique para ligar' : 'Microfone ligado: clique para silenciar'}${letrasLigadas ? ' (tecla M)' : ''}`}
+            atalho={letrasLigadas ? 'm' : undefined}
             onClick={onAlternarMicrofone}
             icone={mudo ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
             ladrilhoClassName={juntoDoMenu(itensDoMicrofone)}
@@ -251,7 +255,8 @@ export function BandejaDoEstudio({
             tom={cameraDesligada ? 'neutro' : 'ok'}
             rotulo={cameraDesligada ? 'Sem vídeo' : 'Câmera'}
             detalhe={cameraDesligada ? 'câmera desligada' : 'ligada'}
-            title={cameraDesligada ? 'Câmera desligada: clique para ligar' : 'Câmera ligada: clique para desligar'}
+            title={`${cameraDesligada ? 'Câmera desligada: clique para ligar' : 'Câmera ligada: clique para desligar'}${letrasLigadas ? ' (tecla V)' : ''}`}
+            atalho={letrasLigadas ? 'v' : undefined}
             onClick={onAlternarCamera}
             icone={cameraDesligada ? <CameraOff size={18} aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}
             ladrilhoClassName={juntoDoMenu(itensDaCamera)}

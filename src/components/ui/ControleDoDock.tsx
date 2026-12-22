@@ -52,6 +52,7 @@ export function ControleDoDock({
   pressionado,
   onClick,
   title,
+  atalho,
   className = '',
   ladrilhoClassName = '',
 }: {
@@ -69,6 +70,8 @@ export function ControleDoDock({
   pressionado?: boolean;
   onClick: () => void;
   title?: string;
+  /** A tecla que faz o mesmo, no formato de aria-keyshortcuts. */
+  atalho?: string;
   className?: string;
   /** Para encostar o ladrilho num menu ao lado (o canto direito reto). */
   ladrilhoClassName?: string;
@@ -78,6 +81,7 @@ export function ControleDoDock({
       type="button"
       aria-pressed={pressionado}
       title={title}
+      aria-keyshortcuts={atalho}
       onClick={onClick}
       className={`group flex w-16 shrink-0 flex-col items-center gap-2.5 rounded-2xl pt-0.5 compacto:gap-0.5 compacto:rounded-xl text-xs font-medium outline-offset-2 cursor-pointer ${className}`}
     >

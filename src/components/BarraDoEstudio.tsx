@@ -308,9 +308,15 @@ export function BarraDoEstudio({
             <AcaoDeTexto tamanho="xs" onClick={onCanais} className="min-h-11">
               {canaisNoAr}
             </AcaoDeTexto>
+            {/* No celular não há "Encerrar" na barra: sem isto, só sair do estúdio encerrava, e nada dizia isso */}
+            <Button variant="danger" size="sm" onClick={onEncerrar} className="mb-2 min-h-11 sm:hidden">
+              Encerrar transmissão…
+            </Button>
             {/* Aqui não há a linha da situação: a faixa diz o que o aviso da pílula quer dizer */}
             {noAr.subidaInstavel && <span className="w-full pb-2 text-center">A live pode cair: a internet não está dando conta.</span>}
           </span>
+        ) : transmissao.fase !== 'parada' ? (
+          <span className="py-2 text-center">{transmissao.fase === 'entrando' ? 'Entrando ao vivo…' : 'Encerrando a transmissão…'}</span>
         ) : queda ? (
           <span className="inline-flex flex-wrap items-center justify-center gap-x-3 py-1.5">
             <PilulaDoAr transmissao={transmissao} acesa={acesa} queda={queda} />
