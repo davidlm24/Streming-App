@@ -36,7 +36,7 @@ export const DURACAO_DA_FUSAO = 400;
 // elevada pela sombra, com a borda que acende no aperto e a duração dentro
 // dela. O contorno pesado saiu; o volume agora é luz, não traço.
 const TECLA =
-  'min-h-14 flex-col gap-0.5 border-transparent bg-[var(--raise)] text-[var(--ink-hi)] shadow-[var(--shadow-raise)] hover:border-[var(--line-ctl)] active:border-[var(--ink-lo)] active:bg-[var(--panel)]';
+  'min-h-14 compacto:min-h-11 compacto:py-0.5 flex-col gap-0.5 border-transparent bg-[var(--raise)] text-[var(--ink-hi)] shadow-[var(--shadow-raise)] hover:border-[var(--line-ctl)] active:border-[var(--ink-lo)] active:bg-[var(--panel)]';
 
 /** Corte e Fusão: levam o preview ao programa. Moram na caixa do próximo corte, que diz o que elas levam. */
 export function BotoesDeTransicao({
@@ -162,15 +162,15 @@ interface IconesDeCenaProps {
  * As cenas como uma fileira de diagramas sob o programa. No modo direto (o
  * padrão) o clique já corta: a cena escolhida fica elevada E com o ponto. Na
  * mesa de corte, a elevada é a do preview e o ponto marca a do programa
- * (carmim só no ar, Regra do Ar). Tudo o mais vai em palavras no nome
- * acessível, não na tela: a fileira é o lugar mais olhado e o mais apertado
- * do console.
+ * (carmim só no ar, Regra do Ar). O nome curto fica à vista: seis diagramas
+ * parecidos só se distinguiam no `title`, que não existe no toque, e um clique
+ * já é público. O resto do estado vai em palavras no nome acessível.
  */
 export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, comConvidados, aoVivo, onEscolher }: IconesDeCenaProps) {
   const direto = useModoDireto();
   return (
     <section aria-label="Cenas">
-      <ul className="flex flex-wrap items-center gap-1.5">
+      <ul className="flex flex-wrap items-center gap-1 max-sm:grid max-sm:grid-cols-3">
         {cenas.map((cena) => {
           const noPreview = cena.id === idDoPreview;
           const noPrograma = cena.id === idDoPrograma;
@@ -186,17 +186,21 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, comCon
                 aria-current={noPreview ? 'true' : undefined}
                 aria-label={estado ? `${cena.nome} (${estado})` : cena.nome}
                 title={estado ? `${cena.nome} · ${estado}` : cena.nome}
-                className={`relative flex h-11 w-14 items-center justify-center rounded-xl transition-colors duration-150 cursor-pointer ${
+                className={`relative flex h-12 min-w-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-2 text-xs leading-4 max-sm:w-full transition-colors duration-150 cursor-pointer ${
                   noPreview
                     ? 'bg-[var(--sel)] text-[var(--sel-ink)] shadow-[var(--shadow-ctl)] ring-1 ring-[var(--sel-line)]'
                     : 'text-[var(--ink-lo)] hover:bg-[var(--panel)] hover:text-[var(--ink)]'
-                } ${semTela ? 'opacity-60' : ''}`}
+                }`}
               >
-                <IconeDaCena id={cena.id} comConvidados={comConvidados} />
+                {/* Só o diagrama apaga: o nome continua legível */}
+                <span className={semTela ? 'opacity-60' : ''}>
+                  <IconeDaCena id={cena.id} comConvidados={comConvidados} />
+                </span>
+                <span className={noPreview ? 'font-medium text-[var(--ink-hi)]' : ''}>{cena.curto}</span>
                 {noPrograma && (
                   <span
                     aria-hidden="true"
-                    className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${aoVivo ? 'bg-[var(--color-sig)]' : 'bg-[var(--ink-hi)]'}`}
+                    className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${aoVivo ? 'bg-[var(--color-sig)]' : 'bg-[var(--ink-hi)]'}`}
                   />
                 )}
               </button>

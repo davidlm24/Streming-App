@@ -1314,8 +1314,24 @@ export function Estudio({
     painel: entre(c.painel, COLUNAS.painel),
     painelRecolhido: c.painelRecolhido === true,
   }));
+  // Quem nunca mexeu na coluna fica com um quarto da janela: num monitor largo
+  // sobrava lugar dos dois lados da imagem, com o painel cortando nomes
+  const [larguraDaJanela, setLarguraDaJanela] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const medir = () => setLarguraDaJanela(window.innerWidth);
+    window.addEventListener('resize', medir);
+    return () => window.removeEventListener('resize', medir);
+  }, []);
+  const larguraAutomatica = Math.min(480, Math.max(COLUNAS.painel.padrao, Math.round(larguraDaJanela / 4)));
+  const larguraDoPainel = colunas.painel === COLUNAS.painel.padrao ? larguraAutomatica : colunas.painel;
+  // Guardado, o padrão quer dizer "automática"; quem escolhe exatamente essa largura
+  // fica 1px ao lado, senão a coluna pulava de volta e as setas do divisor emperravam
+  const mudarOPainel = (largura: number) => {
+    const { padrao } = COLUNAS.painel;
+    setColunas((c) => ({ ...c, painel: largura === larguraAutomatica ? padrao : largura === padrao ? padrao - 1 : largura }));
+  };
   const larguraDasColunas = {
-    '--col-painel': colunas.painelRecolhido ? '6rem' : `min(${colunas.painel}px, ${COLUNAS.painel.tetoNaJanela * 100}vw)`,
+    '--col-painel': colunas.painelRecolhido ? '6rem' : `min(${larguraDoPainel}px, ${COLUNAS.painel.tetoNaJanela * 100}vw)`,
   } as CSSProperties;
   const areaDoEstudioRef = useRef<HTMLElement>(null);
   // Quem entrou pelo teclado continua no estúdio: o botão que abriu sumiu com o painel,
@@ -1665,7 +1681,7 @@ export function Estudio({
         className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_var(--col-painel)] lg:overflow-hidden"
       >
         <div className="order-1 flex min-w-0 flex-col lg:order-none lg:min-h-0">
-          <div className="min-h-0 flex-1 p-3 sm:p-4">
+          <div className="min-h-0 flex-1 p-3 sm:p-4 compacto:p-3">
           <MesaDeMonitores
             cenaDoPrograma={cenaPeloId(programa.sceneId)?.nome ?? ''}
             programaAoVivo={aoVivo}
@@ -1741,7 +1757,7 @@ export function Estudio({
             onAbrirSala={() => abrirFerramenta('convidados')}
           />
           {/* A linha da situação, no pé da coluna (sistema v4): o que está, ou não, indo aos canais, com a saída */}
-          <div className="hidden h-9 shrink-0 items-center gap-4 border-t border-[var(--line)] px-4 text-xs text-[var(--ink-lo)] lg:flex">
+          <div className="hidden h-9 compacto:h-7 shrink-0 items-center gap-4 border-t border-[var(--line)] px-4 text-xs text-[var(--ink-lo)] lg:flex">
             <p className={`min-w-0 truncate ${sinalDoAr.alta ? 'text-[var(--ink-hi)]' : ''}`} title={fraseDoAr}>
               <span aria-hidden="true" className={sinalDoAr.cor}>
                 {sinalDoAr.sinal}
@@ -1751,10 +1767,10 @@ export function Estudio({
             </p>
             {queda && faseDoAr === 'parada' && (
               <span className="ml-auto flex shrink-0 items-center gap-4">
-                <AcaoDeTexto tamanho="xs" sublinhada onClick={entrarDeNovo} className="min-h-8">
+                <AcaoDeTexto tamanho="xs" sublinhada onClick={entrarDeNovo} className="min-h-8 compacto:min-h-6">
                   Entrar de novo
                 </AcaoDeTexto>
-                <AcaoDeTexto tamanho="xs" onClick={dispensarQueda} className="min-h-8">
+                <AcaoDeTexto tamanho="xs" onClick={dispensarQueda} className="min-h-8 compacto:min-h-6">
                   Dispensar
                 </AcaoDeTexto>
               </span>
@@ -1782,9 +1798,10 @@ export function Estudio({
             <DivisorDeColuna
               rotulo="Largura do painel de ferramentas"
               lado="esquerda"
-              largura={colunas.painel}
+              largura={larguraDoPainel}
               {...COLUNAS.painel}
-              onLargura={(painel) => setColunas((c) => ({ ...c, painel }))}
+              padrao={larguraAutomatica}
+              onLargura={mudarOPainel}
               className="hidden lg:block"
             />
           )}
