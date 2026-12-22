@@ -171,7 +171,7 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, comCon
   return (
     <section aria-label="Cenas">
       <ul className="flex flex-wrap items-center gap-1 max-sm:grid max-sm:grid-cols-3">
-        {cenas.map((cena) => {
+        {cenas.map((cena, i) => {
           const noPreview = cena.id === idDoPreview;
           const noPrograma = cena.id === idDoPrograma;
           const semTela = precisaDaTela(cena) && !temTela;
@@ -185,7 +185,8 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, comCon
                 onClick={() => onEscolher(cena)}
                 aria-current={noPreview ? 'true' : undefined}
                 aria-label={estado ? `${cena.nome} (${estado})` : cena.nome}
-                title={estado ? `${cena.nome} · ${estado}` : cena.nome}
+                aria-keyshortcuts={`Alt+${i + 1}`}
+                title={`${estado ? `${cena.nome} · ${estado}` : cena.nome} (Alt + ${i + 1})`}
                 className={`relative flex h-12 min-w-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-2 text-xs leading-4 max-sm:w-full transition-colors duration-150 cursor-pointer ${
                   noPreview
                     ? 'bg-[var(--sel)] text-[var(--sel-ink)] shadow-[var(--shadow-ctl)] ring-1 ring-[var(--sel-line)]'

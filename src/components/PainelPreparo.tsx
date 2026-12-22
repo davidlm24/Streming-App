@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Check, CircleAlert, Minus } from 'lucide-react';
 import { fraseDaCamera, fraseDaFalha, type FalhaDoAparelho, type LeituraDaCaptura } from '../lib/captura';
+import { CENAS } from '../lib/cenas';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
+import { Switch } from './ui/Switch';
 
 /** Pronto, pede atenção ou opcional — por ícone e palavra, nunca só por cor. */
 type Situacao = 'ok' | 'atencao' | 'opcional';
@@ -77,6 +79,8 @@ export function PainelPreparo({
   onTentarDeNovo,
   tentando,
   esperando,
+  letrasLigadas,
+  onLetras,
 }: {
   camera: LeituraDaCaptura['camera'];
   cameraDesligada: boolean;
@@ -118,6 +122,9 @@ export function PainelPreparo({
   tentando: boolean;
   /** O navegador ainda mostra o pedido de permissão: nada falhou ainda. */
   esperando: boolean;
+  /** Os atalhos de uma letra (M e V) ligados. */
+  letrasLigadas: boolean;
+  onLetras: (ligadas: boolean) => void;
 }) {
   // O aparelho que não veio diz por quê, e o conserto é aqui mesmo, sem sair do estúdio
   const tentar = { rotulo: tentando ? 'Tentando…' : 'Tentar de novo', onClick: onTentarDeNovo };
@@ -240,6 +247,25 @@ export function PainelPreparo({
             </>
           )}
         </dl>
+      </section>
+
+      {/* No celular não há teclado para eles */}
+      <section aria-labelledby="preparo-atalhos" className="mt-4 border-t border-[var(--line)] px-4 pt-4 max-sm:hidden">
+        <h3 id="preparo-atalhos" className="text-sm font-medium text-[var(--ink-hi)]">
+          Atalhos do teclado
+        </h3>
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-[var(--ink-lo)]">
+          <dt className={`font-mono ${letrasLigadas ? 'text-[var(--ink-hi)]' : ''}`}>M</dt>
+          <dd>liga e silencia o microfone{letrasLigadas ? '' : ' (desligado)'}</dd>
+          <dt className={`font-mono ${letrasLigadas ? 'text-[var(--ink-hi)]' : ''}`}>V</dt>
+          <dd>liga e desliga a câmera{letrasLigadas ? '' : ' (desligado)'}</dd>
+          <dt className="font-mono text-[var(--ink-hi)]">Alt + 1 a {CENAS.length}</dt>
+          <dd>escolhe a cena, na ordem em que aparecem</dd>
+        </dl>
+        <div className="mt-2 flex min-h-11 items-center justify-between gap-4">
+          <p className="text-pretty text-xs text-[var(--ink-lo)]">Teclas M e V. Não agem enquanto você escreve num campo.</p>
+          <Switch checked={letrasLigadas} onChange={onLetras} rotulo="Usar as teclas M e V" />
+        </div>
       </section>
     </div>
   );

@@ -42,8 +42,8 @@ export interface Caixa {
   h: number;
 }
 
-/** A fonte dos gráficos: a mesma Inter do palco HTML (`--font-sans`); a Poppins é só do logotipo. */
-export const fonteDoPalco = (px: number, peso = 400) => `${peso} ${Math.round(px)}px Inter, system-ui, sans-serif`;
+/** A fonte dos gráficos: a mesma do palco HTML (`--font-sans`), senão o programa sai com outra letra que o preview. */
+export const fonteDoPalco = (px: number, peso = 400) => `${peso} ${Math.round(px)}px "IBM Plex Sans", system-ui, sans-serif`;
 
 /** O recorte da origem para object-fit: cover numa caixa w × h. */
 export function recorteDeCapa(nw: number, nh: number, w: number, h: number) {

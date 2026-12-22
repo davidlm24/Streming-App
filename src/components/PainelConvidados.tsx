@@ -5,6 +5,7 @@ import { leituraDaLigacao, leituraDoLugar, lugarDoConvidado, type PalcoDosConvid
 import { useModoDireto } from '../context/ModoDaMesa';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
+import { Switch } from './ui/Switch';
 import { useToast } from './ui/Toast';
 
 /**
@@ -38,9 +39,12 @@ interface PainelConvidadosProps {
   onTirar: (id: string) => void;
   /** Refaz a ligação com quem está na sala sem som nem imagem. */
   onTentarDeNovo: (id: string) => void;
+  /** Os nomes sobre as pessoas no programa; vale na hora. */
+  nomesNoPrograma: boolean;
+  onNomesNoPrograma: (ligados: boolean) => void;
 }
 
-export function PainelConvidados({ link, onNovoLink, conectada, pessoas, palco, saidas, limiteDePessoas, onPalco, onSilenciar, onTirar, onTentarDeNovo }: PainelConvidadosProps) {
+export function PainelConvidados({ link, onNovoLink, conectada, pessoas, palco, saidas, limiteDePessoas, onPalco, onSilenciar, onTirar, onTentarDeNovo, nomesNoPrograma, onNomesNoPrograma }: PainelConvidadosProps) {
   const direto = useModoDireto();
   const toast = useToast();
   const [copiado, setCopiado] = useState(false);
@@ -81,6 +85,18 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, palco, 
         <AcaoDeTexto tamanho="xs" icone={<RefreshCw size={12} aria-hidden="true" />} onClick={onNovoLink} className="mt-2 min-h-11 text-left">
           Gerar um link novo (o antigo deixa de valer)
         </AcaoDeTexto>
+      </section>
+
+      <section aria-labelledby="nomes-no-programa" className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h3 id="nomes-no-programa" className="text-sm font-medium text-[var(--ink-hi)]">
+            Nomes no programa
+          </h3>
+          <p className="mt-1 text-pretty text-xs text-[var(--ink-lo)]">
+            Com duas pessoas ou mais na tela, o público vê o nome de cada uma. O convidado escreve o dele; desligar tira todos na hora.
+          </p>
+        </div>
+        <Switch checked={nomesNoPrograma} onChange={onNomesNoPrograma} rotulo="Mostrar os nomes no programa" />
       </section>
 
       <section aria-labelledby="quem-esta-na-sala">

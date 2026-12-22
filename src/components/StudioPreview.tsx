@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent as EventoDeMouse, type ReactNode, type TouchEvent as EventoDeToque } from 'react';
 import { Maximize2, User } from 'lucide-react';
 import type { GeometriaDoCard, Participant, StudioSceneState } from '../types';
-import { ALTURA_DO_PALCO, LARGURA_DO_PALCO, caixasComConvidados, type Caixa } from '../lib/palco/medidas';
+import { ALTURA_DO_PALCO, LARGURA_DO_PALCO, caixasComConvidados, umCqw, type Caixa } from '../lib/palco/medidas';
+import { FOLGA_DA_ETIQUETA, etiquetaDoNome, nomeParaOAr } from '../lib/palco/nomes';
 import { CARD_PADRAO, FORMATOS_DO_CARD, convidadosDoEstado, dentroDoPalco } from '../lib/cenas';
 import { matrizDaChave, matrizDoDescarte, suavizacaoEmPx, transformacaoDaCamera, type AjustesDaCamera } from '../lib/camera';
 import type { RelogioDoCronometro } from '../lib/graficos';
@@ -108,6 +109,22 @@ function EspelhoDoClipe({ video }: { video: HTMLVideoElement }) {
   return <canvas ref={ref} aria-hidden="true" className="h-full w-full object-contain" />;
 }
 
+/**
+ * O lugar de uma pessoa sem imagem, em frações da caixa e do palco, como o
+ * compositor o desenha: com medidas fixas, um preview pequeno o cortava.
+ */
+function PessoaSemImagem({ nome, frase }: { nome: string | null; frase: string }) {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center text-center leading-tight">
+      <span aria-hidden="true" className="mb-[0.8cqw] flex aspect-square h-2/5 max-h-[10cqw] items-center justify-center rounded-full bg-[var(--raise)] text-[var(--ink-lo)]">
+        <User className="h-1/2 w-1/2" />
+      </span>
+      {nome && <p className="text-[length:1.75cqw] font-medium text-[var(--ink-hi)]">{nome}</p>}
+      <p className="text-[length:1.5cqw] text-[var(--ink-lo)]">{frase}</p>
+    </div>
+  );
+}
+
 interface StudioPreviewProps {
   /** O estado em edição: o que o próximo corte leva ao programa. */
   estado: StudioSceneState;
@@ -119,6 +136,8 @@ interface StudioPreviewProps {
   /** Os ajustes da câmera valem nos dois monitores ao mesmo tempo, como o aparelho. */
   camera: AjustesDaCamera;
   relogio: RelogioDoCronometro;
+  /** Os nomes sobre as pessoas, como no programa. */
+  nomes: boolean;
   mostrarGuias: boolean;
   /** O player do clipe do programa (lib/playerDoClipe): o preview o espelha quando traz o mesmo clipe. */
   playerDoClipe?: PlayerDoClipe | null;
@@ -151,6 +170,7 @@ export function StudioPreview({
   cameraDesligada,
   camera,
   relogio,
+  nomes,
   mostrarGuias,
   playerDoClipe = null,
   paginaDaApresentacao = null,
@@ -166,6 +186,8 @@ export function StudioPreview({
   const ativos = participantes.filter((p) => estado.activeParticipantIds.includes(p.id));
   const fonteDaCamera = ativos.find((p) => p.isLocal);
   const fonteDaTela = ativos.find((p) => p.isScreenShare);
+
+  const temConvidados = convidadosDoEstado(estado.activeParticipantIds).length > 0;
 
   // ── Câmera ──────────────────────────────────────────────────────────────
   const desenharCamera = (nome: string) => (
@@ -189,14 +211,9 @@ export function StudioPreview({
           }}
         />
       ) : (
-        <div className="flex flex-col items-center justify-center p-4 text-center">
-          <div className="mb-3 flex size-16 items-center justify-center rounded-full bg-[var(--raise)] text-[var(--ink-lo)]">
-            <User size={32} aria-hidden="true" />
-          </div>
-          <p className="text-sm font-medium text-[var(--ink-hi)]">{nome}</p>
-          {/* Desligada é escolha de quem opera; sem stream é a câmera que não veio (permissão ou aparelho) */}
-          <p className="text-xs text-[var(--ink-lo)]">{cameraDesligada ? 'Câmera desligada' : 'Sem imagem da câmera'}</p>
-        </div>
+        // Com mais gente na tela, o nome está na etiqueta. Desligada é escolha de quem
+        // opera; sem stream é a câmera que não veio (permissão ou aparelho)
+        <PessoaSemImagem nome={nomes && !temConvidados ? nome : null} frase={cameraDesligada ? 'Câmera desligada' : 'Sem imagem da câmera'} />
       )}
     </div>
   );
@@ -368,7 +385,7 @@ export function StudioPreview({
     );
   };
 
-  // Um convidado da sala: a imagem em cover, ou o nome com a inicial quando falta
+  // Um convidado da sala: a imagem em cover, ou a silhueta quando falta. O nome é da etiqueta
   const desenharConvidado = (p: Participant) => (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--stage)]">
       {p.stream && p.hasVideo ? (
@@ -382,15 +399,36 @@ export function StudioPreview({
           className="h-full w-full object-cover"
         />
       ) : (
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--raise)] text-base font-medium text-[var(--ink-hi)]">
-            {p.name.charAt(0).toUpperCase()}
-          </span>
-          <p className="text-xs text-[var(--ink-lo)]">{p.name}</p>
-        </div>
+        <PessoaSemImagem nome={null} frase={p.hasVideo ? 'Sem imagem da câmera' : 'Câmera desligada'} />
       )}
     </div>
   );
+
+  // A etiqueta com o nome: as MESMAS medidas do compositor (lib/palco/nomes), em % e cqw do palco
+  const desenharNome = (p: Participant, caixa: Caixa, redonda: boolean) => {
+    const e = etiquetaDoNome(caixa, { comTicker: !!estado.graficos.ticker, redonda });
+    const texto = nomeParaOAr(p.name);
+    if (!e || !texto) return null;
+    return (
+      <span
+        key={`nome-${p.id}`}
+        className="pointer-events-none absolute z-10 truncate font-medium"
+        style={{
+          left: `${(e.x / LARGURA_DO_PALCO) * 100}%`,
+          bottom: `${(1 - e.base / ALTURA_DO_PALCO) * 100}%`,
+          maxWidth: `${(e.larguraMaxima / LARGURA_DO_PALCO) * 100}%`,
+          transform: e.centrada ? 'translateX(-50%)' : undefined,
+          fontSize: `${e.px / umCqw}cqw`,
+          lineHeight: FOLGA_DA_ETIQUETA.linha,
+          padding: `${FOLGA_DA_ETIQUETA.y}em ${FOLGA_DA_ETIQUETA.x}em`,
+          background: 'var(--g-fundo)',
+          color: 'var(--g-texto)',
+        }}
+      >
+        {texto}
+      </span>
+    );
+  };
 
   // ── A composição da cena ────────────────────────────────────────────────
   const composicao = () => {
@@ -431,6 +469,7 @@ export function StudioPreview({
               emCard ? { borderColor: estado.graficos.cor } : {},
             ),
           )}
+          {nomes && [fonteDaCamera, ...convidados].map((p, i) => desenharNome(p, pessoas[i], emCard && card.formato === 'circle'))}
         </div>
       );
     }

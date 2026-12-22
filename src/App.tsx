@@ -16,6 +16,8 @@ import { useToast } from './components/ui/Toast';
 import { limiteDeCanaisLigados, getPlan } from './lib/plans';
 import { cabeLigado } from './lib/canais';
 import { COR_PADRAO } from './lib/graficos';
+import { TITULO_DO_SITE, enderecoDaTela, telaDoEndereco, tituloDaTela } from './lib/enderecos';
+import type { GuardaDaSaida } from './components/Estudio';
 import { focarNoConteudo } from './components/ui/PularParaOConteudo';
 import {
   ErroAoSalvar,
@@ -201,7 +203,24 @@ export default function App() {
     }
   }, []);
 
-  const [currentView, setCurrentView] = useState<VisaoDoApp>('dashboard');
+  // Cada tela tem um endereço (lib/enderecos): recarregar fica nela, e Voltar anda entre elas
+  const [telaInicial] = useState(() => telaDoEndereco(window.location.pathname));
+  const [currentView, definirVista] = useState<VisaoDoApp>(telaInicial?.visao ?? 'dashboard');
+  const [webinarNoEstudio, setWebinarNoEstudio] = useState<{ id: string; title: string } | undefined>(
+    telaInicial?.webinarId ? { id: telaInicial.webinarId, title: '' } : undefined,
+  );
+  const irPara = (visao: VisaoDoApp, webinarId: string | null = null) => {
+    const endereco = enderecoDaTela(visao, webinarId);
+    if (window.location.pathname !== endereco) {
+      window.history.pushState(null, '', endereco);
+      window.scrollTo(0, 0);
+    }
+    definirVista(visao);
+  };
+  const setCurrentView = (visao: VisaoDoApp) => irPara(visao, visao === 'studio' ? webinarNoEstudio?.id : null);
+  const guardaDaSaida = useRef<GuardaDaSaida | null>(null);
+  // Para onde o botão Voltar ia, enquanto o estúdio pergunta se encerra a live
+  const destinoDaSaida = useRef<VisaoDoApp | null>(null);
   // Ao sair do estúdio, o botão que o abriu já não existe e o foco caía no <body>:
   // ele vai para o título da tela de volta. Compara com a vista anterior de
   // verdade (não com uma flag de montagem, que o StrictMode dispara à toa).
@@ -233,13 +252,12 @@ export default function App() {
       // (app_private.is_super_admin(), com o papel que o servidor mantém igual
       // à mesma lista).
       const isSuperAdmin = user?.role === 'super-admin';
-      if (pathname.endsWith('/admin') || hash === '#admin' || search.includes('mode=admin')) {
-        if (isSuperAdmin) {
-          setCurrentView('super-admin');
-        } else {
-          // Sem alarde: a rota simplesmente não existe para quem não é admin.
-          setCurrentView('dashboard');
-        }
+      // Sem conta ainda não há papel a conferir, e o endereço espera o login
+      if (user && (pathname.endsWith('/admin') || hash === '#admin' || search.includes('mode=admin'))) {
+        // Sem alarde: a rota simplesmente não existe para quem não é admin.
+        const visao = isSuperAdmin ? 'super-admin' : 'dashboard';
+        window.history.replaceState(null, '', enderecoDaTela(visao));
+        definirVista(visao);
       }
 
       const urlParams = new URLSearchParams(window.location.search);
@@ -255,15 +273,49 @@ export default function App() {
 
     handleUrlRoute();
     window.addEventListener('hashchange', handleUrlRoute);
-    window.addEventListener('popstate', handleUrlRoute);
     return () => {
       window.removeEventListener('hashchange', handleUrlRoute);
-      window.removeEventListener('popstate', handleUrlRoute);
     };
     // Depende do papel: com [] o handler fechava sobre o `user` do primeiro
     // render, e um admin que entrasse DEPOIS da montagem seria devolvido ao
     // dashboard ao usar a própria rota.
   }, [user?.role]);
+
+  // Voltar e avançar do navegador. Do estúdio com uma live ou uma gravação em
+  // curso, ele pergunta como o "Sair do estúdio": antes, Voltar deixava o app
+  // e derrubava a live
+  const aoVoltarRef = useRef<() => void>(() => {});
+  aoVoltarRef.current = () => {
+    const tela = telaDoEndereco(window.location.pathname);
+    if (!tela) return;
+    const guarda = guardaDaSaida.current;
+    const oMesmoEstudio = tela.visao === 'studio' && tela.webinarId === (webinarNoEstudio?.id ?? null);
+    if (currentView === 'studio' && !oMesmoEstudio && guarda?.precisa()) {
+      window.history.pushState(null, '', enderecoDaTela('studio', webinarNoEstudio?.id));
+      if (destinoDaSaida.current) return; // já está perguntando
+      destinoDaSaida.current = tela.visao === 'studio' ? 'dashboard' : tela.visao;
+      void guarda.sair().finally(() => {
+        destinoDaSaida.current = null;
+      });
+      return;
+    }
+    // Um formulário aberto por cima era da tela que ficou para trás
+    setIsCreateWebinarOpen(false);
+    setIsAddChannelsModalOpen(false);
+    setIsPlansModalOpen(false);
+    if (tela.visao === 'super-admin' && user?.role !== 'super-admin') {
+      window.history.replaceState(null, '', enderecoDaTela('dashboard'));
+      definirVista('dashboard');
+      return;
+    }
+    if (tela.visao === 'studio') setWebinarNoEstudio(tela.webinarId ? { id: tela.webinarId, title: '' } : undefined);
+    definirVista(tela.visao);
+  };
+  useEffect(() => {
+    const aoVoltar = () => aoVoltarRef.current();
+    window.addEventListener('popstate', aoVoltar);
+    return () => window.removeEventListener('popstate', aoVoltar);
+  }, []);
 
   // Dynamic webinars list
   const [webinars, setWebinars] = useState<Array<{
@@ -305,7 +357,6 @@ export default function App() {
 
   const [destinations, setDestinations] = useState<Destination[]>(INITIAL_DESTINATIONS);
   // O webinar pelo qual se entrou no estúdio: dá o nome da sessão e o roteiro dela
-  const [webinarNoEstudio, setWebinarNoEstudio] = useState<{ id: string; title: string } | undefined>(undefined);
 
   // A cor dos gráficos da live (borda do card da câmera, banners, ticker, QR e
   // cronômetro) começa neutra. Era vermelha, e no estúdio o vermelho quer dizer
@@ -498,8 +549,20 @@ export default function App() {
 
   const entrarNoEstudio = (webinar?: { id: string; title: string }) => {
     setWebinarNoEstudio(webinar ? { id: webinar.id, title: webinar.title } : undefined);
-    setCurrentView('studio');
+    irPara('studio', webinar?.id);
   };
+
+  const tituloDoEstudio = webinarDoEstudio?.title;
+  useEffect(() => {
+    const caminho = window.location.pathname;
+    document.title = /^\/sala\//.test(caminho)
+      ? 'Sala do convidado · PwStreamer'
+      : !enderecoConhecido(caminho)
+        ? 'Página não encontrada · PwStreamer'
+        : user
+          ? tituloDaTela(currentView, tituloDoEstudio)
+          : TITULO_DO_SITE;
+  }, [user, currentView, tituloDoEstudio]);
 
   // -------------------------------------------------------------
   // OS DADOS DA CONTA (Supabase)
@@ -618,7 +681,8 @@ export default function App() {
     return (
       <AuthAndPricing 
         onAuthSuccess={handleAuthSuccess} 
-        initialView="landing"
+        // Quem abriu o endereço de uma tela da conta quer entrar, não conhecer o site
+        initialView={telaInicial && telaInicial.visao !== 'dashboard' ? 'login' : 'landing'}
       />
     );
   }
@@ -641,6 +705,8 @@ export default function App() {
       {currentView === 'studio' ? (
         <MidiaDoEstudioProvider key={user.uid} conta={user.uid}>
           <Estudio
+            // Voltar de um webinar para outro troca de estúdio: o roteiro e o que estava no programa são de cada um
+            key={webinarNoEstudio?.id ?? 'sem-agenda'}
             usuario={{ uid: user.uid, name: user.name }}
             limiteDePessoas={getPlan(user.plan)?.participantes ?? 3}
             contaSemPlano={Boolean(user.isExpired)}
@@ -648,7 +714,8 @@ export default function App() {
             webinar={webinarDoEstudio}
             canais={destinations}
             onCanais={() => setIsAddChannelsModalOpen(true)}
-            onSair={() => setCurrentView('dashboard')}
+            onSair={() => setCurrentView(destinoDaSaida.current ?? 'dashboard')}
+            guardaDaSaida={guardaDaSaida}
             comentarios={comments}
             onComentar={handlePostComment}
             onLimparChat={handleClearComments}
@@ -659,7 +726,7 @@ export default function App() {
             onTokenDaSala={salvarTokenDaSala}
           />
         </MidiaDoEstudioProvider>
-      ) : currentView === 'super-admin' ? (
+      ) : currentView === 'super-admin' && user.role === 'super-admin' ? (
         <SuperAdminPanel onBack={() => setCurrentView('dashboard')} onSair={handleLogout} user={user} />
       ) : currentView === 'billing' ? (
         <PlanoPagina user={user} />

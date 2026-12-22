@@ -6,6 +6,7 @@ import { desenhaATela, type PlayerDoClipe } from '../playerDoClipe';
 import type { PaginaMostrada } from '../useApresentacao';
 import { GraficosNoCanvas } from './graficosNoCanvas';
 import { SomDoPrograma } from './somDoPrograma';
+import { FOLGA_DA_ETIQUETA, alturaDaEtiqueta, etiquetaDoNome, nomeParaOAr } from './nomes';
 import {
   ALTURA_DO_PALCO,
   ESCALA_DE_PX_FIXO,
@@ -38,10 +39,12 @@ export interface EntradaDoCompositor {
   saindo: SaidaDaFusao | null;
   /** O primeiro nome de quem opera, para o lugar da câmera sem imagem. */
   nome: string;
-  /** Os convidados da sala que podem estar em cena: o nome fica no lugar da imagem que faltar. */
+  /** Os convidados da sala que podem estar em cena. */
   convidados: { id: string; nome: string; semVideo: boolean }[];
   /** Os convidados (pelo id na cena) cuja voz quem opera cortou do programa: vale na hora, sem corte, como o mudo. */
   silenciados: string[];
+  /** Escreve o nome das pessoas no programa: vale na hora, sem corte, para tirar do ar um nome indevido. */
+  nomes: boolean;
   cameraDesligada: boolean;
   /** Ao vivo nos dois monitores, como o próprio aparelho (exceções do corte). */
   camera: AjustesDaCamera;
@@ -326,6 +329,9 @@ export class CompositorDoPrograma {
         const desenhar = (caixa: Caixa) => (id === FONTE_CAMERA ? this.desenharCamera(e, caixa, estado) : this.desenharConvidado(id, caixa, e));
         if (emCard) this.emMolduraDeCard(pessoas[i], card, estado.graficos.cor, desenhar);
         else desenhar(pessoas[i]);
+        if (!e.nomes) return;
+        const nome = id === FONTE_CAMERA ? e.nome : this.nomeDoConvidado(id, e);
+        this.desenharNome(nome, pessoas[i], { comTicker: !!estado.graficos.ticker, redonda: emCard && card.formato === 'circle' });
       });
       return;
     }
@@ -397,7 +403,9 @@ export class CompositorDoPrograma {
     const trilha = (video.srcObject as MediaStream | null)?.getVideoTracks()[0];
     const pronta = !e.cameraDesligada && trilha?.readyState === 'live' && video.readyState >= 2 && video.videoWidth > 0;
     if (!pronta) {
-      this.desenharCameraSemImagem(e, caixa);
+      // Com mais gente na tela, o nome está na etiqueta; sozinho, no lugar da imagem
+      const sozinho = convidadosDoEstado(estado.activeParticipantIds).length === 0;
+      this.desenharPessoaSemImagem(e.nomes && sozinho ? e.nome : null, e.cameraDesligada ? 'Câmera desligada' : 'Sem imagem da câmera', caixa);
       ctx.restore();
       return;
     }
@@ -415,7 +423,38 @@ export class CompositorDoPrograma {
     ctx.restore();
   }
 
-  /** Um convidado da sala numa caixa: a imagem em cover, ou o nome com a silhueta quando ela falta. */
+  private nomeDoConvidado(id: string, e: EntradaDoCompositor) {
+    return e.convidados.find((c) => c.id === id)?.nome ?? this.nomesDosConvidados.get(id) ?? 'Convidado';
+  }
+
+  /** A etiqueta com o nome, no pé da caixa da pessoa (medidas em nomes.ts, as mesmas do preview). */
+  private desenharNome(nome: string, caixa: Caixa, opcoes: { comTicker: boolean; redonda: boolean }) {
+    const etiqueta = etiquetaDoNome(caixa, opcoes);
+    const texto = nomeParaOAr(nome);
+    if (!etiqueta || !texto) return;
+    const { ctx } = this;
+    const { px, base, larguraMaxima, centrada } = etiqueta;
+    const folgaX = px * FOLGA_DA_ETIQUETA.x;
+    const altura = alturaDaEtiqueta(px);
+    ctx.font = fonteDoPalco(px, 500);
+    const cabe = larguraMaxima - 2 * folgaX;
+    let linha = texto;
+    if (ctx.measureText(linha).width > cabe) {
+      const letras = Array.from(texto);
+      while (letras.length > 1 && ctx.measureText(`${letras.join('')}…`).width > cabe) letras.pop();
+      linha = `${letras.join('').trimEnd()}…`;
+    }
+    const largura = ctx.measureText(linha).width + 2 * folgaX;
+    const x = centrada ? etiqueta.x - largura / 2 : etiqueta.x;
+    ctx.fillStyle = TINTAS_DO_PALCO.fundoDeGrafico;
+    ctx.fillRect(x, base - altura, largura, altura);
+    ctx.fillStyle = TINTAS_DO_PALCO.textoDeGrafico;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(linha, x + folgaX, base - altura / 2);
+  }
+
+  /** Um convidado da sala numa caixa: a imagem em cover, ou a silhueta quando ela falta. O nome é da etiqueta. */
   private desenharConvidado(id: string, caixa: Caixa, e: EntradaDoCompositor) {
     const { ctx } = this;
     ctx.save();
@@ -426,23 +465,18 @@ export class CompositorDoPrograma {
     ctx.fillRect(caixa.x, caixa.y, caixa.w, caixa.h);
     const video = this.videosDosConvidados.get(id);
     const presente = e.convidados.find((c) => c.id === id);
-    const nome = presente?.nome ?? this.nomesDosConvidados.get(id) ?? 'Convidado';
     const trilha = (video?.srcObject as MediaStream | null)?.getVideoTracks()[0];
     // A câmera desligada do convidado manda quadros pretos: a silhueta vem do semVideo dele, como no preview
     if (presente && !presente.semVideo && video && trilha?.readyState === 'live' && video.readyState >= 2 && video.videoWidth > 0) {
       const { sx, sy, sw, sh } = recorteDeCapa(video.videoWidth, video.videoHeight, caixa.w, caixa.h);
       ctx.drawImage(video, sx, sy, sw, sh, caixa.x, caixa.y, caixa.w, caixa.h);
     } else {
-      this.desenharPessoaSemImagem(nome, presente ? (presente.semVideo ? 'Câmera desligada' : 'Sem imagem da câmera') : 'Saiu da sala', caixa);
+      this.desenharPessoaSemImagem(null, presente ? (presente.semVideo ? 'Câmera desligada' : 'Sem imagem da câmera') : 'Saiu da sala', caixa);
     }
     ctx.restore();
   }
 
-  private desenharCameraSemImagem(e: EntradaDoCompositor, caixa: Caixa) {
-    this.desenharPessoaSemImagem(e.nome, e.cameraDesligada ? 'Câmera desligada' : 'Sem imagem da câmera', caixa);
-  }
-
-  private desenharPessoaSemImagem(nome: string, frase: string, caixa: Caixa) {
+  private desenharPessoaSemImagem(nome: string | null, frase: string, caixa: Caixa) {
     const { ctx } = this;
     const cx = caixa.x + caixa.w / 2;
     const d = Math.min(caixa.h * 0.4, 64 * ESCALA_DE_PX_FIXO);
@@ -471,10 +505,10 @@ export class CompositorDoPrograma {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = TINTAS_DO_PALCO.inkHi;
     ctx.font = fonteDoPalco(nomePx, 500);
-    ctx.fillText(nome, cx, cy + d * 0.5 + nomePx);
+    if (nome) ctx.fillText(nome, cx, cy + d * 0.5 + nomePx);
     ctx.fillStyle = TINTAS_DO_PALCO.inkLo;
     ctx.font = fonteDoPalco(estadoPx);
-    ctx.fillText(frase, cx, cy + d * 0.5 + nomePx + estadoPx * 1.6);
+    ctx.fillText(frase, cx, cy + d * 0.5 + (nome ? nomePx + estadoPx * 1.6 : estadoPx * 1.2));
     ctx.textAlign = 'left';
   }
 
