@@ -6,7 +6,7 @@ import { rotuloDoHorario } from '../lib/horario';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
 import { useAgora } from '../lib/useAgora';
 import type { SituacaoDosWebinars } from '../lib/dadosDaConta';
-import { linhaDaTransmissao, linhaDosAparelhos, type AparelhosPresentes, type PermissaoDosAparelhos } from '../lib/prontidao';
+import { linhaDaTransmissao, linhaDoTeste, linhaDosAparelhos, type AparelhosPresentes, type LinhaDeProntidao, type PermissaoDosAparelhos } from '../lib/prontidao';
 import { fraseDaDivergencia, fraseDaFalta, resumoDosDestinos, type Faltando } from '../lib/destinos';
 import { contagem, fusoHorario, organizarAgenda } from '../lib/agenda';
 import { AvisoDeCopiaDosWebinars, FalhaAoCarregarWebinars } from './FalhaDosWebinars';
@@ -24,6 +24,8 @@ interface DashboardProps {
   onTentarDeNovo: () => void;
   /** A conta está sem plano ativo: o servidor recusa a live, e o painel diz isso antes. */
   contaSemPlano: boolean;
+  /** O fim do teste grátis, só para quem está nele: uma live marcada para depois não vai ao ar sem plano. */
+  fimDoTeste?: string;
   onVerPlanos: () => void;
   canais: Destination[];
   onEntrarNoEstudio: (webinar?: WebinarResumo) => void;
@@ -94,6 +96,7 @@ export function Dashboard({
   situacao,
   onTentarDeNovo,
   contaSemPlano,
+  fimDoTeste,
   onVerPlanos,
   canais,
   onEntrarNoEstudio,
@@ -197,7 +200,7 @@ export function Dashboard({
                       Nenhuma live agendada
                     </h2>
                     <p className="mt-2 max-w-prose text-sm text-[var(--ink-lo)] text-pretty">
-                      Agende o próximo webinar para guardar o horário, os canais planejados e o roteiro. Ou abra o estúdio e prepare a live agora.
+                      Agende o próximo webinar para guardar o horário e os canais planejados. Ou abra o estúdio e prepare a live agora.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -228,6 +231,7 @@ export function Dashboard({
               canaisProntos={canais.filter((c) => estadoDoCanal(c) === 'pronto').length}
               algumLigado={canais.some((c) => c.selected)}
               contaSemPlano={contaSemPlano}
+              teste={linhaDoTeste({ emTeste: fimDoTeste !== undefined, fimDoTeste, inicioDaLive: proxima?.startsAt, agora })}
               onVerPlanos={onVerPlanos}
             />
 
@@ -381,6 +385,7 @@ function Prontidao({
   canaisProntos,
   algumLigado,
   contaSemPlano,
+  teste,
   onVerPlanos,
 }: {
   /** Antes de a lista de webinars responder, o cartão não afirma nada. */
@@ -388,6 +393,8 @@ function Prontidao({
   canaisProntos: number;
   algumLigado: boolean;
   contaSemPlano: boolean;
+  /** O teste acaba antes da próxima live, ou null. */
+  teste: LinhaDeProntidao | null;
   onVerPlanos: () => void;
 }) {
   const permissao = usePermissaoDosAparelhos();
@@ -399,6 +406,7 @@ function Prontidao({
   const linhas = [
     ...(aparelhos ? [aparelhos] : []),
     linhaDaTransmissao({ transmissaoDisponivel, contaSemPlano, canaisProntos, algumLigado }),
+    ...(teste ? [teste] : []),
   ];
   const pendentes = linhas.filter((l) => !l.ok).length;
 

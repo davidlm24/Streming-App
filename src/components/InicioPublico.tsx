@@ -46,7 +46,7 @@ export function InicioPublico({ onCriarConta, onEntrar }: InicioPublicoProps) {
             Sua audiência.
           </h1>
           <p className="max-w-xl text-pretty text-lg text-[var(--ink-lo)]">
-            Apresente slides, receba convidados e mostre sua oferta com um QR code, direto do navegador.
+            Uma live para vários canais ao mesmo tempo, com slides, convidados e a sua oferta num QR code, direto do navegador.
           </p>
           <div className="flex flex-wrap justify-center gap-2.5 pt-2">
             <Button size="lg" onClick={onCriarConta}>

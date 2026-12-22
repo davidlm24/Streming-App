@@ -1,8 +1,9 @@
 /* Sistema v4: a interface fala IBM Plex Sans, e todo número que corre
    (tempo no ar, gravação, preço, contagem) fala IBM Plex Mono. A Inter era a
    voz de qualquer painel; a Plex tem o desenho de ferramenta que o console
-   pede. A Poppins segue só na marca, pelo logotipo (`--font-display`). */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap');
+   pede. A Poppins segue só na marca, pelo logotipo (`--font-display`).
+   As fontes vêm por <link> no index.html: um @import aqui só começava a
+   baixar depois deste arquivo, e atrasava o primeiro texto. */
 @import "tailwindcss";
 
 /* O console compacto: janelas baixas, como as de um notebook. O que é barra

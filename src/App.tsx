@@ -644,6 +644,7 @@ export default function App() {
             usuario={{ uid: user.uid, name: user.name }}
             limiteDePessoas={getPlan(user.plan)?.participantes ?? 3}
             contaSemPlano={Boolean(user.isExpired)}
+            onVerPlanos={() => handleRequirePlan('live')}
             webinar={webinarDoEstudio}
             canais={destinations}
             onCanais={() => setIsAddChannelsModalOpen(true)}
@@ -698,6 +699,7 @@ export default function App() {
           situacao={situacaoDosWebinars}
           onTentarDeNovo={tentarDeNovoOsWebinars}
           contaSemPlano={Boolean(user?.isExpired)}
+          fimDoTeste={user?.plan === 'Free Trial' ? user.trialEndsAt : undefined}
           onVerPlanos={() => setCurrentView('billing')}
           canais={destinations}
           onEntrarNoEstudio={entrarNoEstudio}

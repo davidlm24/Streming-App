@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { PlanId } from '../lib/plans';
+import { ContatoDosPlanos } from './ContatoDosPlanos';
 import { ListaDePlanos, SeletorDePeriodo, type Periodo } from './ListaDePlanos';
 import { Button } from './ui/Button';
 import { Modal } from './ui/Modal';
@@ -54,6 +55,7 @@ export function PlansModal({ onClose, currentPlan, reason }: PlansModalProps) {
       <div className="mt-4">
         <ListaDePlanos planoAtual={currentPlan as PlanId} periodo={periodo} semLinhaFinal />
       </div>
+      <ContatoDosPlanos destaque={barrado} className="mt-5 border-t border-[var(--line)] pt-5" />
     </Modal>
   );
 }

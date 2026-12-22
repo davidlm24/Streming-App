@@ -41,7 +41,7 @@ export function limitesDoPlano(plano: Plan): string {
   // Espaço inseparável ( ) entre número e unidade e no fim de cada
   // limite: no celular a linha quebrava em "3 | horas" e deixava "vivo" sozinho.
   const partes = [`${plano.destinosSimultaneos} canais ao mesmo tempo`, `${plano.participantes} pessoas na tela`];
-  if (plano.horasDeTransmissao) partes.push(`${plano.horasDeTransmissao} horas de transmissão ao vivo`);
+  if (plano.horasDeTransmissao) partes.push(`${plano.horasDeTransmissao} horas de transmissão ao vivo por mês`);
   return partes.join(' · ');
 }
 

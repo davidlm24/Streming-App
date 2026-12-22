@@ -14,7 +14,7 @@ const relogio = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:$
  * coisa que anda sozinha, e só depois de alguém apertar "Entrar ao vivo".
  */
 export function DemoDoEstudio() {
-  const [cena, setCena] = useState<CenaDaDemo>('pessoas');
+  const [cena, setCena] = useState<CenaDaDemo>('lado');
   const [palco, setPalco] = useState(true);
   const [oferta, setOferta] = useState(true);
   const [ar, setAr] = useState<Ar>('ensaio');
@@ -42,7 +42,7 @@ export function DemoDoEstudio() {
 
   const noAr = ar === 'no-ar';
   const nomeDaCena = CENAS_DA_DEMO.find((c) => c.valor === cena)!.rotulo;
-  const descricao = `Demonstração do programa na cena ${nomeDaCena}: ${palco && cena !== 'camera' ? 'Marina e o convidado Rafael' : 'Marina'}${
+  const descricao = `Demonstração do programa na cena ${nomeDaCena}: ${palco ? 'Marina e o convidado Rafael' : 'Marina'}${
     cena === 'camera' ? '' : ', o slide da aula'
   }${oferta ? ', e a oferta Curso completo por R$ 197,00 com QR code' : ''}.`;
 
