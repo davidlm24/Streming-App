@@ -99,6 +99,7 @@ export function PainelDoEstudio({
   botaoVerPreviewRef,
   recolhido,
   onRecolher,
+  pessoasNaSala = 0,
   children,
 }: {
   ativa: Ferramenta;
@@ -109,6 +110,8 @@ export function PainelDoEstudio({
   botaoVerPreviewRef: Ref<HTMLButtonElement>;
   recolhido: boolean;
   onRecolher: () => void;
+  /** Quantos convidados estão na sala: o número vai na aba Pessoas, que pode estar fechada quando alguém entra. */
+  pessoasNaSala?: number;
   children: ReactNode;
 }) {
   const grupoAtivo = grupoDa(ativa);
@@ -188,8 +191,19 @@ export function PainelDoEstudio({
                   atual ? 'bg-[var(--fill-2)] font-medium text-[var(--ink-hi)]' : 'text-[var(--ink-lo)] hover:bg-[var(--fill)] hover:text-[var(--ink-hi)]'
                 }`}
               >
-                <Icone size={18} aria-hidden="true" />
+                <span className="relative inline-flex">
+                  <Icone size={18} aria-hidden="true" />
+                  {id === 'pessoas' && pessoasNaSala > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-3.5 -top-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--sel)] px-1 text-xs font-medium tabular-nums leading-none text-[var(--ink-hi)] ring-1 ring-[var(--sel-line)]"
+                    >
+                      {pessoasNaSala}
+                    </span>
+                  )}
+                </span>
                 <span className="max-w-full truncate">{rotulo}</span>
+                {id === 'pessoas' && pessoasNaSala > 0 && <span className="sr-only">, {pessoasNaSala} na sala</span>}
               </button>
             );
           })}

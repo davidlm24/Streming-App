@@ -1,5 +1,5 @@
-import type { StudioSceneState } from '../../types';
-import { CARD_PADRAO, FONTE_CAMERA, medidasDoCard } from '../cenas';
+import type { GeometriaDoCard, StudioSceneState } from '../../types';
+import { CARD_PADRAO, FONTE_CAMERA, convidadosDoEstado } from '../cenas';
 import { matrizDaChave, matrizDoDescarte, suavizacaoEmPx, type AjustesDaCamera, type AjustesDoCroma } from '../camera';
 import type { RelogioDoCronometro } from '../graficos';
 import { desenhaATela, type PlayerDoClipe } from '../playerDoClipe';
@@ -13,8 +13,9 @@ import {
   QPS_DO_PALCO,
   TINTAS_DO_PALCO,
   caixaContida,
+  caixaDoCard,
+  caixasComConvidados,
   caixasDaDivisao,
-  caixasDaGrade,
   fonteDoPalco,
   recorteDeCapa,
   umCqw,
@@ -39,6 +40,8 @@ export interface EntradaDoCompositor {
   nome: string;
   /** Os convidados da sala que podem estar em cena: o nome fica no lugar da imagem que faltar. */
   convidados: { id: string; nome: string; semVideo: boolean }[];
+  /** Os convidados (pelo id na cena) cuja voz quem opera cortou do programa: vale na hora, sem corte, como o mudo. */
+  silenciados: string[];
   cameraDesligada: boolean;
   /** Ao vivo nos dois monitores, como o próprio aparelho (exceções do corte). */
   camera: AjustesDaCamera;
@@ -157,7 +160,7 @@ export class CompositorDoPrograma {
     // A voz de um convidado entra na mistura enquanto ele está no programa —
     // e segue na fusão enquanto o desenho que sai ainda o mostra
     const noAr = new Set([...entrada.programa.activeParticipantIds, ...(entrada.saindo?.estado.activeParticipantIds ?? [])]);
-    this.som.convidadosNoAr(new Set([...noAr].filter((id) => this.videosDosConvidados.has(id))));
+    this.som.convidadosNoAr(new Set([...noAr].filter((id) => this.videosDosConvidados.has(id) && !entrada.silenciados.includes(id))));
     this.ajustarCroma(entrada.camera.croma);
   }
 
@@ -309,17 +312,21 @@ export class CompositorDoPrograma {
     const temTela = desenhaATela(estado);
     const inteira: Caixa = { x: 0, y: 0, w: LARGURA_DO_PALCO, h: ALTURA_DO_PALCO };
 
-    // A grade: todos os que estão na cena, em caixas iguais, como numa chamada.
-    // Quem saiu da sala CONTINUA com a caixa dele até o próximo corte: o
-    // programa não se recompõe sozinho no ar (vira a silhueta com "Saiu da sala").
-    if (estado.layout === 'grid') {
-      const pessoas = estado.activeParticipantIds.filter((id) => id === FONTE_CAMERA || id.startsWith('g-'));
-      const caixas = caixasDaGrade(Math.max(1, pessoas.length));
-      pessoas.forEach((id, i) => {
-        if (id === FONTE_CAMERA) this.desenharCamera(e, caixas[i], estado);
-        else this.desenharConvidado(id, caixas[i], e);
+    // Com convidados no palco, todos entram ao lado de quem opera, na região
+    // que a cena dá às pessoas (caixasComConvidados). Quem saiu da sala CONTINUA
+    // com a caixa dele até o próximo corte: o programa não se recompõe sozinho
+    // no ar (vira a silhueta com "Saiu da sala"). A cena que mostra só a tela
+    // não desenha ninguém: a voz deles é do SomDoPrograma.
+    const convidados = temCamera ? convidadosDoEstado(estado.activeParticipantIds) : [];
+    if (convidados.length > 0) {
+      const card = estado.cardDaCamera ?? CARD_PADRAO;
+      const { tela, pessoas, emCard } = caixasComConvidados(estado.layout, { temTela, convidados: convidados.length, card });
+      if (tela) this.desenharTela(estado, player, tela);
+      [FONTE_CAMERA, ...convidados].forEach((id, i) => {
+        const desenhar = (caixa: Caixa) => (id === FONTE_CAMERA ? this.desenharCamera(e, caixa, estado) : this.desenharConvidado(id, caixa, e));
+        if (emCard) this.emMolduraDeCard(pessoas[i], card, estado.graficos.cor, desenhar);
+        else desenhar(pessoas[i]);
       });
-      if (pessoas.length === 0) this.aviso('Nenhuma fonte nesta cena.', inteira, TINTAS_DO_PALCO.ink);
       return;
     }
 
@@ -512,15 +519,13 @@ export class CompositorDoPrograma {
   // ── O card da câmera sobre a tela ────────────────────────────────────────
 
   private desenharCard(estado: StudioSceneState, e: EntradaDoCompositor) {
-    const { ctx } = this;
     const card = estado.cardDaCamera ?? CARD_PADRAO;
-    const { largura, altura } = medidasDoCard(card);
-    const caixa: Caixa = {
-      x: (card.x / 100) * LARGURA_DO_PALCO,
-      y: (card.y / 100) * ALTURA_DO_PALCO,
-      w: (largura / 100) * LARGURA_DO_PALCO,
-      h: (altura / 100) * ALTURA_DO_PALCO,
-    };
+    this.emMolduraDeCard(caixaDoCard(card), card, estado.graficos.cor, (dentro) => this.desenharCamera(e, dentro, estado));
+  }
+
+  /** A moldura do card (o formato dele, a borda na cor dos gráficos e a sombra) em volta do que `desenhar` puser dentro. */
+  private emMolduraDeCard(caixa: Caixa, card: GeometriaDoCard, cor: string, desenhar: (dentro: Caixa) => void) {
+    const { ctx } = this;
     const borda = 2 * ESCALA_DE_PX_FIXO;
     const raio =
       card.formato === 'circle' ? caixa.w / 2 : (card.formato === 'compact' ? 8 : 12) * ESCALA_DE_PX_FIXO;
@@ -530,7 +535,7 @@ export class CompositorDoPrograma {
     ctx.shadowColor = 'rgb(0 0 0 / 0.45)';
     ctx.shadowBlur = 12 * ESCALA_DE_PX_FIXO;
     ctx.shadowOffsetY = 4;
-    ctx.fillStyle = estado.graficos.cor;
+    ctx.fillStyle = cor;
     trilhaArredondada(ctx, caixa, raio);
     ctx.fill();
     ctx.restore();
@@ -539,7 +544,7 @@ export class CompositorDoPrograma {
     const dentro: Caixa = { x: caixa.x + borda, y: caixa.y + borda, w: caixa.w - 2 * borda, h: caixa.h - 2 * borda };
     trilhaArredondada(ctx, dentro, Math.max(0, raio - borda));
     ctx.clip();
-    this.desenharCamera(e, dentro, estado);
+    desenhar(dentro);
     ctx.restore();
   }
 

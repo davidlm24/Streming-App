@@ -6,6 +6,7 @@ import type { User } from '@supabase/supabase-js';
 import { apiFetch } from './apiFetch';
 import { erroDeRede, falhaDoSupabase, type FalhaAoSalvar } from './falhaDoSupabase';
 import { apagarTodasAsCopias, pararDeCopiar } from './midiaDoNavegador';
+import { TOKEN_DE_SALA } from './sala/token';
 import { getSupabaseBrowserClient } from './supabase';
 import type { Banner, Destination, TickerItem } from '../types.ts';
 
@@ -632,10 +633,12 @@ export const salvarTickers = (tickers: TickerItem[]) => gravarLista('tickers', t
 
 // ── Configurações de transmissão ────────────────────────────────────────────
 
-/** Os canais, com as chaves, e a cor dos gráficos (studio_settings.transmission). */
+/** Os canais, com as chaves, a cor dos gráficos e o link da sala (studio_settings.transmission). */
 export interface TransmissionSettings {
   destinations?: Destination[];
   streamColor?: string;
+  /** O token do link da sala de convidados: um por conta, em todo computador (lib/sala/token). */
+  salaToken?: string;
 }
 
 // A chave de transmissão de cada canal fica na conta: só o dono lê
@@ -644,6 +647,7 @@ export interface TransmissionSettings {
 const semSegredos = (ajustes: TransmissionSettings): TransmissionSettings => ({
   ...(ajustes.destinations ? { destinations: ajustes.destinations.map(({ password: _senha, ...canal }) => canal) } : {}),
   ...(ajustes.streamColor !== undefined ? { streamColor: ajustes.streamColor } : {}),
+  ...(typeof ajustes.salaToken === 'string' && TOKEN_DE_SALA.test(ajustes.salaToken) ? { salaToken: ajustes.salaToken } : {}),
 });
 
 /**

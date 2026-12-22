@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type MouseEvent as EventoDeMouse, type ReactNode, type TouchEvent as EventoDeToque } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent as EventoDeMouse, type ReactNode, type TouchEvent as EventoDeToque } from 'react';
 import { Maximize2, User } from 'lucide-react';
 import type { GeometriaDoCard, Participant, StudioSceneState } from '../types';
-import { ALTURA_DO_PALCO, LARGURA_DO_PALCO, caixasDaGrade } from '../lib/palco/medidas';
-import { CARD_PADRAO, FORMATOS_DO_CARD, dentroDoPalco } from '../lib/cenas';
+import { ALTURA_DO_PALCO, LARGURA_DO_PALCO, caixasComConvidados, type Caixa } from '../lib/palco/medidas';
+import { CARD_PADRAO, FORMATOS_DO_CARD, convidadosDoEstado, dentroDoPalco } from '../lib/cenas';
 import { matrizDaChave, matrizDoDescarte, suavizacaoEmPx, transformacaoDaCamera, type AjustesDaCamera } from '../lib/camera';
 import type { RelogioDoCronometro } from '../lib/graficos';
 import type { PlayerDoClipe } from '../lib/playerDoClipe';
@@ -10,6 +10,9 @@ import type { PaginaMostrada } from '../lib/useApresentacao';
 import { GraficosDoPalco } from './GraficosDoPalco';
 import { GuiasDoPalco } from './GuiasDoPalco';
 import { Button } from './ui/Button';
+
+/** O raio do card da câmera, por formato: o de quem opera e os dos convidados ao lado. */
+const RAIO_DO_CARD: Record<GeometriaDoCard['formato'], string> = { circle: 'rounded-full', compact: 'rounded-lg', rounded: 'rounded-xl' };
 
 /** A espessura do anel da moldura do monitor (`.pw-frame` no index.css). */
 const ANEL_DA_MOLDURA = 2;
@@ -310,7 +313,7 @@ export function StudioPreview({
   const desenharCard = (nome: string) => {
     const formato = FORMATOS_DO_CARD[card.formato];
     const circulo = card.formato === 'circle';
-    const raio = circulo ? 'rounded-full' : card.formato === 'compact' ? 'rounded-lg' : 'rounded-xl';
+    const raio = RAIO_DO_CARD[card.formato];
     return (
       <div
         className="group/card absolute z-10 select-none"
@@ -391,31 +394,43 @@ export function StudioPreview({
 
   // ── A composição da cena ────────────────────────────────────────────────
   const composicao = () => {
-    // A Grade: as MESMAS caixas do compositor, em % do palco (Regra do Preview Fiel)
-    if (estado.layout === 'grid') {
-      const pessoas = estado.activeParticipantIds
-        .map((id) => participantes.find((p) => p.id === id))
-        .filter((p): p is Participant => !!p && !p.isScreenShare);
-      const caixas = caixasDaGrade(Math.max(1, pessoas.length));
+    // Com convidados no palco: as MESMAS caixas do compositor, em % do palco (Regra do Preview Fiel)
+    const convidados = fonteDaCamera
+      ? convidadosDoEstado(estado.activeParticipantIds)
+          .map((id) => participantes.find((p) => p.id === id))
+          .filter((p): p is Participant => !!p)
+      : [];
+    if (fonteDaCamera && convidados.length > 0) {
+      const { tela, pessoas, emCard } = caixasComConvidados(estado.layout, { temTela: !!fonteDaTela, convidados: convidados.length, card });
+      const naCaixa = (chave: string, c: Caixa, conteudo: ReactNode, classe = '', estilo: CSSProperties = {}) => (
+        <div
+          key={chave}
+          className={`absolute overflow-hidden ${classe}`}
+          style={{
+            left: `${(c.x / LARGURA_DO_PALCO) * 100}%`,
+            top: `${(c.y / ALTURA_DO_PALCO) * 100}%`,
+            width: `${(c.w / LARGURA_DO_PALCO) * 100}%`,
+            height: `${(c.h / ALTURA_DO_PALCO) * 100}%`,
+            ...estilo,
+          }}
+        >
+          {conteudo}
+        </div>
+      );
       return (
         <div className="relative h-full w-full">
-          {pessoas.map((p, i) => {
-            const c = caixas[i];
-            return (
-              <div
-                key={p.id}
-                className="absolute overflow-hidden"
-                style={{
-                  left: `${(c.x / LARGURA_DO_PALCO) * 100}%`,
-                  top: `${(c.y / ALTURA_DO_PALCO) * 100}%`,
-                  width: `${(c.w / LARGURA_DO_PALCO) * 100}%`,
-                  height: `${(c.h / ALTURA_DO_PALCO) * 100}%`,
-                }}
-              >
-                {p.isLocal ? desenharCamera(p.name) : desenharConvidado(p)}
-              </div>
-            );
-          })}
+          {tela && naCaixa('tela', tela, desenharTela())}
+          {/* O card de quem opera continua ajustável à mão; os dos convidados seguem o lugar e o formato dele */}
+          {emCard ? desenharCard(fonteDaCamera.name) : naCaixa(fonteDaCamera.id, pessoas[0], desenharCamera(fonteDaCamera.name))}
+          {convidados.map((p, i) =>
+            naCaixa(
+              p.id,
+              pessoas[i + 1],
+              desenharConvidado(p),
+              emCard ? `border-2 shadow-2xl ${RAIO_DO_CARD[card.formato]}` : '',
+              emCard ? { borderColor: estado.graficos.cor } : {},
+            ),
+          )}
         </div>
       );
     }
