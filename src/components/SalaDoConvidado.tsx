@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { LogOut, Mic, MicOff, Video, VideoOff } from 'lucide-react';
+import { LogOut, Mic, MicOff, RefreshCw, Video, VideoOff } from 'lucide-react';
 import { getSupabaseBrowserClient } from '../lib/supabase';
-import { MalhaDaSala, TOKEN_DE_SALA, type PessoaDaSala } from '../lib/sala/malha';
+import { MalhaDaSala, type PessoaDaSala } from '../lib/sala/malha';
+import { TOKEN_DE_SALA } from '../lib/sala/token';
 import { ASSINATURA_DA_SALA, obterIceDaSala } from '../lib/sala/ice';
-import { FRASE_DA_SITUACAO, situacaoDoConvidado } from '../lib/sala/palco';
+import { leituraDaSituacao, presencaNoPrograma, situacaoDoConvidado } from '../lib/sala/palco';
 import { fraseDaFalha, pedirCaptura, type FalhaDoAparelho } from '../lib/captura';
 import { PwStreamLogo } from './PwStreamLogo';
 import { Button } from './ui/Button';
+import { useConfirm } from './ui/ConfirmDialog';
 
 /**
  * A página do convidado: quem recebe o link entra aqui, sem conta, como numa
@@ -19,7 +21,7 @@ import { Button } from './ui/Button';
  * sala" é o gesto que deixa o navegador tocar o som dos outros.
  */
 
-type Fase = 'preparando' | 'pronto' | 'na-sala' | 'saiu';
+type Fase = 'preparando' | 'pronto' | 'na-sala' | 'saiu' | 'tirado';
 
 /** Um vídeo que segue um MediaStream, sempre mudo: o som vai por <SomDe/>, para não morrer com a câmera desligada. */
 function Video16x9({ stream, espelho = false }: { stream: MediaStream | null; espelho?: boolean }) {
@@ -63,18 +65,19 @@ function Azulejo({ nome, children, rodape, noAr = false }: { nome: string; child
   );
 }
 
-function Silhueta({ nome }: { nome: string }) {
+function Silhueta({ nome, frase = 'Sem imagem' }: { nome: string; frase?: string }) {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-2">
       <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--raise)] text-lg font-medium text-[var(--ink-hi)]">
         {nome.trim().charAt(0).toUpperCase() || '?'}
       </span>
-      <span className="text-xs text-[var(--ink-lo)]">Sem imagem</span>
+      <span className="text-xs text-[var(--ink-lo)]">{frase}</span>
     </div>
   );
 }
 
 export function SalaDoConvidado({ token, assinatura }: { token: string; assinatura?: string }) {
+  const confirm = useConfirm();
   const valido = TOKEN_DE_SALA.test(token);
   // Os servidores ICE, pedidos já na preparação: com a assinatura do link,
   // vêm com o TURN para redes fechadas; sem ela (ou se falhar), só o STUN
@@ -142,6 +145,7 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
         setPessoas(estado.pessoas);
         setConectada(estado.conectada);
       },
+      aoSerTirado: () => encerrar('tirado'),
     });
     malhaRef.current = malha;
     // Os servidores ICE costumam chegar antes de entrar; se não, chegam pelo efeito acima
@@ -152,12 +156,13 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
     setFase('na-sala');
   };
 
-  const sairDaSala = () => {
+  const encerrar = (fim: 'saiu' | 'tirado') => {
     malhaRef.current?.sair();
     malhaRef.current = null;
     stream?.getTracks().forEach((t) => t.stop());
     setStream(null);
-    setFase('saiu');
+    setPessoas([]);
+    setFase(fim);
   };
   // Fechar a aba também desmonta a malha (o canal avisa os outros pela presença)
   useEffect(() => () => malhaRef.current?.sair(), []);
@@ -175,24 +180,69 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
     malhaRef.current?.setEstado({ semVideo: proximo });
   };
 
-  const anfitriao = pessoas.find((p) => p.anfitriao);
+  const anfitriao = pessoas.find((p) => p.anfitriao && p.ligacao === 'ligada') ?? pessoas.find((p) => p.anfitriao);
   const telas = pessoas.filter((p) => p.tela);
   // Bastidor ou no ar: quem opera conta pela sala; sem isso, o convidado não teria como saber
   const situacao = malhaRef.current ? situacaoDoConvidado(malhaRef.current.id, pessoas) : 'sem-anfitriao';
-  const leitura = situacao === 'sem-anfitriao' || situacao === 'desconhecida' ? null : FRASE_DA_SITUACAO[situacao];
+  const leitura = (() => {
+    switch (situacao) {
+      case 'desconhecida':
+        return null;
+      case 'sem-anfitriao':
+        return conectada
+          ? { titulo: 'Esperando quem convidou você', frase: 'O estúdio ainda não está aberto. A conversa começa sozinha quando abrir.' }
+          : { titulo: 'Conectando à sala…', frase: '' };
+      case 'conectando':
+        return { titulo: `Conectando com ${anfitriao?.nome}…`, frase: 'O som e a imagem ainda não estão passando. Costuma levar alguns segundos.' };
+      case 'sem-ligacao':
+        return {
+          titulo: `Sem conexão com ${anfitriao?.nome}`,
+          frase: 'A rede de um de vocês pode estar barrando a chamada. Se puder, troque de rede, como a do celular. Esta página segue tentando.',
+        };
+      default:
+        return leituraDaSituacao(situacao, presencaNoPrograma(malhaRef.current!.id, pessoas));
+    }
+  })();
   const noAr = situacao === 'no-ar';
+
+  // No ar, um toque errado em "Sair da sala" tirava a pessoa da live na hora; fora do ar, sair não custa nada
+  const sairDaSala = async () => {
+    if (noAr || situacao === 'gravando') {
+      const ok = await confirm({
+        title: noAr ? 'Sair da sala com a live no ar?' : 'Sair da sala durante a gravação?',
+        description: noAr ? 'Você está no ar. Ao sair, o público deixa de ver e ouvir você.' : 'Você está no programa que está sendo gravado. Ao sair, você some da gravação.',
+        confirmLabel: 'Sair da sala',
+        cancelLabel: 'Ficar',
+        destructive: true,
+      });
+      if (!ok || !malhaRef.current) return;
+    }
+    encerrar('saiu');
+  };
 
   if (!valido) {
     return (
       <Moldura>
-        <p className="text-sm text-[var(--ink)]">Este link de sala não existe. Peça um link novo a quem convidou você.</p>
+        <Titulo>Este link de sala não existe</Titulo>
+        <p className="mt-2 max-w-sm text-pretty text-sm text-[var(--ink-lo)]">Peça um link novo a quem convidou você.</p>
+      </Moldura>
+    );
+  }
+  if (fase === 'tirado') {
+    return (
+      <Moldura>
+        <Titulo>Sua participação terminou</Titulo>
+        <p className="mt-2 max-w-sm text-pretty text-sm text-[var(--ink-lo)]">
+          Quem convidou encerrou a sua chamada. Sua câmera e seu microfone já estão desligados, e você pode fechar esta aba.
+        </p>
       </Moldura>
     );
   }
   if (fase === 'saiu') {
     return (
       <Moldura>
-        <p className="text-sm text-[var(--ink)]">Você saiu da sala. Pode fechar esta aba, ou voltar quando quiser.</p>
+        <Titulo>Você saiu da sala</Titulo>
+        <p className="mt-2 max-w-sm text-pretty text-sm text-[var(--ink-lo)]">Pode fechar esta aba, ou voltar quando quiser.</p>
         {/* Voltar passa de novo pela preparação: a câmera e o microfone foram soltos ao sair */}
         <Button onClick={() => setTentativa((n) => n + 1)} className="mt-4 min-h-11">
           Voltar para a sala
@@ -266,15 +316,13 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
     <div className="flex h-dvh flex-col bg-[var(--bg)]">
       <header className="flex h-12 shrink-0 items-center gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4">
         <PwStreamLogo iconSize={24} textSize="sm" monocromatico />
-        <span className="truncate text-sm text-[var(--ink-lo)]">Sala de convidados</span>
-        <span className="ml-auto text-xs text-[var(--ink-lo)]">
-          {conectada ? (anfitriao ? `Com ${anfitriao.nome}` : 'Esperando quem convidou você abrir o estúdio…') : 'Conectando…'}
-        </span>
+        <Titulo classe="truncate text-sm font-normal text-[var(--ink-lo)]">Sala de convidados</Titulo>
+        {anfitriao?.ligacao === 'ligada' && <span className="ml-auto truncate text-xs text-[var(--ink-lo)]">Com {anfitriao.nome}</span>}
       </header>
       {/* Montada sempre: uma região que nasce com o texto dentro pode não ser anunciada */}
       <div role="status" className="shrink-0">
         {leitura && (
-          <p
+          <div
             className={`flex flex-wrap items-baseline justify-center gap-x-2 border-b border-[var(--line)] px-4 py-2 text-center text-sm ${
               noAr ? 'bg-[var(--surface)] text-[var(--ink-hi)]' : 'text-[var(--ink-hi)]'
             }`}
@@ -284,7 +332,18 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
               {leitura.titulo}
             </span>
             <span className="text-pretty text-xs text-[var(--ink-lo)]">{leitura.frase}</span>
-          </p>
+            {situacao === 'sem-ligacao' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<RefreshCw size={14} aria-hidden="true" />}
+                onClick={() => pessoas.filter((p) => p.anfitriao).forEach((p) => malhaRef.current?.tentarDeNovo(p.id))}
+                className="min-h-11 self-center"
+              >
+                Tentar agora
+              </Button>
+            )}
+          </div>
         )}
       </div>
 
@@ -308,7 +367,7 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
           </Azulejo>
           {pessoas.map((p) => (
             <Azulejo key={p.id} nome={p.anfitriao ? `${p.nome} · anfitrião` : p.nome} rodape={p.mudo && <MicOff size={12} aria-label="mudo" />}>
-              {p.camera && !p.semVideo ? <Video16x9 stream={p.camera} /> : <Silhueta nome={p.nome} />}
+              {p.camera && !p.semVideo ? <Video16x9 stream={p.camera} /> : <Silhueta nome={p.nome} frase={p.ligacao === 'ligada' ? undefined : p.ligacao === 'conectando' ? 'Conectando…' : 'Sem conexão'} />}
               <SomDe stream={p.camera} />
             </Azulejo>
           ))}
@@ -340,7 +399,7 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
           {temCamera && !semVideo && <span className="sr-only">, ligada</span>}
         </Button>
         {/* Sair da sala não é uma ação sobre o ar: o vermelho é só do ar */}
-        <Button variant="ghost" onClick={sairDaSala} icon={<LogOut size={16} aria-hidden="true" />} className="min-h-11">
+        <Button variant="ghost" onClick={() => void sairDaSala()} icon={<LogOut size={16} aria-hidden="true" />} className="min-h-11">
           Sair da sala
         </Button>
       </footer>
@@ -350,9 +409,20 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
 
 function Moldura({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-dvh flex-col items-center justify-center bg-[var(--bg)] px-6 text-center">
+    <main className="flex h-dvh flex-col items-center justify-center bg-[var(--bg)] px-6 text-center">
       <PwStreamLogo iconSize={28} textSize="sm" monocromatico />
       <div className="mt-6 flex w-full flex-col items-center">{children}</div>
-    </div>
+    </main>
+  );
+}
+
+/** O título de cada etapa recebe o foco ao aparecer: a tela muda inteira, e o leitor de tela precisa saber para qual. */
+function Titulo({ children, classe = 'text-xl font-semibold text-[var(--ink-hi)]' }: { children: React.ReactNode; classe?: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  return (
+    <h1 ref={ref} tabIndex={-1} className={classe}>
+      {children}
+    </h1>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ApresentacaoNoPalco, ClipeNoPalco, Comment, Destination, GeometriaDoCard, GraficosDoPalco, Participant, StudioSceneState } from '../types';
-import { CENAS, CENA_GRADE, CENA_INICIAL, FONTE_CAMERA, FONTE_TELA, cenaPeloId, layoutUsaCard, lerCardSalvo, precisaDaTela, salvarCard, type Cena } from '../lib/cenas';
+import { CENAS, CENA_INICIAL, FONTE_CAMERA, FONTE_TELA, cenaPeloId, convidadosDoEstado, mostraPessoas, layoutUsaCard, lerCardSalvo, precisaDaTela, salvarCard, type Cena } from '../lib/cenas';
 import { LOGO_PADRAO, QR_PADRAO, graficosVazios, mudancasNoCorte, normalizarLink, relogioParado, type RelogioDoCronometro } from '../lib/graficos';
 import { AJUSTES_PADRAO, dentroDoQuadro, type AjustesDaCamera } from '../lib/camera';
 import { useRoteiro } from '../lib/useRoteiro';
@@ -19,8 +19,9 @@ import { salvarBanners, salvarTickers, subscribeBanners, subscribeTickers } from
 import { useMidiaDoEstudio } from '../context/MidiaDoEstudio';
 import { ModoDireto } from '../context/ModoDaMesa';
 import { getSupabaseBrowserClient } from '../lib/supabase';
-import { MalhaDaSala, guardarTokenDaSala, lerOuCriarTokenDaSala, novoTokenDeSala, type PessoaDaSala } from '../lib/sala/malha';
-import { avisoDeSaida } from '../lib/sala/palco';
+import { MalhaDaSala, type PessoaDaSala } from '../lib/sala/malha';
+import { avisoDeSaida, presencasDoPrograma, type PalcoDosConvidados } from '../lib/sala/palco';
+import { acertoDoToken, guardarTokenDaSala, lerOuCriarTokenDaSala, novoTokenDeSala } from '../lib/sala/token';
 import { assinarSala, obterIceDaSala } from '../lib/sala/ice';
 import { PainelConvidados } from './PainelConvidados';
 import { SomDe } from './SalaDoConvidado';
@@ -134,6 +135,12 @@ interface EstudioProps {
   /** A cor dos gráficos, guardada na conta com as outras preferências de transmissão. */
   cor: string;
   onCor: (cor: string) => void;
+  /** O link da sala que a conta guarda, o mesmo em todo computador; null enquanto ela não tem um. */
+  tokenDaConta: string | null;
+  /** O banco já respondeu: antes disso, "sem link na conta" ainda não é uma resposta. */
+  contaRespondeu: boolean;
+  /** Grava o link na conta; rejeita quando o banco não confirma. */
+  onTokenDaSala: (token: string) => Promise<void>;
 }
 
 /**
@@ -159,6 +166,9 @@ export function Estudio({
   onLimparChat,
   cor,
   onCor,
+  tokenDaConta,
+  contaRespondeu,
+  onTokenDaSala,
 }: EstudioProps) {
   const toast = useToast();
   const confirm = useConfirm();
@@ -171,7 +181,7 @@ export function Estudio({
   // navegador, e quem está na sala mora neste estado, para o painel, as cenas
   // e o compositor. Os efeitos que ligam a câmera e a tela à malha ficam mais
   // abaixo, depois de a captura existir.
-  const [tokenDaSala, setTokenDaSala] = useState(() => lerOuCriarTokenDaSala(usuario.uid));
+  const [tokenDaSala, setTokenDaSala] = useState(() => tokenDaConta ?? lerOuCriarTokenDaSala(usuario.uid));
   const [pessoasDaSala, setPessoasDaSala] = useState<PessoaDaSala[]>([]);
   const [salaConectada, setSalaConectada] = useState(false);
   const trocandoOLinkRef = useRef(false);
@@ -186,15 +196,32 @@ export function Estudio({
       },
     });
   const [malha, setMalha] = useState(() => criarMalha(tokenDaSala));
-  const novoLinkDaSala = () => {
-    const token = novoTokenDeSala();
+  const trocarDeSala = (token: string) => {
     guardarTokenDaSala(usuario.uid, token);
     setTokenDaSala(token);
-    // Quem opera pediu a troca e confirmou que todos saem: não há o que avisar
+    // O aviso da troca é outro; ninguém "saiu da sala" um por um
     trocandoOLinkRef.current = true;
     setPessoasDaSala([]);
     setMalha(criarMalha(token)); // o efeito sai da malha antiga e entra na nova
   };
+  // O link é da conta (lib/sala/token). Trocado em outro computador, este segue
+  // o novo: ficar no antigo deixaria este estúdio numa sala que ninguém abre.
+  const tokenPedidoAquiRef = useRef<string | null>(null);
+  const gravandoOTokenRef = useRef(false);
+  useEffect(() => {
+    const acerto = acertoDoToken(tokenDaConta, tokenDaSala, contaRespondeu);
+    if (acerto === 'seguir-a-conta' && tokenDaConta) {
+      if (tokenPedidoAquiRef.current !== tokenDaConta && pessoasDaSala.length > 0) {
+        toast.info('O link da sala mudou', 'Ele foi trocado em outra aba ou computador desta conta. Quem estava na sala precisa do link novo.');
+      }
+      trocarDeSala(tokenDaConta);
+    } else if (acerto === 'gravar-na-conta' && !gravandoOTokenRef.current) {
+      // O link que já saiu deste navegador vira o da conta. Se não gravar, a sala funciona igual, e a próxima visita tenta de novo
+      gravandoOTokenRef.current = true;
+      void onTokenDaSala(tokenDaSala).catch((erro) => console.warn('O link da sala não foi salvo na conta:', erro));
+    }
+    // Reage à conta; o token daqui só muda por esta porta
+  }, [tokenDaConta, contaRespondeu]);
   // O servidor assina o token (só quem tem login consegue), e o link leva a
   // assinatura: com ela, o convidado ganha o TURN para redes fechadas. Quem
   // opera também usa o TURN. Sem TURN no servidor, o link fica sem assinatura
@@ -214,8 +241,12 @@ export function Estudio({
     };
   }, [tokenDaSala, malha]);
   const linkDaSala = `${window.location.origin}/sala/${tokenDaSala}${assinaturaDaSala ? `/${assinaturaDaSala}` : ''}`;
-  /** Quem está no palco entra nas cenas com convidados (a Grade); sair da sala tira do palco. */
+  /** Quem está no palco entra em todas as cenas; sair da sala tira do palco. */
   const [convidadosNoPalco, setConvidadosNoPalco] = useState<string[]>([]);
+  /** Convidados cuja voz quem opera cortou do programa. Na conversa, todos seguem se ouvindo. */
+  const [silenciados, setSilenciados] = useState<string[]>([]);
+  /** Quem foi tirado por quem opera: a saída não precisa de aviso. */
+  const tiradosRef = useRef(new Set<string>());
   /** Quem saiu da sala nesta sessão, para o painel dizer "saiu" em vez de só sumir com a pessoa. */
   const [saidasDaSala, setSaidasDaSala] = useState<{ id: string; nome: string; em: number }[]>([]);
   // A lista anterior de verdade (não uma flag de "já montou", que o StrictMode engana)
@@ -231,7 +262,11 @@ export function Estudio({
     const { noPrograma, direto: diretoAgora, aoVivo: aoVivoAgora } = saidaDaSalaRef.current;
     const avisar = !trocandoOLinkRef.current;
     trocandoOLinkRef.current = false;
-    for (const pessoa of avisar ? foram : []) {
+    // Quem chega para no bastidor, e o painel Pessoas pode estar fechado: sem isto, ninguém via a chegada
+    for (const pessoa of pessoasDaSala.filter((p) => !antes.some((a) => a.id === p.id))) {
+      toast.info(`${pessoa.nome} entrou na sala`, 'Está no bastidor, fora do ar. O palco é com você.');
+    }
+    for (const pessoa of avisar ? foram.filter((p) => !tiradosRef.current.has(p.id)) : []) {
       const aviso = avisoDeSaida({
         nome: pessoa.nome,
         estavaNoPalco: convidadosNoPalco.includes(pessoa.id),
@@ -249,6 +284,7 @@ export function Estudio({
       return novas.length || semQuemVoltou.length !== atuais.length ? [...novas, ...semQuemVoltou].slice(0, 5) : atuais;
     });
     setConvidadosNoPalco((atuais) => atuais.filter((id) => pessoasDaSala.some((p) => p.id === id)));
+    setSilenciados((atuais) => (atuais.every((id) => pessoasDaSala.some((p) => p.id === id)) ? atuais : atuais.filter((id) => pessoasDaSala.some((p) => p.id === id))));
     // Reage só à sala mudar; o programa e o palco são lidos no instante
   }, [pessoasDaSala]);
 
@@ -539,17 +575,13 @@ export function Estudio({
     transicaoPendenteRef.current = 'fusao';
     setIdDaCena(c.id);
   };
-  // A Grade sem ninguém no palco não é cena: volta para a câmera
-  useEffect(() => {
-    if (idDaCena === CENA_GRADE.id && convidadosNoPalco.length === 0) setIdDaCena(CENA_INICIAL.id);
-  }, [idDaCena, convidadosNoPalco]);
-  /** As cenas desta sessão: as seis de sempre e, com convidado no palco, a Grade. */
-  const cenasDoEstudio = convidadosNoPalco.length > 0 ? [...CENAS, CENA_GRADE] : CENAS;
   const porNoPalco = (id: string, entra: boolean) => {
     setConvidadosNoPalco((atuais) => (entra ? [...atuais.filter((x) => x !== id), id] : atuais.filter((x) => x !== id)));
-    // O convidado entra no preview, pronto para o corte — como a tela compartilhada
-    if (entra && cena.id !== CENA_GRADE.id) escolherCena(CENA_GRADE);
+    // A cena fica a mesma e se ajusta: ele entra ao lado de quem já está nela (caixasComConvidados), com a fusão
+    transicaoPendenteRef.current = 'fusao';
   };
+  const silenciar = (id: string, cala: boolean) =>
+    setSilenciados((atuais) => (cala ? [...atuais.filter((x) => x !== id), id] : atuais.filter((x) => x !== id)));
 
   const [cardDaCamera, setCardDaCamera] = useState<GeometriaDoCard>(lerCardSalvo);
   useEffect(() => salvarCard(cardDaCamera), [cardDaCamera]);
@@ -605,7 +637,7 @@ export function Estudio({
   const estadoDoPreview: StudioSceneState = {
     sceneId: cena.id,
     layout: cena.layout,
-    activeParticipantIds: cena.id === CENA_GRADE.id ? [FONTE_CAMERA, ...convidadosNoPalco.map((id) => `g-${id}`)] : cena.fontes,
+    activeParticipantIds: [...cena.fontes, ...convidadosNoPalco.map((id) => `g-${id}`)],
     cardDaCamera,
     activeBackground: midia.ativas.fundo,
     activeOverlay: midia.ativas.sobreposicao,
@@ -1166,12 +1198,17 @@ export function Estudio({
   pararTransmissaoRef.current = pararTransmissao;
 
   // O palco contado à sala: é por aqui que o convidado sabe se está no ar
-  const noProgramaDaSala = programa.activeParticipantIds.filter((id) => id.startsWith('g-')).map((id) => id.slice(2));
-  saidaDaSalaRef.current = { noPrograma: noProgramaDaSala, direto, aoVivo };
-  const chaveDoPalco = JSON.stringify([convidadosNoPalco, noProgramaDaSala, aoVivo, gravacao !== null]);
+  const convidadosNoPrograma = convidadosDoEstado(programa.activeParticipantIds).map((id) => id.slice(2));
+  const palcoDosConvidados: PalcoDosConvidados = {
+    noPalco: convidadosNoPalco,
+    ...presencasDoPrograma(convidadosNoPrograma, mostraPessoas(programa.activeParticipantIds), silenciados),
+    silenciados,
+  };
+  saidaDaSalaRef.current = { noPrograma: convidadosNoPrograma, direto, aoVivo };
+  const chaveDoPalco = JSON.stringify([palcoDosConvidados, aoVivo, gravacao !== null]);
   useEffect(() => {
-    malha.setPalco({ noPalco: convidadosNoPalco, noPrograma: noProgramaDaSala, aoVivo, gravando: gravacao !== null });
-    // A chave resume as quatro coisas que o palco conta
+    malha.setPalco({ ...palcoDosConvidados, aoVivo, gravando: gravacao !== null });
+    // A chave resume tudo o que o palco conta
   }, [malha, chaveDoPalco]);
 
   const fraseDoAr = transmissao
@@ -1300,7 +1337,9 @@ export function Estudio({
     setColunas((c) => (c.painelRecolhido ? { ...c, painelRecolhido: false } : c));
   };
   // Trocar o link derruba a malha: com gente na sala, pergunta antes
+  const trocandoAgoraRef = useRef(false);
   const pedirLinkNovo = async () => {
+    if (trocandoAgoraRef.current) return;
     if (pessoasDaSala.length > 0) {
       const naSala = pessoasDaSala.length;
       const noPalco = convidadosNoPalco.length;
@@ -1318,7 +1357,38 @@ export function Estudio({
       });
       if (!ok) return;
     }
-    novoLinkDaSala();
+    trocandoAgoraRef.current = true;
+    const token = novoTokenDeSala();
+    tokenPedidoAquiRef.current = token;
+    try {
+      // Só troca depois de a conta guardar: sem isso o antigo seguiria valendo nos outros computadores
+      await onTokenDaSala(token);
+    } catch {
+      toast.error('O link não mudou', 'Não deu para salvar o link novo na sua conta, e o de antes continua valendo. Confira a conexão e tente de novo.');
+    } finally {
+      trocandoAgoraRef.current = false;
+    }
+  };
+
+  // Tirar alguém da sala não bloqueia: o link é o mesmo até quem opera trocar
+  const tirarDaSala = async (id: string) => {
+    const pessoa = pessoasDaSala.find((p) => p.id === id);
+    if (!pessoa) return;
+    const ok = await confirm({
+      title: `Tirar ${pessoa.nome} da sala?`,
+      description: [
+        'A chamada com essa pessoa termina agora.',
+        convidadosNoPrograma.includes(id) ? 'Ela sai do programa.' : '',
+        'Com o mesmo link ela pode voltar; para impedir, gere um link novo.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      confirmLabel: 'Tirar da sala',
+      destructive: true,
+    });
+    if (!ok) return;
+    tiradosRef.current.add(id);
+    malha.tirar(id);
   };
 
   // Convidar está à mão na bandeja e no trilho: copia o link da sala
@@ -1477,11 +1547,13 @@ export function Estudio({
             onNovoLink={() => void pedirLinkNovo()}
             conectada={salaConectada}
             pessoas={pessoasDaSala}
-            noPalco={convidadosNoPalco}
-            noPrograma={noProgramaDaSala}
+            palco={palcoDosConvidados}
             saidas={saidasDaSala}
             limiteDePessoas={limiteDePessoas}
             onPalco={porNoPalco}
+            onSilenciar={silenciar}
+            onTirar={(id) => void tirarDaSala(id)}
+            onTentarDeNovo={(id) => malha.tentarDeNovo(id)}
           />
         );
       case 'camera':
@@ -1539,6 +1611,7 @@ export function Estudio({
       playerDoClipe: player,
       paginaDaApresentacao: apresentacao.mostrada,
       convidados: pessoasDaSala.map((p) => ({ id: `g-${p.id}`, nome: p.nome, semVideo: p.semVideo })),
+      silenciados: silenciados.map((id) => `g-${id}`),
     });
   });
 
@@ -1641,7 +1714,8 @@ export function Estudio({
             }
             cenas={
               <IconesDeCena
-                cenas={cenasDoEstudio}
+                cenas={CENAS}
+                comConvidados={convidadosNoPalco.length > 0}
                 idDoPrograma={programa.sceneId || CENA_INICIAL.id}
                 idDoPreview={cena.id}
                 temTela={temTela}
@@ -1660,8 +1734,7 @@ export function Estudio({
             cameraDesligada={cameraDesligada || !leitura.camera}
             mudo={mudo || !leitura.microfone}
             pessoas={pessoasDaSala}
-            noPalco={convidadosNoPalco}
-            noPrograma={noProgramaDaSala}
+            palco={palcoDosConvidados}
             limiteDePessoas={limiteDePessoas}
             onPalco={porNoPalco}
             onConvidar={() => void convidar()}
@@ -1697,6 +1770,7 @@ export function Estudio({
             ativa={ferramenta}
             onEscolher={abrirFerramenta}
             onVerPreview={verPreview}
+            pessoasNaSala={pessoasDaSala.length}
             rotuloVerPreview={monitorUnico ? 'Ver o programa' : 'Ver preview'}
             botaoVerPreviewRef={botaoVerPreviewRef}
             recolhido={colunas.painelRecolhido}

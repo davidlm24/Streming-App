@@ -1,5 +1,5 @@
 import { CircleAlert } from 'lucide-react';
-import { CENA_GRADE, precisaDaTela, type Cena } from '../lib/cenas';
+import { CENA_INICIAL, mostraPessoas, precisaDaTela, type Cena } from '../lib/cenas';
 import { useModoDireto } from '../context/ModoDaMesa';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
@@ -89,10 +89,10 @@ const Vazada = ({ x, y, w, h, r = 2 }: { x: number; y: number; w: number; h: num
   <rect x={x} y={y} width={w} height={h} rx={r} fill="none" stroke="currentColor" strokeWidth="1.5" />
 );
 
-/** O diagrama de uma cena, pelo id dela. */
-export function IconeDaCena({ id }: { id: string }) {
+/** O diagrama de uma cena, pelo id dela. Com convidados no palco, a da câmera mostra todos em caixas iguais. */
+export function IconeDaCena({ id, comConvidados = false }: { id: string; comConvidados?: boolean }) {
   const desenho = (() => {
-    switch (id) {
+    switch (comConvidados && id === CENA_INICIAL.id ? 'todos' : id) {
       case 'cena-camera':
         return <Cheia x={1} y={1} w={34} h={18} r={3} />;
       case 'cena-tela':
@@ -125,7 +125,7 @@ export function IconeDaCena({ id }: { id: string }) {
             <Vazada x={27.75} y={7.25} w={6.5} h={5.5} r={1.5} />
           </>
         );
-      case CENA_GRADE.id:
+      case 'todos':
         return (
           <>
             <Cheia x={1} y={1} w={16} h={8.5} r={1.5} />
@@ -151,6 +151,8 @@ interface IconesDeCenaProps {
   idDoPreview: string;
   /** A tela está sendo compartilhada (ou um clipe/PDF no lugar dela): sem ela, as cenas com tela avisam no title. */
   temTela: boolean;
+  /** Há convidados no palco: eles entram em toda cena com gente, e só com a voz na que mostra só a tela. */
+  comConvidados: boolean;
   /** O programa está indo aos canais: o ponto da cena no programa fica no carmim do ar. */
   aoVivo: boolean;
   onEscolher: (cena: Cena) => void;
@@ -164,7 +166,7 @@ interface IconesDeCenaProps {
  * acessível, não na tela: a fileira é o lugar mais olhado e o mais apertado
  * do console.
  */
-export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, aoVivo, onEscolher }: IconesDeCenaProps) {
+export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, comConvidados, aoVivo, onEscolher }: IconesDeCenaProps) {
   const direto = useModoDireto();
   return (
     <section aria-label="Cenas">
@@ -173,7 +175,7 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, aoVivo
           const noPreview = cena.id === idDoPreview;
           const noPrograma = cena.id === idDoPrograma;
           const semTela = precisaDaTela(cena) && !temTela;
-          const estado = [noPrograma && 'no programa', noPreview && !direto && 'no preview', semTela && 'sem tela compartilhada']
+          const estado = [noPrograma && 'no programa', noPreview && !direto && 'no preview', semTela && 'sem tela compartilhada', comConvidados && (mostraPessoas(cena.fontes) ? 'com os convidados' : 'dos convidados, só a voz')]
             .filter(Boolean)
             .join(', ');
           return (
@@ -190,7 +192,7 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, aoVivo
                     : 'text-[var(--ink-lo)] hover:bg-[var(--panel)] hover:text-[var(--ink)]'
                 } ${semTela ? 'opacity-60' : ''}`}
               >
-                <IconeDaCena id={cena.id} />
+                <IconeDaCena id={cena.id} comConvidados={comConvidados} />
                 {noPrograma && (
                   <span
                     aria-hidden="true"

@@ -14,7 +14,7 @@ O produto tem quatro públicos, em situações diferentes:
 
 - **Operador no estúdio, durante a live.** É o momento de maior pressão. A atenção dele está no que vai ao ar: câmeras, cenas, banners, chat. Ele troca de cena direto no programa (ou por preview → corte, na mesa de corte opcional), modera comentários e aciona ofertas. Um erro aqui é público.
 - **Anfitrião entre as lives, no painel.** Agenda webinars, conecta canais e destinos, configura a ingestão por OBS/vMix, cuida do plano e da conta.
-- **Convidado na sala do estúdio.** Entra por um link, sem conta, como numa chamada: vê e ouve quem opera e os outros convidados, controla o próprio microfone e câmera, e vai ao ar quando quem opera o põe no palco (a cena Grade). O limite de pessoas na tela é o do plano.
+- **Convidado na sala do estúdio.** Entra por um link, sem conta, como numa chamada: vê e ouve quem opera e os outros convidados, controla o próprio microfone e câmera, e vai ao ar quando quem opera o põe no palco (aparece em todas as cenas, ao lado de quem opera). O limite de pessoas na tela é o do plano.
 - **Espectador na página pública do webinar** (ainda não está no ar: volta com o link público e a transmissão). Faz a inscrição, espera a contagem regressiva, assiste, conversa no chat e vota em enquetes. Não tem conta no produto.
 - **Administração da plataforma** (interno): a lista de clientes. As chaves de transmissão dos clientes ficam na conta de cada um (`studio_settings`) e vão do navegador ao motor de transmissão; o registro de auditoria fica para depois.
 

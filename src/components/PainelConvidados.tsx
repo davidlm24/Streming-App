@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Check, Copy, MicOff, RefreshCw } from 'lucide-react';
+import { Check, Copy, MicOff, RefreshCw, UserX, Volume2, VolumeX } from 'lucide-react';
 import type { PessoaDaSala } from '../lib/sala/malha';
-import { leituraDoLugar, lugarDoConvidado } from '../lib/sala/palco';
+import { leituraDaLigacao, leituraDoLugar, lugarDoConvidado, type PalcoDosConvidados } from '../lib/sala/palco';
 import { useModoDireto } from '../context/ModoDaMesa';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
@@ -12,7 +12,7 @@ import { useToast } from './ui/Toast';
  *
  * O link é o segredo da sala, como no Meet: quem o tem entra na conversa.
  * Entrar na conversa não é ir ao ar — "Pôr no palco" é o que leva o
- * convidado às cenas (a Grade), e o corte é o que o leva ao programa. O
+ * convidado às cenas, e o corte é o que o leva ao programa. O
  * limite de pessoas no palco é o do plano, contando quem opera.
  *
  * O retorno da conversa (quem opera ouvindo os convidados) NÃO mora aqui:
@@ -25,20 +25,26 @@ interface PainelConvidadosProps {
   onNovoLink: () => void;
   conectada: boolean;
   pessoas: PessoaDaSala[];
-  noPalco: string[];
-  /** Os convidados que o programa mostra agora. */
-  noPrograma: string[];
+  /** Quem está no palco, e quem o programa mostra e deixa ouvir agora. */
+  palco: PalcoDosConvidados;
   /** Quem saiu da sala nesta sessão, do mais recente ao mais antigo. */
   saidas: { id: string; nome: string; em: number }[];
   /** Pessoas no palco no máximo, contando quem opera (o plano manda). */
   limiteDePessoas: number;
   onPalco: (id: string, entra: boolean) => void;
+  /** Corta (ou devolve) a voz de um convidado no programa; na conversa ele segue sendo ouvido. */
+  onSilenciar: (id: string, cala: boolean) => void;
+  /** Encerra a chamada com um convidado; pergunta antes. */
+  onTirar: (id: string) => void;
+  /** Refaz a ligação com quem está na sala sem som nem imagem. */
+  onTentarDeNovo: (id: string) => void;
 }
 
-export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco, noPrograma, saidas, limiteDePessoas, onPalco }: PainelConvidadosProps) {
+export function PainelConvidados({ link, onNovoLink, conectada, pessoas, palco, saidas, limiteDePessoas, onPalco, onSilenciar, onTirar, onTentarDeNovo }: PainelConvidadosProps) {
   const direto = useModoDireto();
   const toast = useToast();
   const [copiado, setCopiado] = useState(false);
+  const { noPalco, silenciados } = palco;
   const lugares = Math.max(0, limiteDePessoas - 1 - noPalco.length);
 
   const copiar = async () => {
@@ -58,7 +64,7 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
           Convite
         </h3>
         <p className="mt-1 text-pretty text-xs text-[var(--ink-lo)]">
-          Quem abrir este link entra na conversa com você, sem conta — e fica fora do ar até você pôr no palco.
+          Quem abrir este link entra na conversa com você, sem conta — e fica fora do ar até você pôr no palco. O link é o mesmo em todos os seus computadores.
         </p>
         <div className="mt-2 flex items-center gap-2">
           <input
@@ -72,12 +78,7 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
             {copiado ? 'Copiado' : 'Copiar'}
           </Button>
         </div>
-        <AcaoDeTexto
-          tamanho="xs"
-          icone={<RefreshCw size={12} aria-hidden="true" />}
-          onClick={onNovoLink}
-          className="mt-2 min-h-11"
-        >
+        <AcaoDeTexto tamanho="xs" icone={<RefreshCw size={12} aria-hidden="true" />} onClick={onNovoLink} className="mt-2 min-h-11 text-left">
           Gerar um link novo (o antigo deixa de valer)
         </AcaoDeTexto>
       </section>
@@ -94,7 +95,8 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
           <ul className="mt-2 space-y-2">
             {pessoas.map((p) => {
               const estaNoPalco = noPalco.includes(p.id);
-              const lugar = leituraDoLugar(lugarDoConvidado(p.id, noPalco, noPrograma), direto);
+              const lugar = leituraDaLigacao(p.ligacao) ?? leituraDoLugar(lugarDoConvidado(p.id, palco), direto);
+              const calado = silenciados.includes(p.id);
               return (
                 <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-[var(--panel)] p-2">
                   <div className="h-12 w-[4.75rem] shrink-0 overflow-hidden rounded-lg bg-[var(--stage)]">
@@ -115,32 +117,51 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1.5 truncate text-sm text-[var(--ink-hi)]">
-                      {p.nome}
+                    <p className="flex items-center gap-1.5 text-sm text-[var(--ink-hi)]">
+                      <span className="truncate">{p.nome}</span>
                       {p.mudo && <MicOff size={12} aria-label="mudo" className="shrink-0 text-[var(--ink-lo)]" />}
                     </p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onPalco(p.id, !estaNoPalco)}
-                    disabled={!estaNoPalco && lugares === 0}
-                    title={
-                      !estaNoPalco && lugares === 0
-                        ? `O plano põe até ${limiteDePessoas} pessoas na tela, contando você.`
-                        : !estaNoPalco && direto
-                          ? 'Entra no programa na hora: a cena muda para a Grade'
-                          : undefined
-                    }
-                    className="shrink-0"
-                  >
-                    {estaNoPalco ? 'Tirar do palco' : 'Pôr no palco'}
-                  </Button>
-                  {/* Numa linha só dela: ao lado do botão, a coluna estreita a quebrava palavra por palavra */}
+                  {/* As ações vão na linha de baixo: ao lado do nome, na coluna estreita, o botão o cortava */}
                   <p className={`w-full text-pretty px-1 text-xs ${lugar.tom === 'aviso' ? 'text-[var(--aviso)]' : 'text-[var(--ink-lo)]'}`}>
                     {lugar.tom === 'aviso' && <span aria-hidden="true">{lugar.sinal} </span>}
                     {lugar.frase}
+                    {calado && !noPalco.includes(p.id) && ' A voz está silenciada para quando entrar no programa.'}
                   </p>
+                  <div className="flex w-full flex-wrap items-center gap-x-4 px-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onPalco(p.id, !estaNoPalco)}
+                      disabled={!estaNoPalco && lugares === 0}
+                      title={
+                        !estaNoPalco && lugares === 0
+                          ? `O plano põe até ${limiteDePessoas} pessoas na tela, contando você.`
+                          : !estaNoPalco && direto
+                            ? 'Entra no programa na hora, ao lado de quem já está na cena'
+                            : undefined
+                      }
+                      className="min-h-11 shrink-0"
+                    >
+                      {estaNoPalco ? 'Tirar do palco' : 'Pôr no palco'}
+                    </Button>
+                    {p.ligacao === 'falhou' && (
+                      <AcaoDeTexto tamanho="xs" sublinhada icone={<RefreshCw size={12} aria-hidden="true" />} onClick={() => onTentarDeNovo(p.id)} className="min-h-11">
+                        Tentar conectar agora
+                      </AcaoDeTexto>
+                    )}
+                    <AcaoDeTexto
+                      tamanho="xs"
+                      icone={calado ? <Volume2 size={12} aria-hidden="true" /> : <VolumeX size={12} aria-hidden="true" />}
+                      onClick={() => onSilenciar(p.id, !calado)}
+                      className="min-h-11"
+                    >
+                      {calado ? 'Devolver a voz ao programa' : 'Silenciar no programa'}
+                    </AcaoDeTexto>
+                    <AcaoDeTexto tamanho="xs" icone={<UserX size={12} aria-hidden="true" />} onClick={() => onTirar(p.id)} className="min-h-11">
+                      Tirar da sala
+                    </AcaoDeTexto>
+                  </div>
                 </li>
               );
             })}
@@ -150,7 +171,11 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
           <ul className="mt-2 space-y-1" aria-label="Quem saiu da sala">
             {saidas.map((s) => (
               <li key={s.id} className="text-pretty text-xs text-[var(--ink-lo)]">
-                {s.nome} saiu às {new Date(s.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                {s.nome} saiu às{' '}
+                {new Date(s.em).toLocaleTimeString('pt-BR', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
               </li>
             ))}
           </ul>

@@ -1,3 +1,6 @@
+import type { GeometriaDoCard } from '../../types';
+import { medidasDoCard, type LayoutDoPalco } from '../cenas';
+
 /**
  * As medidas do palco em vídeo: 1280 × 720 a 30 qps (a decisão da etapa 1;
  * 1080p vem depois, atrás de um seletor). O CSS do palco mede os gráficos em
@@ -126,4 +129,103 @@ export function caixasDaGrade(quantos: number): Caixa[] {
     caixas.push(caixaContida(16, 9, celula));
   }
   return caixas;
+}
+
+/** N caixas 16:9 iguais e juntas, no meio de uma região, com as colunas que as deixam maiores. */
+export function gradeNaRegiao(quantos: number, regiao: Caixa): Caixa[] {
+  const m = 1.6 * umCqw;
+  let w = 0;
+  let colunas = 1;
+  for (let c = 1; c <= quantos; c++) {
+    const fileiras = Math.ceil(quantos / c);
+    const cabe = Math.min((regiao.w - m * (c - 1)) / c, (((regiao.h - m * (fileiras - 1)) / fileiras) * 16) / 9);
+    if (cabe > w + 0.01) {
+      w = cabe;
+      colunas = c;
+    }
+  }
+  const h = (w * 9) / 16;
+  const fileiras = Math.ceil(quantos / colunas);
+  const y0 = regiao.y + (regiao.h - fileiras * h - (fileiras - 1) * m) / 2;
+  return Array.from({ length: quantos }, (_, i) => {
+    const fileira = Math.floor(i / colunas);
+    const nesta = Math.min(colunas, quantos - fileira * colunas);
+    const x0 = regiao.x + (regiao.w - nesta * w - (nesta - 1) * m) / 2;
+    return { x: x0 + (i - fileira * colunas) * (w + m), y: y0 + fileira * (h + m), w, h };
+  });
+}
+
+/** O card da câmera, em px do canvas. */
+export function caixaDoCard(card: GeometriaDoCard): Caixa {
+  const { largura, altura } = medidasDoCard(card);
+  return {
+    x: (card.x / 100) * LARGURA_DO_PALCO,
+    y: (card.y / 100) * ALTURA_DO_PALCO,
+    w: (largura / 100) * LARGURA_DO_PALCO,
+    h: (altura / 100) * ALTURA_DO_PALCO,
+  };
+}
+
+/**
+ * Os cards dos convidados na cena Tela com câmera: do formato do card de quem
+ * opera, saindo dele para dentro do palco. Primeiro empilhados na mesma borda,
+ * que cobre menos do meio da tela; depois em colunas ao lado. Encolhem até
+ * caberem todos.
+ */
+export function caixasDosCards(card: GeometriaDoCard, quantos: number): Caixa[] {
+  const dono = caixaDoCard(card);
+  const m = 1.6 * umCqw;
+  const paraEsquerda = dono.x + dono.w / 2 > LARGURA_DO_PALCO / 2;
+  const paraCima = dono.y + dono.h / 2 > ALTURA_DO_PALCO / 2;
+  let caixas: Caixa[] = [];
+  for (let escala = 1; escala > 0.1; escala -= 0.1) {
+    const w = dono.w * escala;
+    const h = dono.h * escala;
+    caixas = [];
+    for (let coluna = 0; caixas.length < quantos; coluna++) {
+      const x =
+        coluna === 0
+          ? paraEsquerda ? dono.x + dono.w - w : dono.x
+          : paraEsquerda ? dono.x - coluna * (w + m) : dono.x + dono.w + m + (coluna - 1) * (w + m);
+      if (x < 0 || x + w > LARGURA_DO_PALCO) break;
+      for (let fileira = 0; caixas.length < quantos; fileira++) {
+        // Na borda do card, a pilha começa depois dele; ao lado, na mesma linha dele
+        const y =
+          coluna === 0
+            ? paraCima ? dono.y - (fileira + 1) * (h + m) : dono.y + dono.h + m + fileira * (h + m)
+            : paraCima ? dono.y + dono.h - h - fileira * (h + m) : dono.y + fileira * (h + m);
+        if (y < 0 || y + h > ALTURA_DO_PALCO) break;
+        caixas.push({ x, y, w, h });
+      }
+    }
+    if (caixas.length === quantos) break;
+  }
+  return caixas;
+}
+
+/**
+ * Onde ficam a tela e as pessoas quando há convidados no palco: quem opera
+ * primeiro, os convidados depois. Cada cena guarda a sua ideia — a tela maior,
+ * metade a metade, as pessoas maiores — e a região que era da câmera passa a
+ * ser de todos. O preview e o canvas do programa usam estas mesmas caixas
+ * (Regra do Preview Fiel). `emCard`: as pessoas ficam em cards sobre a tela.
+ */
+export function caixasComConvidados(
+  layout: LayoutDoPalco,
+  { temTela, convidados, card }: { temTela: boolean; convidados: number; card: GeometriaDoCard },
+): { tela: Caixa | null; pessoas: Caixa[]; emCard: boolean } {
+  const pessoas = convidados + 1;
+  if (!temTela) return { tela: null, pessoas: caixasDaGrade(pessoas), emCard: false };
+  if (layout === 'picture-in-picture' || layout === 'presentation') {
+    return { tela: { x: 0, y: 0, w: LARGURA_DO_PALCO, h: ALTURA_DO_PALCO }, pessoas: [caixaDoCard(card), ...caixasDosCards(card, convidados)], emCard: true };
+  }
+  const m = 1.6 * umCqw;
+  const naAltura = (c: Caixa): Caixa => ({ ...c, y: m, h: ALTURA_DO_PALCO - 2 * m });
+  if (layout === 'dual') {
+    const { primeira, segunda } = caixasDaDivisao('metades');
+    return { tela: segunda, pessoas: gradeNaRegiao(pessoas, naAltura(primeira)), emCard: false };
+  }
+  const { primeira, segunda } = caixasDaDivisao('maior-e-menor');
+  if (layout === 'camera-em-destaque') return { tela: segunda, pessoas: gradeNaRegiao(pessoas, primeira), emCard: false };
+  return { tela: primeira, pessoas: gradeNaRegiao(pessoas, naAltura(segunda)), emCard: false };
 }

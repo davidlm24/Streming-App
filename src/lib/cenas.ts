@@ -7,8 +7,10 @@ import type { CantoDoPalco, GeometriaDoCard } from '../types';
  *
  * Com a câmera e a tela cabem seis composições: só uma, uma sobre a outra
  * (o card) e três divisões lado a lado (a tela maior, as duas iguais, a
- * câmera maior). Com convidados no palco (a sala, lib/sala) entra a sétima,
- * a Grade, montada na hora porque as fontes dela mudam com quem está no
+ * câmera maior). Os convidados no palco (a sala, lib/sala) entram em TODAS
+ * elas, ao lado de quem opera (`caixasComConvidados`, em palco/medidas); na
+ * que mostra só a tela, entra só a voz deles. Era uma sétima cena, a Grade,
+ * que os mostrava: compartilhar a tela tirava do ar, calado, quem estava no
  * palco.
  */
 
@@ -36,15 +38,13 @@ export const CENAS: Cena[] = [
 
 export const CENA_INICIAL = CENAS[0];
 
-/**
- * A grade: todos os que estão no palco (quem opera e os convidados da sala)
- * em caixas iguais, como numa chamada. Só aparece na lista com convidado no
- * palco; as fontes de verdade são montadas na hora da escolha, porque mudam
- * com quem está no palco.
- */
-export const CENA_GRADE: Cena = { id: 'cena-grade', nome: 'Grade', layout: 'grid', fontes: [FONTE_CAMERA] };
+export const cenaPeloId = (id: string | undefined) => CENAS.find((c) => c.id === id);
 
-export const cenaPeloId = (id: string | undefined) => (id === CENA_GRADE.id ? CENA_GRADE : CENAS.find((c) => c.id === id));
+/** A cena mostra gente (a câmera de quem opera e os convidados), e não só a tela. */
+export const mostraPessoas = (fontes: string[]) => fontes.includes(FONTE_CAMERA);
+
+/** Os convidados que um estado do palco traz, pelo id na cena (`g-…`): todos são ouvidos; vistos, só numa cena que mostra gente. */
+export const convidadosDoEstado = (fontes: string[]) => fontes.filter((id) => id.startsWith('g-'));
 
 /** A cena precisa da tela compartilhada para mostrar alguma coisa. */
 export const precisaDaTela = (cena: Cena) => cena.fontes.includes(FONTE_TELA);

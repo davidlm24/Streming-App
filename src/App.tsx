@@ -311,6 +311,13 @@ export default function App() {
   // cronômetro) começa neutra. Era vermelha, e no estúdio o vermelho quer dizer
   // "no ar". Fica na conta, com as preferências de transmissão.
   const [streamColor, setStreamColor] = useState<string>(COR_PADRAO);
+  /** O link da sala que a conta guarda; null enquanto ela não tem um, ou enquanto o banco não respondeu. */
+  const [tokenDaSala, setTokenDaSala] = useState<string | null>(null);
+  /** Grava o link da sala na conta e só então o usa: um link novo que não foi salvo não pode aposentar o antigo. */
+  const salvarTokenDaSala = async (token: string) => {
+    await salvarTransmissao({ salaToken: token });
+    setTokenDaSala(token);
+  };
 
   // O chat mora no app para sobreviver às idas e voltas do estúdio
   const [comments, setComments] = useState<Comment[]>(INITIAL_COMMENTS);
@@ -501,6 +508,7 @@ export default function App() {
     if (!user?.uid) return;
 
     setConfiguracoesDoBanco(false);
+    setTokenDaSala(null);
 
     // Banners, tickers e roteiros são do estúdio, que os assina quando abre
     const unsubSettings = subscribeTransmissionSettings(
@@ -512,6 +520,7 @@ export default function App() {
           setDestinations(prev => JSON.stringify(prev) === JSON.stringify(settings.destinations) ? prev : settings.destinations);
         }
         if (settings.streamColor) setStreamColor(settings.streamColor);
+        if (settings.salaToken) setTokenDaSala(settings.salaToken);
       },
       () => setConfiguracoesDoBanco(true),
     );
@@ -644,6 +653,9 @@ export default function App() {
             onLimparChat={handleClearComments}
             cor={streamColor}
             onCor={setStreamColor}
+            tokenDaConta={tokenDaSala}
+            contaRespondeu={configuracoesDoBanco}
+            onTokenDaSala={salvarTokenDaSala}
           />
         </MidiaDoEstudioProvider>
       ) : currentView === 'super-admin' ? (

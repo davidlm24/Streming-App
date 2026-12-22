@@ -1,22 +1,36 @@
-import type { PalcoDaSala, PessoaDaSala } from './malha';
+import type { LigacaoComAPessoa, PalcoDaSala, PessoaDaSala } from './malha';
 
 /**
  * Onde o convidado está, pelo que quem opera contou à sala (PalcoDaSala, na
  * presença). O convidado não tem outro jeito de saber se o público o vê.
  *
  * - `sem-anfitriao`: quem opera ainda não abriu o estúdio.
+ * - `conectando`: quem opera está na sala, mas o som e a imagem ainda não passam.
+ * - `sem-ligacao`: duas tentativas não deram certo; a rede de um dos dois pode estar barrando.
  * - `desconhecida`: quem opera está numa versão que não conta o palco.
  * - `bastidor`: na conversa, fora do programa.
- * - `no-palco`: posto no palco, mas o programa ainda não o mostra (a mesa de corte espera o corte).
- * - `no-programa`: o programa o mostra, sem live nem gravação.
- * - `gravando`: o programa o mostra e está sendo gravado, sem live.
- * - `no-ar`: o programa o mostra e chega a pelo menos um canal.
+ * - `no-palco`: posto no palco, mas o programa não o mostra nem deixa ouvir agora.
+ * - `no-programa`: está no programa, sem live nem gravação.
+ * - `gravando`: está no programa, que está sendo gravado, sem live.
+ * - `no-ar`: está no programa, e ele chega a pelo menos um canal.
  */
-export type SituacaoDoConvidado = 'sem-anfitriao' | 'desconhecida' | 'bastidor' | 'no-palco' | 'no-programa' | 'gravando' | 'no-ar';
+export type SituacaoDoConvidado =
+  | 'sem-anfitriao'
+  | 'conectando'
+  | 'sem-ligacao'
+  | 'desconhecida'
+  | 'bastidor'
+  | 'no-palco'
+  | 'no-programa'
+  | 'gravando'
+  | 'no-ar';
 
 export function situacaoDoConvidado(meuId: string, pessoas: PessoaDaSala[]): SituacaoDoConvidado {
   const anfitrioes = pessoas.filter((p) => p.anfitriao);
   if (anfitrioes.length === 0) return 'sem-anfitriao';
+  // Sem ligação, quem opera pode até ter posto a pessoa no palco, mas o que
+  // chega ao público é um quadro sem imagem nem voz: "no ar" seria mentira
+  if (anfitrioes.every((p) => p.ligacao !== 'ligada')) return anfitrioes.some((p) => p.ligacao === 'conectando') ? 'conectando' : 'sem-ligacao';
   const palcos = anfitrioes.map((p) => p.palco).filter((p): p is PalcoDaSala => p !== null);
   if (palcos.length === 0) return 'desconhecida';
   // Duas abas de quem opera: vale a que mais expõe o convidado. Dizer "no ar"
@@ -29,26 +43,63 @@ export function situacaoDoConvidado(meuId: string, pessoas: PessoaDaSala[]): Sit
   return 'bastidor';
 }
 
+/** Se o programa mostra e deixa ouvir o convidado. Com duas abas de quem opera, basta uma. */
+export function presencaNoPrograma(meuId: string, pessoas: PessoaDaSala[]): { visto: boolean; ouvido: boolean } {
+  const programas = pessoas.map((p) => p.palco).filter((p): p is PalcoDaSala => p !== null && p.noPrograma.includes(meuId));
+  return {
+    visto: programas.some((p) => !p.soVoz.includes(meuId)),
+    ouvido: programas.some((p) => !p.silenciados.includes(meuId)),
+  };
+}
+
+type SituacaoComFrase = Exclude<SituacaoDoConvidado, 'sem-anfitriao' | 'desconhecida' | 'conectando' | 'sem-ligacao'>;
+
 /** O que a página do convidado diz de cada situação: a palavra curta e a frase. */
-export const FRASE_DA_SITUACAO: Record<Exclude<SituacaoDoConvidado, 'sem-anfitriao' | 'desconhecida'>, { titulo: string; frase: string }> = {
-  bastidor: { titulo: 'Bastidor', frase: 'Você está na conversa, fora do ar. O público não vê nem ouve você.' },
-  'no-palco': { titulo: 'No palco, fora do ar', frase: 'Você entra no programa no próximo corte de quem opera. Por enquanto o público não vê nem ouve você.' },
-  'no-programa': { titulo: 'No programa, fora do ar', frase: 'Você aparece no programa, mas a live não começou e nada está sendo gravado.' },
-  gravando: { titulo: 'Gravando', frase: 'Você aparece no programa, e ele está sendo gravado. A live ainda não começou.' },
-  'no-ar': { titulo: 'No ar', frase: 'O público está vendo e ouvindo você agora.' },
-};
+export function leituraDaSituacao(situacao: SituacaoComFrase, { visto, ouvido }: { visto: boolean; ouvido: boolean }): { titulo: string; frase: string } {
+  const aparece = visto && ouvido ? 'Você aparece no programa' : visto ? 'Você aparece no programa, sem som' : 'Só a sua voz está no programa';
+  switch (situacao) {
+    case 'bastidor':
+      return { titulo: 'Bastidor', frase: 'Você está na conversa, fora do ar. O público não vê nem ouve você.' };
+    case 'no-palco':
+      // Não promete "no próximo corte": com um monitor só não há corte a esperar
+      return { titulo: 'No palco, fora do ar', frase: 'Quem convidou está mostrando outra coisa agora. O público não vê nem ouve você.' };
+    case 'no-programa':
+      return { titulo: 'No programa, fora do ar', frase: `${aparece}, mas a live não começou e nada está sendo gravado.` };
+    case 'gravando':
+      return { titulo: 'Gravando', frase: `${aparece}, e ele está sendo gravado. A live ainda não começou.` };
+    case 'no-ar':
+      if (visto && ouvido) return { titulo: 'No ar', frase: 'O público está vendo e ouvindo você agora.' };
+      if (visto) return { titulo: 'No ar, sem som', frase: 'O público está vendo você, mas não ouve: quem convidou silenciou a sua voz.' };
+      return { titulo: 'No ar, só a voz', frase: 'O público está ouvindo você, mas não vê: a live mostra só a tela.' };
+  }
+}
 
 /**
- * Onde um convidado está, para quem opera. Estar no palco não é estar no
- * programa: só a Grade mostra (e deixa ouvir) os convidados, então nas outras
- * cenas quem está "no palco" some do público. E na mesa de corte, quem saiu do
- * palco segue no programa até o próximo corte.
+ * Onde um convidado está, para quem opera. Quem está no palco entra em todas
+ * as cenas; na que mostra só a tela, entra só a voz. E na mesa de corte, quem
+ * saiu do palco segue no programa até o próximo corte.
  */
-export type LugarDoConvidado = 'conversa' | 'no-programa' | 'fora-do-programa' | 'ate-o-corte';
+export type LugarDoConvidado = 'conversa' | 'no-programa' | 'so-a-voz' | 'sem-som' | 'fora-do-programa' | 'ate-o-corte';
 
-export function lugarDoConvidado(id: string, noPalco: string[], noPrograma: string[]): LugarDoConvidado {
-  if (noPrograma.includes(id)) return noPalco.includes(id) ? 'no-programa' : 'ate-o-corte';
-  return noPalco.includes(id) ? 'fora-do-programa' : 'conversa';
+/** O retrato do palco de que o lugar de um convidado depende. */
+export type PalcoDosConvidados = Pick<PalcoDaSala, 'noPalco' | 'noPrograma' | 'soVoz' | 'silenciados'>;
+
+export function lugarDoConvidado(id: string, { noPalco, noPrograma, soVoz, silenciados }: PalcoDosConvidados): LugarDoConvidado {
+  if (!noPrograma.includes(id)) return noPalco.includes(id) ? 'fora-do-programa' : 'conversa';
+  if (!noPalco.includes(id)) return 'ate-o-corte';
+  if (soVoz.includes(id)) return 'so-a-voz';
+  return silenciados.includes(id) ? 'sem-som' : 'no-programa';
+}
+
+/**
+ * Quem o programa mostra e deixa ouvir, a partir de quem está nele. `mostraPessoas`
+ * é da cena: a que mostra só a tela deixa entrar só a voz. Quem não é visto nem
+ * ouvido (só a tela, e silenciado) não está no programa.
+ */
+export function presencasDoPrograma(convidados: string[], mostraPessoas: boolean, silenciados: string[]): Pick<PalcoDaSala, 'noPrograma' | 'soVoz'> {
+  if (mostraPessoas) return { noPrograma: convidados, soVoz: [] };
+  const ouvidos = convidados.filter((id) => !silenciados.includes(id));
+  return { noPrograma: ouvidos, soVoz: ouvidos };
 }
 
 /** O sinal, a palavra curta (o cartão) e a frase (o painel Pessoas) de onde o convidado está. */
@@ -63,11 +114,15 @@ export function leituraDoLugar(lugar: LugarDoConvidado, direto: boolean): Leitur
   switch (lugar) {
     case 'no-programa':
       return { sinal: '●', palavra: 'No palco', frase: 'No palco e no programa.', tom: 'acento' };
+    case 'so-a-voz':
+      return { sinal: '▲', palavra: 'No palco, só a voz', frase: 'O público ouve, mas não vê: esta cena mostra só a tela.', tom: 'aviso' };
+    case 'sem-som':
+      return { sinal: '▲', palavra: 'No palco, sem som', frase: 'O público vê, mas não ouve: você silenciou a voz no programa.', tom: 'aviso' };
     case 'fora-do-programa':
       return {
         sinal: '▲',
         palavra: 'No palco, fora do programa',
-        frase: `No palco, mas fora do programa: não aparece nem é ouvido. ${direto ? 'Escolha a cena Grade para mostrar.' : 'Entra pelo corte, com a cena Grade.'}`,
+        frase: `No palco, mas fora do programa: não aparece nem é ouvido. ${direto ? 'A cena mostra só a tela, e a voz está silenciada.' : 'Entra no próximo corte.'}`,
         tom: 'aviso',
       };
     case 'ate-o-corte':
@@ -75,6 +130,18 @@ export function leituraDoLugar(lugar: LugarDoConvidado, direto: boolean): Leitur
     case 'conversa':
       return { sinal: '○', palavra: 'Na conversa', frase: 'Na conversa, fora do programa.', tom: 'quieto' };
   }
+}
+
+/** A ligação vem antes do lugar: sem som nem imagem chegando, "No palco" não diz o que o público recebe. Null quando está ligada. */
+export function leituraDaLigacao(ligacao: LigacaoComAPessoa): LeituraDoLugar | null {
+  if (ligacao === 'ligada') return null;
+  if (ligacao === 'conectando') return { sinal: '◐', palavra: 'Conectando…', frase: 'Conectando: o som e a imagem ainda não chegaram.', tom: 'quieto' };
+  return {
+    sinal: '✕',
+    palavra: 'Sem conexão',
+    frase: 'Está na sala, mas o som e a imagem não chegam: a rede de um de vocês pode estar barrando a chamada. O estúdio segue tentando.',
+    tom: 'aviso',
+  };
 }
 
 /**
@@ -99,6 +166,6 @@ export function avisoDeSaida(saida: {
   if (!direto) return { titulo, frase: `${onde} O programa mostra "Saiu da sala" no lugar de ${nome} até o próximo corte.` };
   return {
     titulo,
-    frase: `${onde} ${ficaramNoPalco > 0 ? 'O programa segue na Grade com quem ficou no palco.' : 'O programa voltou para a sua câmera.'}`,
+    frase: `${onde} ${ficaramNoPalco > 0 ? 'O programa segue com quem ficou no palco.' : 'O programa segue só com você.'}`,
   };
 }
