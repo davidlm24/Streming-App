@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, MoreHorizontal } from 'lucide-react';
 
 export interface ItemDeMenu {
@@ -26,10 +26,32 @@ interface MenuProps {
   classeDoGatilho?: string;
   /** Linha fixa no topo do menu, fora dos itens (ex.: nome e e-mail). */
   cabecalho?: ReactNode;
-  /** `cima` para gatilhos no pé da tela (a bandeja do estúdio), onde o menu abrindo para baixo sairia dela. */
+  /** `cima` para gatilhos no pé da tela (sem `flutuante`), onde o menu abrindo para baixo sairia dela. */
   lado?: 'baixo' | 'cima';
   /** De que lado do gatilho o menu se alinha; `esquerda` para gatilhos colados à borda esquerda. */
   alinhar?: 'direita' | 'esquerda';
+  /**
+   * O gatilho mora numa lista que rola (a coluna Pessoas, as listas dos
+   * painéis) ou no pé da tela (a barra do palco): preso à janela, o menu não é
+   * cortado pela borda de ninguém, e abre para cima quando não cabe embaixo.
+   * Sobe à camada do topo (`popover`): dentro de um `@container`, há navegador
+   * em que `fixed` se prende ao contêiner, e não à janela. Fecha ao rolar.
+   */
+  flutuante?: boolean;
+}
+
+/** Preso à janela, junto do gatilho: abaixo quando cabe, acima quando não. */
+function lugarNaJanela(gatilho: DOMRect, menu: { largura: number; altura: number }, alinhar: 'direita' | 'esquerda'): CSSProperties {
+  const embaixo = gatilho.bottom + 6 + menu.altura <= window.innerHeight - 8;
+  const esquerda = alinhar === 'esquerda' ? gatilho.left : gatilho.right - menu.largura;
+  return {
+    position: 'fixed',
+    inset: 'auto',
+    margin: 0,
+    top: embaixo ? gatilho.bottom + 6 : Math.max(8, gatilho.top - 6 - menu.altura),
+    // Um nome comprido de aparelho não leva o menu para fora da janela
+    left: Math.max(8, Math.min(esquerda, document.documentElement.clientWidth - menu.largura - 8)),
+  };
 }
 
 /**
@@ -46,16 +68,48 @@ interface MenuProps {
  * quem tem o foco ao abrir e o devolve ali ao fechar. Com o foco no item, que
  * some junto com o menu, ele caía no <body> e o teclado perdia o lugar na lista.
  */
-export function Menu({ rotulo, itens, gatilho, classeDoGatilho, cabecalho, lado = 'baixo', alinhar = 'direita' }: MenuProps) {
+export function Menu({ rotulo, itens, gatilho, classeDoGatilho, cabecalho, lado = 'baixo', alinhar = 'direita', flutuante = false }: MenuProps) {
   const [aberto, setAberto] = useState(false);
   const idMenu = useId();
   const raiz = useRef<HTMLDivElement>(null);
   const refGatilho = useRef<HTMLButtonElement>(null);
   const itensRef = useRef<(HTMLButtonElement | null)[]>([]);
+  const refLista = useRef<HTMLDivElement>(null);
+  const [lugar, setLugar] = useState<CSSProperties | null>(null);
+  const noLugar = !flutuante || lugar !== null;
+
+  // Antes do foco: ele rolaria a lista até o item, e o menu fecharia
+  useLayoutEffect(() => {
+    if (!aberto || !flutuante || !refGatilho.current) return;
+    // Primeiro sobe à camada do topo: antes disso ele não tem medida
+    refLista.current?.showPopover?.();
+    setLugar(lugarNaJanela(refGatilho.current.getBoundingClientRect(), { largura: refLista.current?.offsetWidth ?? 0, altura: refLista.current?.offsetHeight ?? 0 }, alinhar));
+    const fecharNoLugar = () => {
+      const focoDentro = refLista.current?.contains(document.activeElement);
+      setAberto(false);
+      if (focoDentro) refGatilho.current?.focus({ preventScroll: true });
+    };
+    // Só a rolagem que leva o gatilho embora: o roteiro rola sozinho ao lado, a
+    // cada quadro, e fecharia o menu do microfone no instante em que abrisse
+    const aoRolar = (e: Event) => {
+      if (e.target instanceof Node && e.target.contains(refGatilho.current)) fecharNoLugar();
+    };
+    window.addEventListener('scroll', aoRolar, true);
+    window.addEventListener('resize', fecharNoLugar);
+    return () => {
+      window.removeEventListener('scroll', aoRolar, true);
+      window.removeEventListener('resize', fecharNoLugar);
+      setLugar(null);
+    };
+  }, [aberto, flutuante, alinhar]);
+
+  useEffect(() => {
+    // Flutuando, só depois de ter lugar
+    if (aberto && noLugar) itensRef.current[0]?.focus({ preventScroll: true });
+  }, [aberto, noLugar]);
 
   useEffect(() => {
     if (!aberto) return;
-    itensRef.current[0]?.focus();
     const foraDoMenu = (e: PointerEvent) => {
       if (!raiz.current?.contains(e.target as Node)) setAberto(false);
     };
@@ -97,17 +151,20 @@ export function Menu({ rotulo, itens, gatilho, classeDoGatilho, cabecalho, lado 
 
       {aberto && (
         <div
+          ref={refLista}
           id={idMenu}
           role="menu"
+          popover={flutuante ? 'manual' : undefined}
           aria-label={rotulo}
           onKeyDown={onKeyDown}
+          style={flutuante ? (lugar ?? { position: 'fixed', inset: 'auto', margin: 0 }) : undefined}
           // O menu nasce do gatilho, não do centro: a origem da escala fica no
           // canto que o ancora, e a entrada é curta (150ms) com fade + zoom.
-          className={`absolute ${alinhar === 'esquerda' ? 'left-0' : 'right-0'} ${lado === 'cima' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} ${
+          className={`${flutuante ? '' : `absolute ${alinhar === 'esquerda' ? 'left-0' : 'right-0'} ${lado === 'cima' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'}`} ${
             lado === 'cima'
               ? alinhar === 'esquerda' ? 'origin-bottom-left' : 'origin-bottom-right'
               : alinhar === 'esquerda' ? 'origin-top-left' : 'origin-top-right'
-          } z-40 min-w-48 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-1.5 shadow-[var(--shadow-menu)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-150`}
+          } z-40 w-max min-w-48 max-w-[min(20rem,calc(100vw-1rem))] rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-1.5 shadow-[var(--shadow-menu)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-150`}
         >
           {cabecalho && <div className="border-b border-[var(--line)] px-3 pb-2.5 pt-2 mb-1">{cabecalho}</div>}
           {itens.map((item, i) => (

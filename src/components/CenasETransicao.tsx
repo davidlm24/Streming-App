@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { CircleAlert } from 'lucide-react';
-import { CENA_INICIAL, mostraPessoas, precisaDaTela, type Cena } from '../lib/cenas';
+import { mostraPessoas, precisaDaTela, type Cena } from '../lib/cenas';
 import { useModoDireto } from '../context/ModoDaMesa';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
@@ -17,7 +18,7 @@ export function AvisoDoBloqueio({ bloqueio, className = '' }: { bloqueio: Bloque
   return (
     <div className={`text-pretty text-xs text-[var(--ink-hi)] ${className}`}>
       <p className="flex items-start gap-1.5">
-        <CircleAlert size={14} aria-hidden="true" className="mt-px shrink-0" />
+        <CircleAlert size={14} aria-hidden="true" className="mt-px shrink-0 text-[var(--aviso)]" />
         <span>{bloqueio.motivo}</span>
       </p>
       {bloqueio.acao && (
@@ -32,120 +33,104 @@ export function AvisoDoBloqueio({ bloqueio, className = '' }: { bloqueio: Bloque
 /** A duração da fusão, em ms. É a que o monitor de programa usa (FUSAO_NO_PALCO_MS copia). */
 export const DURACAO_DA_FUSAO = 400;
 
-// A tecla de transição é um objeto próprio, não um botão fantasma qualquer:
-// elevada pela sombra, com a borda que acende no aperto e a duração dentro
-// dela. O contorno pesado saiu; o volume agora é luz, não traço.
-const TECLA =
-  'min-h-14 compacto:min-h-11 compacto:py-0.5 flex-col gap-0.5 border-transparent bg-[var(--raise)] text-[var(--ink-hi)] shadow-[var(--shadow-raise)] hover:border-[var(--line-ctl)] active:border-[var(--ink-lo)] active:bg-[var(--panel)]';
-
-/** Corte e Fusão: levam o preview ao programa. Moram na caixa do próximo corte, que diz o que elas levam. */
+/** Corte e Fusão: levam o preview ao programa. Moram logo abaixo do preview, do tamanho de teclas. */
 export function BotoesDeTransicao({
   temMudanca,
   cortando,
   bloqueio = null,
   onCortar,
-  compacto = false,
 }: {
   temMudanca: boolean;
   cortando: boolean;
-  /** A cena do preview não tem o que mostrar: as teclas apagam (o aviso visível fica na caixa do próximo corte). */
+  /** A cena do preview não tem o que mostrar: as teclas apagam (o aviso visível fica na lista do próximo corte). */
   bloqueio?: BloqueioDoCorte | null;
   onCortar: (transicao: Transicao) => void;
-  /** Lado a lado é o normal; `compacto` empilha (não usado hoje; fica para colunas estreitas). */
-  compacto?: boolean;
 }) {
   const parado = !temMudanca || cortando || bloqueio !== null;
   return (
     <div>
-      <div className={`grid gap-2 ${compacto ? 'grid-cols-1' : 'grid-cols-2'}`}>
-        <Button variant="ghost" onClick={() => onCortar('corte')} disabled={parado} className={TECLA}>
-          <span>Corte</span>
-          <span className="font-mono text-xs font-normal tabular-nums text-[var(--ink-lo)]">0&nbsp;ms</span>
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="ghost" onClick={() => onCortar('corte')} disabled={parado} title="Troca na hora" className="min-h-11 font-semibold">
+          Corte
         </Button>
-        <Button variant="ghost" onClick={() => onCortar('fusao')} disabled={parado} className={TECLA}>
-          <span>Fusão</span>
-          <span className="font-mono text-xs font-normal tabular-nums text-[var(--ink-lo)]">{DURACAO_DA_FUSAO}&nbsp;ms</span>
+        <Button variant="ghost" onClick={() => onCortar('fusao')} disabled={parado} title={`Troca dissolvendo, em ${DURACAO_DA_FUSAO} ms`} className="min-h-11 font-semibold">
+          Fusão
         </Button>
       </div>
-      {/* O motivo visível mora na caixa logo acima (ProximoCorte); aqui vai só ao leitor de tela */}
+      {/* O motivo visível mora na lista logo abaixo (ProximoCorte); aqui vai só ao leitor de tela */}
       {bloqueio && temMudanca && <p className="sr-only">{bloqueio.motivo}</p>}
     </div>
   );
 }
 
-// ── Os ícones das cenas ──────────────────────────────────────────────────────
-// Cada cena é só a PARTIÇÃO do palco, como no seletor de layouts das
-// referências: uma caixa por região, sem glifo dentro. A região sólida é
-// gente; a vazada é a tela. O nome inteiro e o estado ficam no nome
-// acessível e no title.
+// ── Os diagramas das cenas ───────────────────────────────────────────────────
+// Cada cena é a partição do palco, em 40 × 24: o bloco cheio com uma cabeça é
+// a câmera, o vazado com linhas é a tela. Só caixas, os seis pareciam iguais.
+// `--chapa` é a cor de trás: a cabeça é um recorte.
 
-/** Uma região de gente: caixa sólida. */
-const Cheia = ({ x, y, w, h, r = 2 }: { x: number; y: number; w: number; h: number; r?: number }) => (
-  <rect x={x} y={y} width={w} height={h} rx={r} fill="currentColor" />
-);
-
-/** Uma região de tela: caixa vazada. */
-const Vazada = ({ x, y, w, h, r = 2 }: { x: number; y: number; w: number; h: number; r?: number }) => (
-  <rect x={x} y={y} width={w} height={h} rx={r} fill="none" stroke="currentColor" strokeWidth="1.5" />
-);
-
-/** O diagrama de uma cena, pelo id dela. Com convidados no palco, a da câmera mostra todos em caixas iguais. */
-export function IconeDaCena({ id, comConvidados = false }: { id: string; comConvidados?: boolean }) {
-  const desenho = (() => {
-    switch (comConvidados && id === CENA_INICIAL.id ? 'todos' : id) {
-      case 'cena-camera':
-        return <Cheia x={1} y={1} w={34} h={18} r={3} />;
-      case 'cena-tela':
-        return <Vazada x={1.75} y={1.75} w={32.5} h={16.5} r={3} />;
-      case 'cena-tela-e-camera':
-        return (
-          <>
-            <Vazada x={1.75} y={1.75} w={32.5} h={16.5} r={3} />
-            <Cheia x={22} y={10.5} w={10} h={6} r={1.5} />
-          </>
-        );
-      case 'cena-lado-a-lado':
-        return (
-          <>
-            <Vazada x={1.75} y={1.75} w={22.5} h={16.5} r={2.5} />
-            <Cheia x={27} y={6.5} w={8} h={7} r={1.5} />
-          </>
-        );
-      case 'cena-metades':
-        return (
-          <>
-            <Cheia x={1} y={5} w={16} h={10} r={2} />
-            <Vazada x={19.75} y={5.75} w={14.5} h={8.5} r={2} />
-          </>
-        );
-      case 'cena-camera-em-destaque':
-        return (
-          <>
-            <Cheia x={1} y={1} w={24} h={18} r={2.5} />
-            <Vazada x={27.75} y={7.25} w={6.5} h={5.5} r={1.5} />
-          </>
-        );
-      case 'todos':
-        return (
-          <>
-            <Cheia x={1} y={1} w={16} h={8.5} r={1.5} />
-            <Cheia x={19} y={1} w={16} h={8.5} r={1.5} />
-            <Cheia x={1} y={10.5} w={16} h={8.5} r={1.5} />
-            <Cheia x={19} y={10.5} w={16} h={8.5} r={1.5} />
-          </>
-        );
-      default:
-        return <Vazada x={1.75} y={1.75} w={32.5} h={16.5} r={3} />;
-    }
-  })();
+function Camera({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  const cx = x + w / 2;
+  const r = Math.min(w, h) * 0.17;
+  const ombro = r * 2.1;
   return (
-    <svg viewBox="0 0 36 20" width="36" height="20" aria-hidden="true" focusable="false">
-      {desenho}
+    <>
+      <rect x={x} y={y} width={w} height={h} rx={2} fill="currentColor" />
+      <circle cx={cx} cy={y + h * 0.4} r={r} fill="var(--chapa)" />
+      <path d={`M${cx - ombro} ${y + h}a${ombro} ${ombro * 0.95} 0 0 1 ${2 * ombro} 0z`} fill="var(--chapa)" />
+    </>
+  );
+}
+
+function Tela({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  return (
+    <>
+      <rect x={x + 0.75} y={y + 0.75} width={w - 1.5} height={h - 1.5} rx={2} fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {w > 10 && h > 11 && (
+        <path d={`M${x + 3.5} ${y + 5}h${Math.max(3, w * 0.45)}M${x + 3.5} ${y + 8.5}h${Math.max(2, w * 0.3)}`} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      )}
+    </>
+  );
+}
+
+const DESENHO: Record<string, ReactNode> = {
+  'cena-camera': <Camera x={0} y={0} w={40} h={24} />,
+  'cena-tela-e-camera': (
+    <>
+      <Tela x={0} y={0} w={40} h={24} />
+      <rect x={23} y={10.5} width={17} height={13.5} fill="var(--chapa)" />
+      <Camera x={25} y={12.5} w={15} h={11.5} />
+    </>
+  ),
+  'cena-lado-a-lado': (
+    <>
+      <Tela x={0} y={0} w={25} h={24} />
+      <Camera x={27} y={4} w={13} h={16} />
+    </>
+  ),
+  'cena-metades': (
+    <>
+      <Camera x={0} y={3} w={19} h={18} />
+      <Tela x={21} y={3} w={19} h={18} />
+    </>
+  ),
+  'cena-camera-em-destaque': (
+    <>
+      <Camera x={0} y={0} w={25} h={24} />
+      <Tela x={27} y={5} w={13} h={14} />
+    </>
+  ),
+  'cena-tela': <Tela x={0} y={0} w={40} h={24} />,
+};
+
+function DiagramaDaCena({ id }: { id: string }) {
+  return (
+    <svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" focusable="false" className="shrink-0">
+      {DESENHO[id] ?? DESENHO['cena-tela']}
     </svg>
   );
 }
 
-interface IconesDeCenaProps {
+interface CenasDoPalcoProps {
   cenas: Cena[];
   idDoPrograma: string;
   idDoPreview: string;
@@ -153,24 +138,21 @@ interface IconesDeCenaProps {
   temTela: boolean;
   /** Há convidados no palco: eles entram em toda cena com gente, e só com a voz na que mostra só a tela. */
   comConvidados: boolean;
-  /** O programa está indo aos canais: o ponto da cena no programa fica no carmim do ar. */
-  aoVivo: boolean;
   onEscolher: (cena: Cena) => void;
 }
 
 /**
- * As cenas como uma fileira de diagramas sob o programa. No modo direto (o
- * padrão) o clique já corta: a cena escolhida fica elevada E com o ponto. Na
- * mesa de corte, a elevada é a do preview e o ponto marca a do programa
- * (carmim só no ar, Regra do Ar). O nome curto fica à vista: seis diagramas
- * parecidos só se distinguiam no `title`, que não existe no toque, e um clique
- * já é público. O resto do estado vai em palavras no nome acessível.
+ * As cenas, no lado esquerdo da barra do palco: o diagrama e o nome. No modo
+ * direto (o padrão) o clique já corta, e a acesa é a que está no programa. Na
+ * mesa de corte, a acesa é a do preview, e a do programa leva "no programa" no nome
+ * acessível e um traço embaixo. O resto do estado vai em palavras no nome
+ * acessível e na dica.
  */
-export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, comConvidados, aoVivo, onEscolher }: IconesDeCenaProps) {
+export function CenasDoPalco({ cenas, idDoPrograma, idDoPreview, temTela, comConvidados, onEscolher }: CenasDoPalcoProps) {
   const direto = useModoDireto();
   return (
-    <section aria-label="Cenas">
-      <ul className="flex flex-wrap items-center gap-1 max-sm:grid max-sm:grid-cols-3">
+    <section aria-label="Cenas" className="min-w-0 max-sm:w-full">
+      <ul className="flex gap-0.5 @min-[55rem]:gap-1 max-sm:grid max-sm:grid-cols-3 max-sm:gap-1.5">
         {cenas.map((cena, i) => {
           const noPreview = cena.id === idDoPreview;
           const noPrograma = cena.id === idDoPrograma;
@@ -179,7 +161,7 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, comCon
             .filter(Boolean)
             .join(', ');
           return (
-            <li key={cena.id}>
+            <li key={cena.id} className="min-w-0">
               <button
                 type="button"
                 onClick={() => onEscolher(cena)}
@@ -187,28 +169,40 @@ export function IconesDeCena({ cenas, idDoPrograma, idDoPreview, temTela, comCon
                 aria-label={estado ? `${cena.nome} (${estado})` : cena.nome}
                 aria-keyshortcuts={`Alt+${i + 1}`}
                 title={`${estado ? `${cena.nome} · ${estado}` : cena.nome} (Alt + ${i + 1})`}
-                className={`relative flex h-12 min-w-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-2 text-xs leading-4 max-sm:w-full transition-colors duration-150 cursor-pointer ${
+                className={`relative flex h-17 w-15.5 flex-col items-center gap-1 rounded-xl border px-0.5 pt-1.5 text-center text-xs font-medium leading-3.5 transition-colors duration-150 cursor-pointer @min-[55rem]:w-16.5 max-sm:h-12 max-sm:w-full max-sm:flex-row max-sm:gap-2 max-sm:px-2 max-sm:py-0 max-sm:text-left max-[22.4rem]:h-17 max-[22.4rem]:flex-col max-[22.4rem]:gap-1 max-[22.4rem]:px-0.5 max-[22.4rem]:pt-1.5 max-[22.4rem]:text-center ${
                   noPreview
-                    ? 'bg-[var(--sel)] text-[var(--sel-ink)] shadow-[var(--shadow-ctl)] ring-1 ring-[var(--sel-line)]'
-                    : 'text-[var(--ink-lo)] hover:bg-[var(--panel)] hover:text-[var(--ink)]'
+                    ? '[--chapa:var(--sel)] border-[var(--sel-line)] bg-[var(--sel)] text-[var(--ink-hi)]'
+                    : '[--chapa:var(--surface)] border-transparent text-[var(--ink-lo)] hover:[--chapa:var(--panel)] hover:bg-[var(--panel)] hover:text-[var(--ink-hi)] max-sm:border-[var(--line)] max-sm:bg-[var(--surface)]'
                 }`}
               >
                 {/* Só o diagrama apaga: o nome continua legível */}
-                <span className={semTela ? 'opacity-60' : ''}>
-                  <IconeDaCena id={cena.id} comConvidados={comConvidados} />
+                <span className={`flex ${semTela ? 'opacity-60' : ''}`}>
+                  <DiagramaDaCena id={cena.id} />
                 </span>
-                <span className={noPreview ? 'font-medium text-[var(--ink-hi)]' : ''}>{cena.curto}</span>
-                {noPrograma && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${aoVivo ? 'bg-[var(--color-sig)]' : 'bg-[var(--ink-hi)]'}`}
-                  />
-                )}
+                <span className="min-w-0">{cena.curto}</span>
+                {noPrograma && !noPreview && <span aria-hidden="true" className="absolute inset-x-4 bottom-0.5 h-0.5 rounded-full bg-[var(--ink-hi)]" />}
               </button>
             </li>
           );
         })}
       </ul>
     </section>
+  );
+}
+
+/**
+ * A barra do palco: UMA barra sob o programa, com as cenas de um lado e os
+ * aparelhos do outro. Eram três (a fileira de cenas, a pílula flutuante e a
+ * faixa da sala), que disputavam a mesma altura com a imagem. Numa coluna
+ * estreita as duas metades quebram em duas linhas, em vez de cortar um botão.
+ */
+export function BarraDoPalco({ cenas, aparelhos }: { cenas: ReactNode; aparelhos?: ReactNode }) {
+  return (
+    <div className="@container max-lg:px-2 max-lg:pt-2.5">
+      <div className="flex flex-wrap items-stretch justify-between gap-x-3 gap-y-1.5 p-[0.4375rem] @max-[46rem]:justify-center max-lg:justify-center max-lg:p-0 lg:rounded-3xl lg:border lg:border-[var(--line)] lg:bg-[var(--surface)]">
+        {cenas}
+        {aparelhos}
+      </div>
+    </div>
   );
 }

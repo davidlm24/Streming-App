@@ -1,13 +1,11 @@
-import { useEffect, useId, useState, type Ref } from 'react';
-import { ChevronDown, Radio } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode, type Ref } from 'react';
+import { ArrowLeft, ChevronDown, Square } from 'lucide-react';
 import { formatarTempo } from '../lib/graficos';
 import { PwStreamLogo } from './PwStreamLogo';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
 import { Menu, type ItemDeMenu } from './ui/Menu';
-import { useToast } from './ui/Toast';
 import { PularParaOConteudo } from './ui/PularParaOConteudo';
-import { Pilula } from './ui/Pilula';
 
 /** O que a barra sabe da transmissão. */
 export type TransmissaoNaBarra =
@@ -16,6 +14,8 @@ export type TransmissaoNaBarra =
   | {
       fase: 'no-ar';
       inicioEm: number;
+      /** Algum canal já recebeu a live, mesmo que agora esteja religando. */
+      jaNoAr: boolean;
       canaisNoAr: number;
       canaisQueDesistiram: number;
       /** Canais sem resposta, religando ou caídos: o contador diz quantos, e abre a lista com o porquê. */
@@ -29,21 +29,34 @@ export type TransmissaoNaBarra =
 /** A resolução do programa composto: vale para a gravação E para a live. */
 export type ResolucaoDoPrograma = '720p' | '1080p';
 
+/**
+ * O botão principal fora do ar: o próximo passo, com o nome dele. "Entrar ao
+ * vivo" apagado a 40% não dizia o que faltava; "Ligar um canal" diz e faz.
+ */
+export interface ProximoPasso {
+  rotulo: string;
+  onClick: () => void;
+  icone: ReactNode;
+  /** Por que ainda não dá para entrar ao vivo, para o leitor de tela e a dica. */
+  motivo?: string;
+  /** Falso quando nada do que a pessoa faça aqui resolve: o botão explica, sem a cor da ação. */
+  primario: boolean;
+  /** É a entrada no ar: a única com o brilho que atravessa. No celular ela não aparece. */
+  entrada: boolean;
+}
+
 interface BarraDoEstudioProps {
   /** O título do webinar pelo qual se entrou no estúdio, quando houver. */
   sessao?: string;
+  /** Os canais ligados ou, no ar, os desta live. */
+  nomesDosCanais: string[];
   canaisLigados: number;
   canaisProntos: number;
   onCanais: () => void;
   transmissao: TransmissaoNaBarra;
-  /** Por que não dá para entrar ao vivo agora, ou null quando dá. */
-  impedimento: string | null;
-  /** Presente só quando o impedimento é a falta de um plano: o aviso leva a eles. */
-  onVerPlanos?: () => void;
+  proximoPasso: ProximoPasso;
   /** "A transmissão caiu às 14:32", até entrar de novo ou dispensar; null sem queda. */
   queda: string | null;
-  onDispensarQueda: () => void;
-  onEntrarAoVivo: () => void;
   onEncerrar: () => void;
   onSair: () => void;
   onVoltarAosAjustes: () => void;
@@ -53,7 +66,6 @@ interface BarraDoEstudioProps {
   resolucao: ResolucaoDoPrograma;
   /** Recusa por conta própria (com um aviso) quando a saída está em uso. */
   onResolucao: (resolucao: ResolucaoDoPrograma) => void;
-  gravando: boolean;
   /** A mesa de corte (preview + Corte/Fusão) ligada — o padrão é o corte direto. */
   mesaDeCorte: boolean;
   onMesaDeCorte: (ligada: boolean) => void;
@@ -66,68 +78,89 @@ function TempoNoAr({ inicioEm }: { inicioEm: number }) {
     const id = window.setInterval(() => setAgora(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
-  return <span className="font-mono tabular-nums">{formatarTempo(Math.floor((agora - inicioEm) / 1000))}</span>;
-}
-
-/**
- * A situação do ar, em pílula (sistema v4): "○ Ensaio" fora do ar; no ar, a
- * pílula cheia no carmim com o ponto que pulsa e o tempo que anda, e "▲
- * Conexão instável" quando a internet não dá conta; depois de uma queda, "✕ A
- * transmissão caiu às…" até a pessoa agir. O sinal e a palavra dizem o mesmo
- * que a cor.
- */
-function PilulaDoAr({ transmissao, acesa, queda }: { transmissao: TransmissaoNaBarra; acesa: boolean; queda: string | null }) {
-  if (transmissao.fase === 'no-ar' && acesa) {
-    return (
-      <span className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-sig)] px-3.5 text-sm font-semibold text-[var(--color-n-100)]">
-        <span aria-hidden="true" className="pulso-do-ar h-2 w-2 rounded-full bg-[var(--color-n-100)]" />
-        No ar
-        <TempoNoAr inicioEm={transmissao.inicioEm} />
-        {transmissao.subidaInstavel && (
-          <span title="A live pode cair: a internet não está dando conta de enviar o vídeo.">
-            <span aria-hidden="true">▲</span> Conexão instável
-          </span>
-        )}
-      </span>
-    );
-  }
-  if (transmissao.fase === 'parada' && queda) {
-    return (
-      <Pilula tom="erro" sinal="✕">
-        {queda}
-      </Pilula>
-    );
-  }
-  if (transmissao.fase === 'parada') return <Pilula sinal="○">Ensaio</Pilula>;
-  const palavra = transmissao.fase === 'entrando' ? 'Entrando' : transmissao.fase === 'encerrando' ? 'Encerrando' : 'Conectando';
+  const segundos = Math.floor((agora - inicioEm) / 1000);
   return (
-    <Pilula tom="aviso" sinal="◐">
-      {palavra}
-    </Pilula>
+    <>
+      {/* Num celular, com as horas no relógio, a palavra empurrava o "Encerrar…" para fora da tela */}
+      <span className={segundos >= 3600 ? 'max-[26rem]:sr-only' : 'max-[22.4rem]:sr-only'}>No ar</span>
+      <span className="font-mono text-base tabular-nums max-[22.4rem]:text-sm">{formatarTempo(segundos)}</span>
+    </>
   );
 }
 
+const PILULA = 'inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-medium max-[22.4rem]:px-2';
+
 /**
- * A barra do console: logo, a sessão, os canais, o ar e a saída.
+ * A situação do ar, em pílula: "○ Ensaio" fora do ar; no ar, a pílula cheia no
+ * carmim com o ponto que pulsa e o tempo que anda; depois de uma queda, "✕ A
+ * transmissão caiu às…" até a pessoa agir. O sinal e a palavra dizem o mesmo
+ * que a cor.
+ */
+function PilulaDoAr({ transmissao, acesa, semCanal, queda }: { transmissao: TransmissaoNaBarra; acesa: boolean; semCanal: boolean; queda: string | null }) {
+  if (transmissao.fase === 'no-ar' && acesa) {
+    return (
+      <span className={`${PILULA} bg-[var(--color-sig)] font-semibold text-[var(--color-n-100)]`}>
+        <span aria-hidden="true" className="pulso-do-ar h-2 w-2 rounded-full bg-[var(--color-n-100)]" />
+        <TempoNoAr inicioEm={transmissao.inicioEm} />
+      </span>
+    );
+  }
+  const [sinal, palavra, tom] = semCanal
+    ? ['✕', 'Nenhum canal no ar', 'text-[var(--sig-texto)]']
+    : transmissao.fase === 'parada'
+      ? queda
+        ? ['✕', queda, 'text-[var(--sig-texto)]']
+        : ['○', 'Ensaio', 'text-[var(--ink-lo)]']
+      : ['◐', transmissao.fase === 'encerrando' ? 'Encerrando…' : transmissao.fase === 'no-ar' && transmissao.jaNoAr ? 'Religando…' : 'Conectando…', 'text-[var(--ink-hi)]'];
+  return (
+    <span className={`${PILULA} bg-[var(--raise)] text-[var(--ink)]`}>
+      <span aria-hidden="true" className={tom}>
+        {sinal}
+      </span>
+      {/* Numa janela estreita, a pílula inteira empurrava "Entrar de novo" para fora */}
+      {palavra === queda ? (
+        <span>
+          <span className="max-lg:sr-only">A transmissão caiu</span>
+          <span aria-hidden="true" className="lg:hidden">
+            Caiu
+          </span>
+          {queda.replace('A transmissão caiu', '')}
+        </span>
+      ) : semCanal ? (
+        <>
+          <span className="max-sm:sr-only">{palavra}</span>
+          <span aria-hidden="true" className="sm:hidden">
+            Sem canal
+          </span>
+        </>
+      ) : (
+        palavra
+      )}
+    </span>
+  );
+}
+
+/** Os canais pelo nome enquanto cabem: "YouTube e Facebook"; de três em diante, quantos. */
+const nomeDosCanais = (nomes: string[]) => (nomes.length <= 2 ? nomes.join(' e ') : `${nomes.length} canais`);
+
+/**
+ * A barra do console (estúdio v5): sair à esquerda, longe do que acontece ao
+ * vivo; a sessão; e à direita, da menos para a mais importante, a saída, o ar,
+ * os canais e UM botão principal, que é sempre o próximo passo.
  *
- * Fora do ar, "Entrar ao vivo" é a única porta para a transmissão e diz por
- * que não age quando não pode (nenhum canal pronto, o servidor fora): fica
- * focável (`aria-disabled`, não `disabled`), o motivo no `aria-describedby`,
- * e o clique o repete num aviso. No ar, o carmim aparece (Regra do Ar): o
- * selo, o tempo e quantos canais recebem a live, e "Encerrar transmissão",
- * que é a única ação do estúdio sobre o ar e por isso a única em carmim.
+ * No ar, o carmim aparece (Regra do Ar) só na pílula com o tempo. "Encerrar…"
+ * é um controle à parte, nunca o mesmo botão que entrou, e pergunta antes; o
+ * vermelho cheio fica para a confirmação.
  */
 export function BarraDoEstudio({
   sessao,
+  nomesDosCanais,
   canaisLigados,
   canaisProntos,
   onCanais,
   transmissao,
-  impedimento,
-  onVerPlanos,
+  proximoPasso,
   queda,
-  onDispensarQueda,
-  onEntrarAoVivo,
   onEncerrar,
   onSair,
   onVoltarAosAjustes,
@@ -135,52 +168,62 @@ export function BarraDoEstudio({
   botaoVoltarRef,
   resolucao,
   onResolucao,
-  gravando,
   mesaDeCorte,
   onMesaDeCorte,
 }: BarraDoEstudioProps) {
-  const toast = useToast();
   const idDoMotivo = useId();
+  // "Entrar ao vivo" e "Encerrar…" são botões diferentes, e um sai quando o
+  // outro entra: quem estava com o foco nele o levava ao <body> a cada vez que
+  // a live começava ou acabava. O foco espera o próximo botão deste lugar.
+  const principal = useRef<HTMLButtonElement>(null);
+  const focoNoPrincipal = useRef(false);
+  const doPrincipal = {
+    ref: principal,
+    onFocus: () => {
+      focoNoPrincipal.current = true;
+    },
+    onBlur: (e: FocusEvent) => {
+      // Ir à pergunta que ele mesmo abriu não é sair daqui: ela devolve o foco a um botão que já não existe
+      if (e.relatedTarget && !e.relatedTarget.closest('dialog, [role="dialog"], [role="alertdialog"]')) focoNoPrincipal.current = false;
+    },
+  };
+  useLayoutEffect(() => {
+    if (focoNoPrincipal.current && document.activeElement === document.body) principal.current?.focus();
+  }, [transmissao.fase]);
+
   // O menu da saída: o que o programa composto entrega, e como se opera o corte
   const itensDaSaida: ItemDeMenu[] = [
     { rotulo: 'Saída em 720p (HD)', tipo: 'radio', marcado: resolucao === '720p', onSelect: () => onResolucao('720p') },
     { rotulo: 'Saída em 1080p (Full HD)', tipo: 'radio', marcado: resolucao === '1080p', onSelect: () => onResolucao('1080p') },
     { rotulo: 'Mesa de corte (preview e Corte/Fusão)', tipo: 'checkbox', marcado: mesaDeCorte, onSelect: () => onMesaDeCorte(!mesaDeCorte) },
   ];
+  const parada = transmissao.fase === 'parada';
   const noAr = transmissao.fase === 'no-ar' ? transmissao : null;
   // O carmim só acende com um canal de fato recebendo a live (Regra do Ar);
   // antes disso a barra diz que está conectando, e depois de todos caírem, que não há canal
   const acesa = !!noAr && noAr.canaisNoAr > 0;
-  const contagem = noAr
-    ? noAr.canaisNoAr > 0
+  const semCanal = !!noAr && noAr.canaisQueDesistiram === noAr.canaisTotal;
+  const contagem = !noAr
+    ? ''
+    : acesa
       ? `${noAr.canaisNoAr} de ${noAr.canaisTotal} ${noAr.canaisTotal === 1 ? 'canal' : 'canais'} no ar`
-      : noAr.canaisQueDesistiram === noAr.canaisTotal
+      : semCanal
         ? 'Nenhum canal no ar'
-        : 'Conectando aos canais…'
-    : '';
-  const canaisNoAr =
-    noAr && noAr.canaisComProblema > 0 && noAr.canaisQueDesistiram !== noAr.canaisTotal
+        : noAr.jaNoAr
+          ? 'Religando os canais…'
+          : 'Conectando aos canais…';
+  const frase = noAr
+    ? noAr.canaisComProblema > 0 && !semCanal
       ? `${contagem} · ${noAr.canaisComProblema} com problema`
-      : contagem;
-  // O botão dos canais: a fração curta à vista, a frase inteira para o leitor de tela
-  const botaoDosCanais = noAr
-    ? {
-        sinal: noAr.canaisNoAr === 0 && noAr.canaisQueDesistiram === noAr.canaisTotal ? '✕' : noAr.canaisComProblema > 0 || noAr.canaisNoAr === 0 ? '▲' : '●',
-        tom:
-          noAr.canaisNoAr === 0 && noAr.canaisQueDesistiram === noAr.canaisTotal
-            ? 'text-[var(--sig-texto)]'
-            : noAr.canaisComProblema > 0 || noAr.canaisNoAr === 0
-              ? 'text-[var(--aviso)]'
-              : 'text-[var(--ok)]',
-        fracao: `${noAr.canaisNoAr}/${noAr.canaisTotal}`,
-        frase: canaisNoAr,
-      }
-    : {
-        sinal: canaisLigados === 0 ? '○' : canaisProntos === canaisLigados ? '●' : '▲',
-        tom: canaisLigados === 0 ? 'text-[var(--ink-lo)]' : canaisProntos === canaisLigados ? 'text-[var(--ok)]' : 'text-[var(--aviso)]',
-        fracao: canaisLigados === 0 ? '' : `${canaisProntos}/${canaisLigados}`,
-        frase: canaisLigados === 0 ? 'nenhum canal ligado' : `${canaisProntos} de ${canaisLigados} ${canaisLigados === 1 ? 'pronto' : 'prontos'}`,
-      };
+      : contagem
+    : `${canaisProntos} de ${canaisLigados} ${canaisLigados === 1 ? 'pronto' : 'prontos'}`;
+  const sinalDosCanais = semCanal
+    ? { sinal: '✕', tom: 'text-[var(--sig-texto)]' }
+    : (noAr ? noAr.canaisComProblema > 0 || !acesa : canaisProntos < canaisLigados)
+      ? { sinal: '▲', tom: 'text-[var(--aviso)]' }
+      : { sinal: '●', tom: 'text-[var(--ok)]' };
+  // Sem canal pronto, o botão principal já leva a Canais: dois botões para o mesmo lugar só disputariam
+  const mostraCanais = noAr ? true : parada && canaisProntos > 0;
 
   // O que o leitor de tela ouve: só quando a fase muda (o tempo no ar não entra)
   const faseFalada = noAr?.subidaInstavel
@@ -191,8 +234,8 @@ export function BarraDoEstudio({
         ? 'Encerrando a transmissão…'
         : noAr
           ? acesa
-            ? `Ao vivo: ${canaisNoAr}.`
-            : canaisNoAr
+            ? `Ao vivo: ${frase}.`
+            : frase
           : '';
 
   return (
@@ -201,149 +244,93 @@ export function BarraDoEstudio({
       <p role="status" className="sr-only">
         {faseFalada}
       </p>
-      <header className="flex h-16 compacto:h-14 shrink-0 items-center gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-3 sm:px-4">
+      <header className="flex h-14 shrink-0 items-center gap-1 pl-1 pr-2 sm:gap-3 sm:pl-2 sm:pr-3">
         <PularParaOConteudo />
-        <button
-          type="button"
-          onClick={onSair}
-          aria-label="PwStreamer, voltar ao Painel"
-          className="flex shrink-0 items-center rounded-xl cursor-pointer"
-        >
-          {/* A marca fala no console, mas quieta: o gradiente sem o brilho nem o círculo que pisca */}
-          <PwStreamLogo iconSize={28} showText={false} discreto />
-        </button>
+        <Button variant="quiet" onClick={onSair} icon={<ArrowLeft size={18} aria-hidden="true" />} title="Sair do estúdio" className="shrink-0 px-2.5 text-[var(--ink)] max-sm:size-11 max-sm:p-0">
+          <span className="max-sm:sr-only">
+            Sair<span className="sr-only"> do estúdio</span>
+          </span>
+        </Button>
+        <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--tecla)] max-sm:hidden" />
+        <span className="shrink-0 max-sm:hidden">
+          <PwStreamLogo iconSize={24} showText={false} discreto />
+        </span>
 
-        <h1 id="estudio-titulo" tabIndex={-1} className="flex min-w-0 items-baseline gap-2 truncate text-sm">
-          <span className="shrink-0 text-[var(--ink-lo)]">Estúdio</span>
-          {sessao && (
-            <>
-              <span aria-hidden="true" className="text-[var(--ink-dim)]">
-                /
-              </span>
-              <span className="sr-only">: </span>
-              <span className="truncate font-semibold text-[var(--ink-hi)]">{sessao}</span>
-            </>
-          )}
+        {/* Quando falta largura, o título cede primeiro, e depois os nomes dos canais. No ar, num
+            celular, o lugar é do tempo e do Encerrar: o título continua para o leitor de tela */}
+        <h1 id="estudio-titulo" tabIndex={-1} className={`min-w-0 shrink-[999] truncate text-base font-semibold text-[var(--ink-hi)] ${parada ? '' : 'max-sm:sr-only'}`}>
+          <span className={sessao ? 'sr-only' : ''}>Estúdio{sessao && ': '}</span>
+          {sessao}
         </h1>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2.5">
-          <Menu
-            rotulo={`Saída do programa: ${resolucao}${gravando ? ', gravando' : ''}${mesaDeCorte ? ', mesa de corte ligada' : ''}`}
-            itens={itensDaSaida}
-            alinhar="direita"
-            classeDoGatilho="hidden min-h-11 items-center gap-1.5 rounded-xl px-2.5 transition-colors duration-150 hover:bg-[var(--fill)] cursor-pointer sm:inline-flex"
-            gatilho={
-              <span className="flex items-center gap-1.5">
-                <span className="font-mono text-xs tabular-nums text-[var(--ink-hi)]">{resolucao}</span>
-                <span className="text-xs text-[var(--ink-lo)]">{gravando ? '· gravando' : '· saída'}</span>
-                <ChevronDown size={14} aria-hidden="true" className="text-[var(--ink-lo)]" />
+        <div className="ml-auto flex min-w-0 items-center gap-2 max-sm:gap-1">
+          {parada && (
+            <Menu
+              rotulo={`Saída do programa: ${resolucao}${mesaDeCorte ? ', mesa de corte ligada' : ''}`}
+              itens={itensDaSaida}
+              alinhar="direita"
+              classeDoGatilho="hidden h-9 items-center gap-1.5 rounded-xl px-2.5 text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--fill)] hover:text-[var(--ink-hi)] cursor-pointer sm:inline-flex"
+              gatilho={
+                <>
+                  <span className="font-mono text-sm tabular-nums">{resolucao}</span>
+                  <ChevronDown size={14} aria-hidden="true" />
+                </>
+              }
+            />
+          )}
+          <PilulaDoAr transmissao={transmissao} acesa={acesa} semCanal={semCanal} queda={queda} />
+          {mostraCanais && (
+            <Button variant="ghost" onClick={onCanais} className={`min-w-0 max-lg:min-h-11 max-sm:min-w-11 max-sm:shrink-0 max-sm:bg-transparent max-sm:px-2 max-[22.4rem]:px-0 max-sm:text-[var(--ink)] ${noAr ? '' : 'max-sm:hidden'}`}>
+              <span aria-hidden="true" className={`text-xs ${sinalDosCanais.tom}`}>
+                {sinalDosCanais.sinal}
               </span>
-            }
-          />
-          <span className="hidden md:inline-flex">
-            <PilulaDoAr transmissao={transmissao} acesa={acesa} queda={queda} />
-          </span>
-          <Button variant="ghost" size="sm" onClick={onCanais} className="hidden md:inline-flex">
-            <span aria-hidden="true" className={botaoDosCanais.tom}>
-              {botaoDosCanais.sinal}
-            </span>
-            Canais
-            {botaoDosCanais.fracao && (
-              <span aria-hidden="true" className="font-mono tabular-nums text-[var(--ink-lo)]">
-                {botaoDosCanais.fracao}
+              <span className="max-w-56 truncate max-md:hidden">
+                <span className="sr-only">Canais: </span>
+                {nomeDosCanais(nomesDosCanais)}
               </span>
-            )}
-            <span className="sr-only">: {botaoDosCanais.frase}</span>
-          </Button>
+              {/* Numa janela estreita, com a live de mais de uma hora, só cabe a conta */}
+              <span aria-hidden="true" className="truncate tabular-nums md:hidden">
+                {noAr ? `${noAr.canaisNoAr}/${noAr.canaisTotal}` : `${nomesDosCanais.length} ${nomesDosCanais.length === 1 ? 'canal' : 'canais'}`}
+              </span>
+              <span className="sr-only">, {frase}</span>
+            </Button>
+          )}
 
-          {transmissao.fase === 'parada' && (
+          {parada && (
             <>
-              {/* A ação da tela do console: a única com a cor da marca, e a única com o brilho que atravessa */}
               <Button
-                variant="primary"
-                aria-disabled={impedimento ? 'true' : undefined}
-                aria-describedby={impedimento ? idDoMotivo : undefined}
-                icon={<Radio size={16} aria-hidden="true" />}
-                onClick={() => (impedimento ? toast.info('Ainda não dá para entrar ao vivo', impedimento, onVerPlanos && { label: 'Ver planos', onClick: onVerPlanos }) : onEntrarAoVivo())}
-                className={`hidden sm:inline-flex ${impedimento ? '' : 'efeito-brilho'}`}
+                {...doPrincipal}
+                variant={proximoPasso.primario ? 'primary' : 'ghost'}
+                aria-describedby={proximoPasso.motivo ? idDoMotivo : undefined}
+                title={proximoPasso.motivo}
+                icon={proximoPasso.icone}
+                onClick={proximoPasso.onClick}
+                className={`shrink-0 max-lg:min-h-11 max-sm:hidden ${proximoPasso.entrada ? 'efeito-brilho' : ''}`}
               >
-                Entrar ao vivo
+                {proximoPasso.rotulo}
               </Button>
-              {impedimento && (
+              {proximoPasso.motivo && (
                 <span id={idDoMotivo} className="sr-only">
-                  {impedimento}
+                  {proximoPasso.motivo}
                 </span>
               )}
             </>
           )}
-          {transmissao.fase === 'entrando' && (
-            <Button variant="primary" loading icon={<Radio size={16} aria-hidden="true" />} className="hidden sm:inline-flex">
-              Entrando ao vivo…
+          {noAr && (
+            <Button {...doPrincipal} variant="ghost" onClick={onEncerrar} icon={<Square size={12} fill="currentColor" aria-hidden="true" className="text-[var(--sig-texto)]" />} className="shrink-0 max-lg:min-h-11 max-[22.4rem]:px-2.5">
+              {/* Antes de algum canal receber, não há o que encerrar: é desistir da conexão */}
+              {noAr.jaNoAr ? 'Encerrar…' : semCanal ? 'Encerrar' : 'Cancelar'}
             </Button>
           )}
-          {/* Encerrar é um controle à parte, nunca o mesmo botão que entrou: em tom, e cheio só na confirmação */}
-          {transmissao.fase === 'no-ar' && (
-            <Button variant="danger" onClick={onEncerrar} className="hidden sm:inline-flex">
-              Encerrar transmissão…
-            </Button>
-          )}
-          {transmissao.fase === 'encerrando' && (
-            <Button variant="danger" loading className="hidden sm:inline-flex">
-              Encerrando…
-            </Button>
-          )}
-          <Button variant="quiet" size="sm" onClick={onSair}>
-            Sair do estúdio
-          </Button>
         </div>
       </header>
-      <div
-        className={`flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 border-b border-[var(--line)] bg-[var(--surface)] px-3 text-xs text-[var(--ink-hi)] lg:hidden ${
-          mostrarVoltaAosAjustes ? 'justify-between' : 'justify-center'
-        }`}
-      >
-        {noAr ? (
-          <span className="inline-flex flex-wrap items-center justify-center gap-x-2">
-            <PilulaDoAr transmissao={transmissao} acesa={acesa} queda={queda} />
-            <AcaoDeTexto tamanho="xs" onClick={onCanais} className="min-h-11">
-              {canaisNoAr}
-            </AcaoDeTexto>
-            {/* No celular não há "Encerrar" na barra: sem isto, só sair do estúdio encerrava, e nada dizia isso */}
-            <Button variant="danger" size="sm" onClick={onEncerrar} className="mb-2 min-h-11 sm:hidden">
-              Encerrar transmissão…
-            </Button>
-            {/* Aqui não há a linha da situação: a faixa diz o que o aviso da pílula quer dizer */}
-            {noAr.subidaInstavel && <span className="w-full pb-2 text-center">A live pode cair: a internet não está dando conta.</span>}
-          </span>
-        ) : transmissao.fase !== 'parada' ? (
-          <span className="py-2 text-center">{transmissao.fase === 'entrando' ? 'Entrando ao vivo…' : 'Encerrando a transmissão…'}</span>
-        ) : queda ? (
-          <span className="inline-flex flex-wrap items-center justify-center gap-x-3 py-1.5">
-            <PilulaDoAr transmissao={transmissao} acesa={acesa} queda={queda} />
-            <AcaoDeTexto tamanho="xs" onClick={onDispensarQueda} className="min-h-11">
-              Dispensar
-            </AcaoDeTexto>
-          </span>
-        ) : (
-          // Só abaixo de sm não há "Entrar ao vivo" na barra: ali a faixa diz onde ele fica.
-          // No tablet o botão está logo acima, e mandar a um computador o desmentiria
-          <span className="py-2 text-center text-pretty">
-            {mostrarVoltaAosAjustes ? (
-              'Ensaio local · não está no ar.'
-            ) : (
-              <>
-                Ensaio local · <span className="sm:hidden">para entrar ao vivo, abra o estúdio num computador.</span>
-                <span className="max-sm:hidden">não está no ar.</span>
-              </>
-            )}
-          </span>
-        )}
-        {mostrarVoltaAosAjustes && (
-          <AcaoDeTexto ref={botaoVoltarRef} tamanho="xs" sublinhada className="-mb-px min-h-11 shrink-0 whitespace-nowrap" onClick={onVoltarAosAjustes}>
+      {mostrarVoltaAosAjustes && (
+        <div className="flex min-h-11 shrink-0 items-center justify-end border-t border-[var(--line)] bg-[var(--surface)] px-3 lg:hidden">
+          <AcaoDeTexto ref={botaoVoltarRef} tamanho="xs" sublinhada className="min-h-11 whitespace-nowrap" onClick={onVoltarAosAjustes}>
             Voltar aos ajustes
           </AcaoDeTexto>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }

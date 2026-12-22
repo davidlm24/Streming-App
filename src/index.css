@@ -6,10 +6,6 @@
    baixar depois deste arquivo, e atrasava o primeiro texto. */
 @import "tailwindcss";
 
-/* O console compacto: janelas baixas, como as de um notebook. O que é barra
-   encolhe e a altura vai para a imagem. A mesma consulta está em
-   MonitoresDoEstudio.tsx (COMPACTO), que calcula o tamanho dos monitores. */
-@custom-variant compacto (@media (min-width: 640px) and (max-height: 920px));
 
 /* ══════════════════════════════════════════════════════════════════════════
    PwStream — camada de tokens (direção D, "Preto limpo", dezembro de 2026)
@@ -91,6 +87,10 @@
   /* O azul da seleção: o fundo opaco do que está escolhido, já misturado com
      a superfície (o portão de contraste lê hexadecimal). */
   --color-sel-escuro: #18253F;
+  /* No estúdio (v5) a seleção é mais acesa: há mais coisa acesa em volta. */
+  --color-sel-vivo:   #223A66;
+  --color-aviso-escuro: #352C1C;
+  --color-aviso-linha:  #6B5425;
   --color-sel-claro:  #EAEFF7;
 
   /* ── o gradiente da marca.
@@ -155,6 +155,12 @@
   --fill:    rgb(255 255 255 / 0.06);
   --fill-2:  rgb(255 255 255 / 0.1);
 
+  /* A tecla, o fundo do botão secundário. Fora do estúdio é o preenchimento
+     discreto de sempre; dentro dele, um cinza cheio (ver o escopo console). */
+  --tecla:      rgb(255 255 255 / 0.06);
+  --tecla-2:    rgb(255 255 255 / 0.1);
+  --tecla-line: var(--color-n-14);
+
   /* A ação da tela (botão primário). */
   --acao:    var(--color-brand-vivo);
 
@@ -163,6 +169,7 @@
   --ok-fill:    rgb(61 220 132 / 0.13);
   --aviso:      var(--color-aviso);
   --aviso-fill: rgb(245 184 61 / 0.13);
+  --aviso-line: rgb(245 184 61 / 0.3);
   --sig-fill:   rgb(217 31 45 / 0.16);
 
   /* Com o --raise mais escuro, --ink-dim volta a n-58 (4,58:1 sobre ele, o
@@ -236,11 +243,15 @@
 
   --fill:    rgb(9 9 11 / 0.045);
   --fill-2:  rgb(9 9 11 / 0.08);
+  --tecla:      rgb(9 9 11 / 0.045);
+  --tecla-2:    rgb(9 9 11 / 0.08);
+  --tecla-line: var(--color-n-89);
   --acao:    var(--color-brand-deep);
   --ok:         var(--color-ok-deep);
   --ok-fill:    rgb(10 107 57 / 0.1);
   --aviso:      var(--color-aviso-deep);
   --aviso-fill: rgb(143 90 0 / 0.1);
+  --aviso-line: rgb(143 90 0 / 0.3);
   --sig-fill:   rgb(200 38 29 / 0.09);
 
   /* n-46 dá 4,72:1 sobre o cinza da página (n-96), o pior caso. */
@@ -311,17 +322,24 @@
    A luminância a que o operador se adapta não pode mudar porque alguém
    apertou um botão de tema no meio de uma transmissão.
    ══════════════════════════════════════════════════════════════════════════ */
+/* No :root, para as perguntas e os avisos, que abrem fora da árvore do estúdio */
+:root[data-surface="console"],
 [data-surface="console"] {
-  /* Os mesmos papéis da casca escura (direção D): o estúdio desenhado é o
-     mesmo preto limpo. O que o console ainda fixa é o ESCURO — dentro do
-     tema claro, o estúdio continua aqui. */
+  /* Estúdio v5: a página segue quase preta, e o que é controle mora em ilhas
+     dois degraus acima dela (n-10), com o cartão e o ladrilho em n-14. Cada
+     degrau se vê: na v4 a coluna, o cartão e a linha eram quase o mesmo cinza. */
   --well:    var(--color-n-3);
   --bg:      var(--color-n-3);
-  --surface: var(--color-n-6);
-  --panel:   var(--color-n-10);
+  --surface: var(--color-n-10);
+  --panel:   var(--color-n-14);
   --raise:   var(--color-n-14);
-  --line:    var(--color-n-14);
-  --line-ctl:var(--color-n-46);
+  --line:    var(--color-n-18);
+  --line-ctl:var(--color-n-58);
+
+  /* A tecla: o botão secundário cheio, sem linha, que se lê como botão. */
+  --tecla:      var(--color-n-22);
+  --tecla-2:    var(--color-n-28);
+  --tecla-line: transparent;
 
   --fill:    rgb(255 255 255 / 0.06);
   --fill-2:  rgb(255 255 255 / 0.1);
@@ -329,7 +347,9 @@
   --ok:         var(--color-ok);
   --ok-fill:    rgb(61 220 132 / 0.13);
   --aviso:      var(--color-aviso);
-  --aviso-fill: rgb(245 184 61 / 0.13);
+  /* Opaco: o aviso pousa na página, na ilha e no ladrilho, e tem de ser o mesmo âmbar nos três. */
+  --aviso-fill: var(--color-aviso-escuro);
+  --aviso-line: var(--color-aviso-linha);
   --sig-fill:   rgb(217 31 45 / 0.16);
 
   --ink-dim: var(--color-n-58);
@@ -338,7 +358,7 @@
   --ink:     var(--color-n-89);
   --ink-hi:  var(--color-n-96);
 
-  --sel:      var(--color-sel-escuro);
+  --sel:      var(--color-sel-vivo);
   --sel-ink:  var(--color-n-96);
   --sel-line: var(--color-brand-lift);
   --acento:   var(--color-brand-lift);
@@ -502,6 +522,9 @@ select[aria-invalid="true"] { border-color: var(--sig-texto); }
    A calha é invisível: uma faixa de --surface pintada da borda ao rodapé
    era mais uma linha vertical num produto que está tirando linhas. */
 html { scrollbar-gutter: stable; }
+/* O estúdio nunca rola a página: a calha era uma faixa de 8px na borda direita,
+   quase branca no tema claro. */
+html:has([data-surface="console"]) { scrollbar-gutter: auto; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--line-ctl); border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
@@ -528,24 +551,11 @@ html { scrollbar-gutter: stable; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    EFEITOS (sistema v4, da Magic UI) — cada um com um trabalho, e só nele.
-   O feixe diz "no ar" em volta do palco; o brilho marca "Entrar ao vivo";
+   O feixe dá uma volta no programa ao entrar no ar; o brilho marca "Entrar ao vivo";
    a luz sob o ponteiro diz o que é clicável num cartão. Nenhum vira enfeite,
    e todos param com movimento reduzido (o feixe vira um contorno parado).
    ══════════════════════════════════════════════════════════════════════════ */
 @property --feixe-angulo { syntax: '<angle>'; initial-value: 40deg; inherits: false; }
-
-/* O feixe: uma luz vermelha que corre a borda. O filho direto leva o
-   conteúdo e o raio interno; o padding de 2px é a espessura da borda. */
-.efeito-feixe {
-  position: relative; padding: 2px; border-radius: calc(var(--radius-3xl) + 2px);
-  background: conic-gradient(from var(--feixe-angulo),
-    rgb(217 31 45 / 0.45) 0 62%, var(--color-sig-lift) 78%, var(--color-n-100) 84%,
-    var(--color-sig-lift) 90%, rgb(217 31 45 / 0.45) 100%);
-  animation: feixe 5s linear infinite;
-}
-.efeito-feixe > * { border-radius: var(--radius-3xl); overflow: hidden; }
-
-@keyframes feixe { to { --feixe-angulo: 400deg; } }
 
 /* O brilho: uma faixa clara que atravessa um botão primário. */
 .efeito-brilho { position: relative; overflow: hidden; isolation: isolate; }
@@ -625,8 +635,12 @@ html { scrollbar-gutter: stable; }
 
   /* Secundário: um tom discreto e uma linha fina, a tinta alta. O hover sobe
      o tom, sem mudar o brilho. */
-  .btn--ghost { background: var(--fill); color: var(--ink-hi); border-color: var(--line); font-weight: 500; }
-  .btn--ghost:hover:not([disabled], [aria-disabled="true"]) { background: var(--fill-2); filter: none; }
+  .btn--ghost { background: var(--tecla); color: var(--ink-hi); border-color: var(--tecla-line); font-weight: 500; }
+  .btn--ghost:hover:not([disabled], [aria-disabled="true"]) { background: var(--tecla-2); filter: none; }
+
+  /* No estúdio, o primário escurece no hover: clareado, o branco sobre ele
+     caía a 4,09:1. */
+  [data-surface="console"] .btn--primary:hover:not([disabled], [aria-disabled="true"]) { background: var(--color-brand-deep); filter: none; }
 
   /* Discreto: só texto, para ações de linha ("Ver todos", "Sair"). */
   .btn--quiet { background: transparent; color: var(--ink-lo); font-weight: 500; }
@@ -639,6 +653,11 @@ html { scrollbar-gutter: stable; }
   /* 5,02:1 com texto branco. */
   .btn--danger-solid { background: var(--color-sig); color: var(--color-n-100); }
 
+  /* No console de três colunas, um degrau mais baixo: os lados são estreitos e a
+     imagem precisa da altura. Abaixo de lg há toque, e valem os 40px. */
+  @media (width >= 64rem) {
+    [data-surface="console"] :is(header, main) .btn:not(.btn--sm, .btn--lg) { min-height: 36px; }
+  }
   /* Denso: barras e linhas de painel. */
   .btn--sm { min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: var(--radius-md); gap: 6px; }
 
@@ -661,35 +680,28 @@ html { scrollbar-gutter: stable; }
 /* O raio nasceu 0 no comp — monitor de broadcast é quadrado. Mas o palco que
    ela envolve é `rounded-2xl`, e moldura quadrada em volta de caixa
    arredondada deixa a cor vazando nas quatro quinas. A moldura acompanha o
-   filho, +2px do próprio padding. O sinal de no-ar não mora no raio: mora nas
-   marcas de canto, que continuam retas. */
+   filho, +2px do próprio padding. No estúdio o palco tem cantos retos. */
 .pw-frame { position: relative; padding: 2px; background: var(--color-n-14);
   border-radius: calc(var(--pw-frame-radius, var(--radius-2xl)) + 2px); }
-.pw-frame--pvw { background: var(--color-n-89); }   /* Y 74,54 % — 3,802:1 contra o tally */
-.pw-frame--pgm { background: var(--color-n-14); }
-/* No ar, o anel do programa vira o feixe (sistema v4): uma luz que corre a
-   borda diz "no ar" do outro lado da sala. As marcas de canto continuam: são
-   o sinal que não depende da cor. Movimento reduzido: o anel vermelho parado. */
-[data-air="on"] .pw-frame--pgm {
+.pw-frame--pvw { background: var(--color-brand-lift); }   /* o preview é o que está escolhido, e ainda não foi */
+.pw-frame--pgm { background: var(--color-n-18); }
+/* No ar, o anel do programa fica vermelho, e a luz do feixe dá uma volta só,
+   ao entrar (estúdio v5): correndo a live inteira, era a única coisa em
+   movimento na tela e puxava o olho da imagem. O "No ar" com o tempo, na
+   barra, é o sinal que não depende da cor. */
+[data-air="on"] .pw-frame--pgm { background: var(--color-sig); }
+[data-air="on"] .pw-frame--pgm::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: conic-gradient(from var(--feixe-angulo),
-    rgb(217 31 45 / 0.45) 0 62%, var(--color-sig-lift) 78%, var(--color-n-100) 84%,
-    var(--color-sig-lift) 90%, rgb(217 31 45 / 0.45) 100%);
-  animation: feixe 5s linear infinite;
-}
-[data-air="on"] .pw-frame--pgm::after {
-  content: ""; position: absolute; inset: -10px; pointer-events: none;
-  --m: var(--color-n-92); --aw: 13%; --ah: 22%; --t: 4px;
-  background:
-    linear-gradient(var(--m),var(--m)) 0    0    /var(--aw) var(--t) no-repeat,
-    linear-gradient(var(--m),var(--m)) 0    0    /var(--t)  var(--ah) no-repeat,
-    linear-gradient(var(--m),var(--m)) 100% 0    /var(--aw) var(--t) no-repeat,
-    linear-gradient(var(--m),var(--m)) 100% 0    /var(--t)  var(--ah) no-repeat,
-    linear-gradient(var(--m),var(--m)) 0    100% /var(--aw) var(--t) no-repeat,
-    linear-gradient(var(--m),var(--m)) 0    100% /var(--t)  var(--ah) no-repeat,
-    linear-gradient(var(--m),var(--m)) 100% 100% /var(--aw) var(--t) no-repeat,
-    linear-gradient(var(--m),var(--m)) 100% 100% /var(--t)  var(--ah) no-repeat;
+    transparent 0 74%, var(--color-sig-lift) 88%, var(--color-n-100) 94%, transparent 100%);
+  animation: volta-do-ar 2.4s var(--ease-movimento) 1;
 }
 
+@keyframes volta-do-ar {
+  0% { --feixe-angulo: 0deg; opacity: 1; }
+  85% { opacity: 1; }
+  100% { --feixe-angulo: 360deg; opacity: 0; }
+}
 /* ══════════════════════════════════════════════════════════════════════════
    ANIMAÇÕES — vocabulário autoral do domínio, preservado.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -914,12 +926,11 @@ html { scrollbar-gutter: stable; }
   /* O ticker parado, lido da esquerda, em vez de fora do quadro. A regra de
      cima só encurta a duração; sem nome, a animação não roda. */
   .grafico-ticker__texto { animation-name: none; position: static; padding-left: 1.4cqw; }
-  /* Efeitos do sistema v4: o feixe vira um contorno vermelho parado e o
-     brilho some; a luz sob o ponteiro aparece sem transição. */
-  .efeito-feixe { animation: none; background: var(--color-sig); }
+  /* O brilho some, a volta do ar não corre (fica o contorno parado) e a luz
+     sob o ponteiro aparece sem transição. */
   .efeito-brilho::after { display: none; }
   .pulso-do-ar { animation: none; }
-  [data-air="on"] .pw-frame--pgm { animation: none; background: var(--color-sig); }
+  [data-air="on"] .pw-frame--pgm::before { animation: none; }
 }
 /* stylelint-enable declaration-no-important */
 

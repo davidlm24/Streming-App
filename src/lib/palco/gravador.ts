@@ -4,7 +4,7 @@
  * vídeo composto, e a prova de ponta a ponta antes da transmissão existir.
  *
  * Os pedaços ficam na memória (cerca de 35 MB por minuto a 720p): uma live
- * de uma hora cabe, mas é bom dizer isso na dica da bandeja um dia. O
+ * de uma hora cabe, mas é bom dizer isso na dica do botão um dia. O
  * MediaRecorder recebe pedaços de 1 s para o arquivo sobreviver a um laço
  * que engasgue no meio.
  */
@@ -12,9 +12,9 @@
 const TIPOS = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
 
 export interface GravacaoEmCurso {
-  /** Em ms desde a época (Date.now), para o tempo da bandeja. */
+  /** Em ms desde a época (Date.now), para o tempo no botão. */
   inicioEm: number;
-  /** O arquivo leva o som do programa; sem ele, a bandeja diz "sem som" ao lado do tempo. */
+  /** O arquivo leva o som do programa; sem ele, o estúdio diz "sem som" ao lado do tempo. */
   comSom: boolean;
   /** Date.now() do último pedaço entregue: parado há segundos, a gravação travou. */
   ultimoPedacoEm(): number;

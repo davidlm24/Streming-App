@@ -4,7 +4,7 @@ import { CARD_PADRAO, cantoDoCard, dentroDoPalco, lugarDoCanto } from '../lib/ce
 import { AJUSTES_PADRAO, ZOOM_MAXIMO, ZOOM_MINIMO, deslocamentoMaximo, dentroDoQuadro, type AjustesDaCamera } from '../lib/camera';
 import { fraseDaCamera, type AjustesDaCaptura, type LeituraDaCaptura, type QuadrosPorSegundo, type Resolucao } from '../lib/captura';
 import { useModoDireto } from '../context/ModoDaMesa';
-import { Deslizante, EscolhaDoPainel, SecaoAvancada, SecaoDoPainel, SeletorDeCanto } from './PecasDoPainel';
+import { Deslizante, EscolhaDoPainel, SecaoDoPainel, SeletorDeCanto } from './PecasDoPainel';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Segmentado } from './ui/Segmentado';
 import { Switch } from './ui/Switch';
@@ -28,26 +28,13 @@ const lado = (valor: number, esquerda: string, direita: string) =>
   valor === 0 ? 'centro' : `${Math.abs(valor)}% ${valor < 0 ? esquerda : direita}`;
 
 /**
- * A câmera: a qualidade da captura, o card dela na cena Tela com câmera, o
- * enquadramento, o espelho e o croma. A qualidade é pedida ao aparelho, e a
- * seção diz o que ele entregou. O card é da cena e vai ao programa no corte; os outros ajustes são
- * da câmera e valem nos dois monitores na hora, como o aparelho escolhido.
- *
- * Era o painel "Temas & Aparência", com o modo claro do estúdio (que só
- * clareava os avisos), presets de marca com logos do Unsplash e do Flaticon,
- * um estilo de texto que o palco não lia e os atalhos do card com as contas
- * do card antigo.
- *
- * O que se mexe durante a live vem primeiro (card, enquadramento, espelho);
- * a qualidade da captura e o croma ficam em Avançado, que abre sozinho com o
- * croma ligado. Sem câmera, a qualidade só diz por quê, sem seletores apagados.
+ * A câmera como aparelho: a qualidade da captura e o espelho. A qualidade é
+ * pedida ao aparelho, e a seção diz o que ele entregou. O aparelho se escolhe
+ * na seta ao lado do botão Câmera.
  */
 export function PainelCamera({
   ajustes,
   onAjustes,
-  card,
-  onCard,
-  cenaTemCard,
   captura,
   onCaptura,
   camera,
@@ -55,15 +42,89 @@ export function PainelCamera({
 }: {
   ajustes: AjustesDaCamera;
   onAjustes: Dispatch<SetStateAction<AjustesDaCamera>>;
-  card: GeometriaDoCard;
-  onCard: Dispatch<SetStateAction<GeometriaDoCard>>;
-  /** A cena do preview desenha o card (Tela com câmera). */
-  cenaTemCard: boolean;
   captura: AjustesDaCaptura;
   onCaptura: (proxima: AjustesDaCaptura) => void;
   /** O que a câmera está entregando agora. */
   camera: LeituraDaCaptura['camera'];
   aplicando: boolean;
+}) {
+  const direto = useModoDireto();
+  const mudar = (parcial: Partial<AjustesDaCamera>) => onAjustes((atual) => dentroDoQuadro({ ...atual, ...parcial }));
+  const entregue = fraseDaCamera(camera);
+
+  return (
+    <div className="pb-6">
+      {camera && <SecaoDoPainel titulo={camera.nome || 'Câmera sem nome'} dica="Com mais de uma câmera ligada, a seta ao lado do botão Câmera troca de aparelho." />}
+      <SecaoDoPainel
+        titulo="Qualidade da câmera"
+        dica={
+          !camera
+            ? 'Nenhuma câmera ligada agora. A qualidade se escolhe quando ela chegar.'
+            : aplicando
+              ? 'Pedindo à câmera…'
+              : entregue
+                ? `A câmera entrega ${entregue}. Cada aparelho chega até onde pode.`
+                : 'A câmera não disse o que entrega.'
+        }
+      >
+        {camera && (
+          <>
+            <EscolhaDoPainel rotulo="Resolução">
+              <Segmentado
+                rotulo="Resolução"
+                largura="cheia"
+                opcoes={RESOLUCOES}
+                valor={captura.resolucao}
+                ocupado={aplicando}
+                onChange={(resolucao) => onCaptura({ ...captura, resolucao })}
+              />
+            </EscolhaDoPainel>
+            <EscolhaDoPainel rotulo="Quadros por segundo">
+              <Segmentado
+                rotulo="Quadros por segundo"
+                largura="cheia"
+                opcoes={QUADROS}
+                valor={captura.quadros}
+                ocupado={aplicando}
+                onChange={(quadros) => onCaptura({ ...captura, quadros })}
+              />
+            </EscolhaDoPainel>
+          </>
+        )}
+      </SecaoDoPainel>
+
+      <SecaoDoPainel
+        titulo="Espelhar a câmera"
+        dica={`Vira a imagem ${direto ? 'no programa' : 'no preview e no programa'} na hora: o público também vê espelhado, e os textos atrás de você ficam ao contrário.`}
+        acao={<Switch rotulo="Espelhar a câmera" checked={ajustes.espelhar} onChange={(espelhar) => mudar({ espelhar })} />}
+      />
+    </div>
+  );
+}
+
+/**
+ * Fundo e enquadramento: o que muda a câmera dentro da imagem. O card é da
+ * cena e vai ao programa no corte; o enquadramento e o croma são da câmera e
+ * valem nos dois monitores na hora. As guias são só de quem opera; moram aqui
+ * também porque no celular a linha do programa, com o botão delas, não existe.
+ */
+export function PainelDoQuadro({
+  ajustes,
+  onAjustes,
+  card,
+  onCard,
+  cenaTemCard,
+  guias,
+  onGuias,
+}: {
+  ajustes: AjustesDaCamera;
+  onAjustes: Dispatch<SetStateAction<AjustesDaCamera>>;
+  card: GeometriaDoCard;
+  onCard: Dispatch<SetStateAction<GeometriaDoCard>>;
+  /** A cena do preview desenha o card (Tela com câmera). */
+  cenaTemCard: boolean;
+  guias: boolean;
+  onGuias: (ligadas: boolean) => void;
 }) {
   const direto = useModoDireto();
   const limite = deslocamentoMaximo(ajustes.zoom);
@@ -73,7 +134,6 @@ export function PainelCamera({
     onAjustes((atual) => ({ ...atual, croma: { ...atual.croma, ...parcial } }));
   const mudarCard = (parcial: Partial<GeometriaDoCard>) => onCard((atual) => dentroDoPalco({ ...atual, ...parcial }));
   const canto = cantoDoCard(card);
-  const entregue = fraseDaCamera(camera);
 
   return (
     <div className="pb-6">
@@ -84,7 +144,7 @@ export function PainelCamera({
             ? direto
               ? 'Ajuste o card aqui: ele muda no programa na hora.'
               : 'Arraste o card no preview ou ajuste aqui. O corte leva ao programa.'
-            : 'O card aparece na cena Tela com câmera.'
+            : 'O card é o da cena Tela com câmera: escolha essa cena para ajustá-lo.'
         }
         acao={
           cenaTemCard && (
@@ -162,98 +222,58 @@ export function PainelCamera({
       </SecaoDoPainel>
 
       <SecaoDoPainel
-        titulo="Espelhar a câmera"
-        dica={`Vira a imagem ${direto ? 'no programa' : 'no preview e no programa'} na hora: o público também vê espelhado, e os textos atrás de você ficam ao contrário.`}
-        acao={<Switch rotulo="Espelhar a câmera" checked={ajustes.espelhar} onChange={(espelhar) => mudar({ espelhar })} />}
+        titulo="Croma"
+        dica={`Tira o fundo verde ou azul atrás de você e mostra no lugar o fundo escolhido em Marca, ou o palco escuro. Vale ${direto ? 'no programa' : 'no preview e no programa'} na hora, como o enquadramento.`}
+        acao={<Switch rotulo="Ligar o croma" checked={ajustes.croma.ligado} onChange={(ligado) => mudarCroma({ ligado })} />}
+      >
+        {ajustes.croma.ligado && (
+          <>
+            <Segmentado
+              rotulo="Cor do fundo"
+              largura="cheia"
+              opcoes={[
+                { valor: 'verde', rotulo: 'Verde' },
+                { valor: 'azul', rotulo: 'Azul' },
+              ]}
+              valor={ajustes.croma.cor}
+              onChange={(cor) => mudarCroma({ cor })}
+            />
+            <Deslizante
+              rotulo="Tolerância"
+              valor={ajustes.croma.tolerancia}
+              min={0}
+              max={100}
+              medida={`${ajustes.croma.tolerancia}%`}
+              onChange={(tolerancia) => mudarCroma({ tolerancia })}
+            />
+            <Deslizante
+              rotulo="Suavização da borda"
+              valor={ajustes.croma.suavizacao}
+              min={0}
+              max={100}
+              medida={`${ajustes.croma.suavizacao}%`}
+              onChange={(suavizacao) => mudarCroma({ suavizacao })}
+            />
+            <Deslizante
+              rotulo="Reflexo da cor na pele e na roupa"
+              valor={ajustes.croma.descarte}
+              min={0}
+              max={100}
+              medida={`${ajustes.croma.descarte}%`}
+              onChange={(descarte) => mudarCroma({ descarte })}
+            />
+            <AcaoDeTexto tamanho="xs" onClick={() => mudarCroma({ ...AJUSTES_PADRAO.croma, ligado: true, cor: ajustes.croma.cor })}>
+              Voltar ao padrão do croma
+            </AcaoDeTexto>
+          </>
+        )}
+      </SecaoDoPainel>
+
+      <SecaoDoPainel
+        titulo="Guias de enquadramento"
+        dica="Linhas sobre o programa que só você vê: não vão aos canais nem à gravação."
+        acao={<Switch rotulo="Mostrar as guias de enquadramento" checked={guias} onChange={onGuias} />}
       />
-
-      <SecaoAvancada resumo="Qualidade da captura e croma" abertaDeInicio={ajustes.croma.ligado}>
-        <SecaoDoPainel
-          titulo="Qualidade da câmera"
-          dica={
-            !camera
-              ? 'O navegador não liberou a câmera. A qualidade se escolhe quando ela chegar.'
-              : aplicando
-                ? 'Pedindo à câmera…'
-                : entregue
-                  ? `A câmera entrega ${entregue}. Cada aparelho chega até onde pode.`
-                  : 'A câmera não disse o que entrega.'
-          }
-        >
-          {camera && (
-            <>
-              <EscolhaDoPainel rotulo="Resolução">
-                <Segmentado
-                  rotulo="Resolução"
-                  largura="cheia"
-                  opcoes={RESOLUCOES}
-                  valor={captura.resolucao}
-                  ocupado={aplicando}
-                  onChange={(resolucao) => onCaptura({ ...captura, resolucao })}
-                />
-              </EscolhaDoPainel>
-              <EscolhaDoPainel rotulo="Quadros por segundo">
-                <Segmentado
-                  rotulo="Quadros por segundo"
-                  largura="cheia"
-                  opcoes={QUADROS}
-                  valor={captura.quadros}
-                  ocupado={aplicando}
-                  onChange={(quadros) => onCaptura({ ...captura, quadros })}
-                />
-              </EscolhaDoPainel>
-            </>
-          )}
-        </SecaoDoPainel>
-
-        <SecaoDoPainel
-          titulo="Croma"
-          dica={`Tira o fundo verde ou azul atrás de você e mostra no lugar o fundo escolhido em Gráficos, ou o palco escuro. Vale ${direto ? 'no programa' : 'no preview e no programa'} na hora, como o enquadramento.`}
-          acao={<Switch rotulo="Ligar o croma" checked={ajustes.croma.ligado} onChange={(ligado) => mudarCroma({ ligado })} />}
-        >
-          {ajustes.croma.ligado && (
-            <>
-              <Segmentado
-                rotulo="Cor do fundo"
-                largura="cheia"
-                opcoes={[
-                  { valor: 'verde', rotulo: 'Verde' },
-                  { valor: 'azul', rotulo: 'Azul' },
-                ]}
-                valor={ajustes.croma.cor}
-                onChange={(cor) => mudarCroma({ cor })}
-              />
-              <Deslizante
-                rotulo="Tolerância"
-                valor={ajustes.croma.tolerancia}
-                min={0}
-                max={100}
-                medida={`${ajustes.croma.tolerancia}%`}
-                onChange={(tolerancia) => mudarCroma({ tolerancia })}
-              />
-              <Deslizante
-                rotulo="Suavização da borda"
-                valor={ajustes.croma.suavizacao}
-                min={0}
-                max={100}
-                medida={`${ajustes.croma.suavizacao}%`}
-                onChange={(suavizacao) => mudarCroma({ suavizacao })}
-              />
-              <Deslizante
-                rotulo="Reflexo da cor na pele e na roupa"
-                valor={ajustes.croma.descarte}
-                min={0}
-                max={100}
-                medida={`${ajustes.croma.descarte}%`}
-                onChange={(descarte) => mudarCroma({ descarte })}
-              />
-              <AcaoDeTexto tamanho="xs" onClick={() => mudarCroma({ ...AJUSTES_PADRAO.croma, ligado: true, cor: ajustes.croma.cor })}>
-                Voltar ao padrão do croma
-              </AcaoDeTexto>
-            </>
-          )}
-        </SecaoDoPainel>
-      </SecaoAvancada>
     </div>
   );
 }

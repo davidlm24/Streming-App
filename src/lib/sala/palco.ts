@@ -102,7 +102,7 @@ export function presencasDoPrograma(convidados: string[], mostraPessoas: boolean
   return { noPrograma: ouvidos, soVoz: ouvidos };
 }
 
-/** O sinal, a palavra curta (o cartão) e a frase (o painel Pessoas) de onde o convidado está. */
+/** O sinal, a palavra e a frase (a dica do cartão) de onde o convidado está. */
 export interface LeituraDoLugar {
   sinal: string;
   palavra: string;
@@ -142,6 +142,34 @@ export function leituraDaLigacao(ligacao: LigacaoComAPessoa): LeituraDoLugar | n
     frase: 'Está na sala, mas o som e a imagem não chegam: a rede de um de vocês pode estar barrando a chamada. O estúdio segue tentando.',
     tom: 'aviso',
   };
+}
+
+/**
+ * O que a coluna Pessoas escreve sob o nome de alguém: só o que foge do
+ * esperado, em até três palavras (a coluna fechada tem 70px). Null quando a
+ * seção em que a pessoa está, palco ou bastidor, já diz tudo.
+ */
+export function excecaoDaPessoa(
+  pessoa: Pick<PessoaDaSala, 'id' | 'ligacao'>,
+  palco: PalcoDosConvidados,
+): { sinal: string; palavra: string; tom: 'aviso' | 'quieto' } | null {
+  if (pessoa.ligacao === 'conectando') return { sinal: '◐', palavra: 'Entrando', tom: 'quieto' };
+  if (pessoa.ligacao === 'falhou') return { sinal: '✕', palavra: 'Sem sinal', tom: 'aviso' };
+  switch (lugarDoConvidado(pessoa.id, palco)) {
+    case 'so-a-voz':
+      return { sinal: '▲', palavra: 'Só a voz', tom: 'aviso' };
+    case 'sem-som':
+      return { sinal: '▲', palavra: 'Sem som', tom: 'aviso' };
+    case 'fora-do-programa':
+      return { sinal: '▲', palavra: 'Fora', tom: 'aviso' };
+    case 'ate-o-corte':
+      return { sinal: '▲', palavra: 'Até o corte', tom: 'aviso' };
+    // Silenciado fora do palco: quem o puser no palco precisa saber antes
+    case 'conversa':
+      return palco.silenciados.includes(pessoa.id) ? { sinal: '▲', palavra: 'Silenciado', tom: 'aviso' } : null;
+    default:
+      return null;
+  }
 }
 
 /**

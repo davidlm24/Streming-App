@@ -99,15 +99,15 @@ export function fraseDoUltimo(u: UltimoEstudio, temTela: boolean): string {
   const cena = cenaPeloId(u.cenaId) ?? CENA_INICIAL;
   const esperaATela = precisaDaTela(cena) && !temTela;
   const itens = [
-    cena.id !== CENA_INICIAL.id && !esperaATela && `a cena ${cena.nome}`,
+    cena.id !== CENA_INICIAL.id && !esperaATela && `a cena “${cena.nome}”`,
     u.bannerId && 'o banner',
-    u.tickerId && 'o ticker',
+    u.tickerId && 'o letreiro',
     u.cronometro && 'o cronômetro',
     u.oferta && 'a oferta',
   ].filter((i): i is string => !!i);
   return [
     itens.length > 0 && `Da última vez, o programa tinha ${lista(itens)}.`,
-    esperaATela && `A cena ${cena.nome} volta quando você compartilhar a tela.`,
+    esperaATela && `A cena “${cena.nome}” volta quando você compartilhar a tela.`,
   ]
     .filter(Boolean)
     .join(' ');

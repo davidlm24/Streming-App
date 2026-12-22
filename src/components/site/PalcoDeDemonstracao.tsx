@@ -19,7 +19,7 @@ import { CodigoQr } from '../CodigoQr';
 export type CenaDaDemo = 'camera' | 'lado' | 'grande';
 
 export const CENAS_DA_DEMO: { valor: CenaDaDemo; rotulo: string }[] = [
-  { valor: 'camera', rotulo: 'Câmera' },
+  { valor: 'camera', rotulo: 'Só câmeras' },
   { valor: 'lado', rotulo: 'Lado a lado' },
   { valor: 'grande', rotulo: 'Câmera grande' },
 ];

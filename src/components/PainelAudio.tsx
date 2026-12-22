@@ -1,5 +1,5 @@
-import { CAPTURA_PADRAO, type AjustesDaCaptura, type LeituraDaCaptura } from '../lib/captura';
-import { SecaoAvancada, SecaoDoPainel } from './PecasDoPainel';
+import type { AjustesDaCaptura, LeituraDaCaptura } from '../lib/captura';
+import { SecaoDoPainel } from './PecasDoPainel';
 import { Switch } from './ui/Switch';
 
 type Processamento = 'reducaoDeRuido' | 'cancelamentoDeEco' | 'ganhoAutomatico';
@@ -19,8 +19,8 @@ const PROCESSAMENTOS: { chave: Processamento; titulo: string; dica: string }[] =
  * Cada interruptor pede um processamento; o painel lê a trilha depois e diz
  * quando o microfone não aceitou, em vez de mostrar o pedido como feito.
  *
- * O aparelho se escolhe na bandeja, ao lado do microfone, como antes. Os
- * ajustes valem no som do programa (canais e gravação) e no medidor da bandeja.
+ * O aparelho se escolhe na seta ao lado do botão Microfone. Os ajustes valem
+ * no som do programa (canais e gravação) e no nível desenhado no botão.
  */
 export function PainelAudio({
   captura,
@@ -37,28 +37,18 @@ export function PainelAudio({
   return (
     <div className="pb-6">
       <SecaoDoPainel
-        titulo="Microfone"
+        titulo={microfone ? microfone.nome || 'Microfone sem nome' : 'Sem microfone'}
         dica={
           microfone
-            ? `${microfone.nome || 'Microfone sem nome'}. Para trocar, use o menu ao lado do microfone, na bandeja.`
-            : 'O navegador não liberou o microfone. Permita o acesso nas configurações do site e entre de novo no estúdio.'
+            ? 'Com mais de um microfone ligado, a seta ao lado do botão Microfone troca de aparelho.'
+            : 'O navegador não liberou o microfone. Permita no cadeado da barra de endereço e tente de novo em Preparar.'
         }
-      >
-        {microfone && (
-          <p className="text-pretty text-xs text-[var(--ink-lo)]">
-            Os ajustes de Avançado valem no som que vai aos canais e à gravação; o medidor da bandeja já mostra o efeito.
-          </p>
-        )}
-      </SecaoDoPainel>
+      />
 
       {/* Sem microfone não há o que processar: em vez de três interruptores
-          apagados, só a frase acima. Com ele, o processamento fica em
-          Avançado, aberto se alguém já mudou o padrão do navegador. */}
+          apagados, só a frase acima. A página já é o ajuste: nada a recolher */}
       {microfone && (
-        <SecaoAvancada
-          resumo="Ruído, eco e ganho"
-          abertaDeInicio={PROCESSAMENTOS.some(({ chave }) => captura[chave] !== CAPTURA_PADRAO[chave])}
-        >
+        <>
           {PROCESSAMENTOS.map(({ chave, titulo, dica }) => {
             const lido = microfone?.[chave];
             // O microfone respondeu outra coisa: o pedido não foi aceito
@@ -86,7 +76,7 @@ export function PainelAudio({
               />
             );
           })}
-        </SecaoAvancada>
+        </>
       )}
     </div>
   );

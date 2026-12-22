@@ -86,9 +86,9 @@ test('só volta o que é recente, do mesmo webinar e bem formado', () => {
 });
 
 test('a frase diz o que volta, e que a cena com tela espera por ela', () => {
-  assert.equal(fraseDoUltimo(ultimo({ tickerId: 't', oferta: true }), false), 'Da última vez, o programa tinha o banner, o ticker e a oferta.');
-  assert.equal(fraseDoUltimo(ultimo({ bannerId: null, cenaId: 'cena-tela' }), false), 'A cena Tela volta quando você compartilhar a tela.');
-  assert.equal(fraseDoUltimo(ultimo({ bannerId: null, cenaId: 'cena-tela' }), true), 'Da última vez, o programa tinha a cena Tela.');
+  assert.equal(fraseDoUltimo(ultimo({ tickerId: 't', oferta: true }), false), 'Da última vez, o programa tinha o banner, o letreiro e a oferta.');
+  assert.equal(fraseDoUltimo(ultimo({ bannerId: null, cenaId: 'cena-tela' }), false), 'A cena “Só a tela” volta quando você compartilhar a tela.');
+  assert.equal(fraseDoUltimo(ultimo({ bannerId: null, cenaId: 'cena-tela' }), true), 'Da última vez, o programa tinha a cena “Só a tela”.');
 });
 
 test('cada tela tem um endereço que volta para ela, e um título próprio', () => {

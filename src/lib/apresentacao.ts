@@ -95,12 +95,17 @@ export async function abrirPdf(arquivo: File): Promise<ApresentacaoAberta> {
   }
 }
 
-/** A página inteira dentro de 1920 × 1080, num object URL de PNG. Quem pede solta a URL. */
-export async function desenharPagina(documento: PDFDocumentProxy, numero: number): Promise<string> {
+/** A medida do palco: a página que vai ao programa. */
+const NO_PALCO = { largura: 1920, altura: 1080 };
+/** A miniatura do painel, no dobro do que ela ocupa. */
+export const MINIATURA = { largura: 320, altura: 180 };
+
+/** A página inteira dentro da medida pedida (a do palco), num object URL de PNG. Quem pede solta a URL. */
+export async function desenharPagina(documento: PDFDocumentProxy, numero: number, medida = NO_PALCO): Promise<string> {
   const pagina = await documento.getPage(numero);
   try {
     const base = pagina.getViewport({ scale: 1 });
-    const viewport = pagina.getViewport({ scale: Math.min(1920 / base.width, 1080 / base.height) });
+    const viewport = pagina.getViewport({ scale: Math.min(medida.largura / base.width, medida.altura / base.height) });
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(viewport.width);
     canvas.height = Math.round(viewport.height);
