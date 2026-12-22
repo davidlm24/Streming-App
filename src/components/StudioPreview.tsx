@@ -170,7 +170,7 @@ export function StudioPreview({
       className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--stage)]"
       style={croma.ligado && fundo ? { backgroundImage: `url(${fundo})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
     >
-      {!cameraDesligada && localStream ? (
+      {!cameraDesligada && localStream?.getVideoTracks()[0]?.readyState === 'live' ? (
         <video
           ref={(el) => {
             if (el && el.srcObject !== localStream) el.srcObject = localStream;

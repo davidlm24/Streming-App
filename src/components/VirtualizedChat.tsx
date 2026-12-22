@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { ArrowDown, CircleAlert, Pin, PinOff, Search, Send, X } from 'lucide-react';
+import { ArrowDown, Pin, PinOff, Search, Send, X } from 'lucide-react';
 import { Comment } from '../types';
-import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { BotaoDeIcone } from './ui/BotaoDeIcone';
 import { Button } from './ui/Button';
 import { useConfirm } from './ui/ConfirmDialog';
@@ -12,9 +11,6 @@ interface VirtualizedChatProps {
   pinnedComment: Comment | null;
   onPinComment: (id: string | null) => void;
   onPostComment: (text: string) => void;
-  onApproveComment?: (id: string) => void;
-  isAiModerationEnabled?: boolean;
-  aiModerationMode?: 'warn' | 'hide';
   /** Sem uso desde que o estúdio não entra mais no ar; sai com a limpeza da barra lateral. */
   isLive?: boolean;
   /** Sem uso: era o gerador de "+500 / +2.000 mensagens" de teste. */
@@ -45,9 +41,6 @@ export function VirtualizedChat({
   pinnedComment,
   onPinComment,
   onPostComment,
-  onApproveComment = () => {},
-  isAiModerationEnabled = false,
-  aiModerationMode = 'warn',
   onClearComments,
   authorName,
 }: VirtualizedChatProps) {
@@ -71,20 +64,10 @@ export function VirtualizedChat({
   const prevCommentsLengthRef = useRef(comments.length);
 
   const filteredComments = useMemo(() => {
-    let result = comments;
-    // Moderação no modo "ocultar": some o que foi marcado e não foi liberado
-    if (isAiModerationEnabled && aiModerationMode === 'hide') {
-      result = result.filter((c) => {
-        const isFlagged = c.isModerated && (c.isAbusive || c.isIrrelevant);
-        return !isFlagged || c.isApprovedByUser;
-      });
-    }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter((c) => c.authorName.toLowerCase().includes(q) || c.text.toLowerCase().includes(q));
-    }
-    return result;
-  }, [comments, isAiModerationEnabled, aiModerationMode, searchQuery]);
+    if (!searchQuery.trim()) return comments;
+    const q = searchQuery.toLowerCase();
+    return comments.filter((c) => c.authorName.toLowerCase().includes(q) || c.text.toLowerCase().includes(q));
+  }, [comments, searchQuery]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -238,7 +221,7 @@ export function VirtualizedChat({
   }, [acoes.length]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-2 border-b border-[var(--line)] py-1 pl-4 pr-1">
         <h2 className="text-sm font-medium text-[var(--ink-hi)]">Chat</h2>
         <span className="text-xs text-[var(--ink-lo)]">
@@ -279,8 +262,8 @@ export function VirtualizedChat({
             <p className="text-sm text-[var(--ink-hi)]">{searchQuery ? 'Nenhuma mensagem com esse termo.' : 'Nenhuma mensagem ainda.'}</p>
             {!searchQuery && (
               <p className="mt-1 max-w-prose text-pretty text-xs text-[var(--ink-lo)]">
-                Os comentários do YouTube, do Facebook e dos outros canais ainda não chegam ao estúdio. Aqui aparecem as
-                mensagens que você envia.
+                Os comentários do YouTube, do Facebook e dos outros canais ainda não chegam ao estúdio. Aqui ficam só as
+                mensagens que você escreve, e só você as vê.
               </p>
             )}
           </div>
@@ -294,8 +277,6 @@ export function VirtualizedChat({
             <div style={{ height: `${totalHeight}px`, width: '100%', position: 'relative' }}>
               <div style={{ transform: `translateY(${topOffset}px)`, position: 'absolute', top: 0, left: 0, right: 0 }}>
                 {virtualItems.map(({ comment }) => {
-                  const isFlagged = comment.isModerated && (comment.isAbusive || comment.isIrrelevant);
-                  const shouldShowWarning = isAiModerationEnabled && isFlagged && aiModerationMode === 'warn' && !comment.isApprovedByUser;
                   const isPinned = pinnedComment?.id === comment.id;
                   return (
                     <div
@@ -308,7 +289,6 @@ export function VirtualizedChat({
                         {comment.timestamp && (
                           <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--ink-lo)]">{comment.timestamp}</span>
                         )}
-                        {comment.isModerated === false && <span className="shrink-0 text-xs text-[var(--ink-lo)]">conferindo…</span>}
                         {isPinned && <span className="shrink-0 text-xs text-[var(--ink-hi)]">fixado</span>}
                         <BotaoDeIcone
                           rotulo={isPinned ? `Desafixar a mensagem de ${comment.authorName}` : `Fixar no palco a mensagem de ${comment.authorName}`}
@@ -319,19 +299,7 @@ export function VirtualizedChat({
                           {isPinned ? <PinOff size={14} aria-hidden="true" /> : <Pin size={14} aria-hidden="true" />}
                         </BotaoDeIcone>
                       </div>
-                      {shouldShowWarning ? (
-                        <div className="mt-1">
-                          <p className="flex items-start gap-1.5 text-pretty text-xs text-[var(--ink-hi)]">
-                            <CircleAlert size={14} aria-hidden="true" className="mt-px shrink-0" />
-                            <span>Ocultada: {comment.moderationReason || 'linguagem imprópria'}.</span>
-                          </p>
-                          <AcaoDeTexto tamanho="xs" sublinhada onClick={() => onApproveComment(comment.id)} className="-my-3 min-h-11">
-                            Mostrar mesmo assim
-                          </AcaoDeTexto>
-                        </div>
-                      ) : (
-                        <p className="mt-0.5 select-text break-words text-sm text-[var(--ink)]">{comment.text}</p>
-                      )}
+                      <p className="mt-0.5 select-text break-words text-sm text-[var(--ink)]">{comment.text}</p>
                     </div>
                   );
                 })}
@@ -373,7 +341,7 @@ export function VirtualizedChat({
           </BotaoDeIcone>
         </div>
         <p className="mt-2 text-pretty text-xs text-[var(--ink-lo)]">
-          {authorName ? `Você escreve como ${authorName}. ` : ''}As mensagens ficam só neste estúdio.
+          {authorName ? `Você escreve como ${authorName}. ` : ''}Só você vê estas mensagens; quem assiste só vê a que você fixar no palco.
         </p>
       </form>
     </div>

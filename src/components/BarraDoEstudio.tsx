@@ -21,6 +21,8 @@ export type TransmissaoNaBarra =
       /** Canais sem resposta, religando ou caídos: o contador diz quantos, e abre a lista com o porquê. */
       canaisComProblema: number;
       canaisTotal: number;
+      /** A internet não dá conta de enviar o vídeo: a live pode cair. */
+      subidaInstavel: boolean;
     }
   | { fase: 'encerrando' };
 
@@ -36,6 +38,9 @@ interface BarraDoEstudioProps {
   transmissao: TransmissaoNaBarra;
   /** Por que não dá para entrar ao vivo agora, ou null quando dá. */
   impedimento: string | null;
+  /** "A transmissão caiu às 14:32", até entrar de novo ou dispensar; null sem queda. */
+  queda: string | null;
+  onDispensarQueda: () => void;
   onEntrarAoVivo: () => void;
   onEncerrar: () => void;
   onSair: () => void;
@@ -64,17 +69,31 @@ function TempoNoAr({ inicioEm }: { inicioEm: number }) {
 
 /**
  * A situação do ar, em pílula (sistema v4): "○ Ensaio" fora do ar; no ar, a
- * pílula cheia no carmim com o ponto que pulsa e o tempo que anda. O sinal e
- * a palavra dizem o mesmo que a cor.
+ * pílula cheia no carmim com o ponto que pulsa e o tempo que anda, e "▲
+ * Conexão instável" quando a internet não dá conta; depois de uma queda, "✕ A
+ * transmissão caiu às…" até a pessoa agir. O sinal e a palavra dizem o mesmo
+ * que a cor.
  */
-function PilulaDoAr({ transmissao, acesa }: { transmissao: TransmissaoNaBarra; acesa: boolean }) {
+function PilulaDoAr({ transmissao, acesa, queda }: { transmissao: TransmissaoNaBarra; acesa: boolean; queda: string | null }) {
   if (transmissao.fase === 'no-ar' && acesa) {
     return (
       <span className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-sig)] px-3.5 text-sm font-semibold text-[var(--color-n-100)]">
         <span aria-hidden="true" className="pulso-do-ar h-2 w-2 rounded-full bg-[var(--color-n-100)]" />
         No ar
         <TempoNoAr inicioEm={transmissao.inicioEm} />
+        {transmissao.subidaInstavel && (
+          <span title="A live pode cair: a internet não está dando conta de enviar o vídeo.">
+            <span aria-hidden="true">▲</span> Conexão instável
+          </span>
+        )}
       </span>
+    );
+  }
+  if (transmissao.fase === 'parada' && queda) {
+    return (
+      <Pilula tom="erro" sinal="✕">
+        {queda}
+      </Pilula>
     );
   }
   if (transmissao.fase === 'parada') return <Pilula sinal="○">Ensaio</Pilula>;
@@ -103,6 +122,8 @@ export function BarraDoEstudio({
   onCanais,
   transmissao,
   impedimento,
+  queda,
+  onDispensarQueda,
   onEntrarAoVivo,
   onEncerrar,
   onSair,
@@ -159,8 +180,9 @@ export function BarraDoEstudio({
       };
 
   // O que o leitor de tela ouve: só quando a fase muda (o tempo no ar não entra)
-  const faseFalada =
-    transmissao.fase === 'entrando'
+  const faseFalada = noAr?.subidaInstavel
+    ? 'Conexão instável: a live pode cair.'
+    : transmissao.fase === 'entrando'
       ? 'Entrando ao vivo…'
       : transmissao.fase === 'encerrando'
         ? 'Encerrando a transmissão…'
@@ -216,7 +238,7 @@ export function BarraDoEstudio({
             }
           />
           <span className="hidden md:inline-flex">
-            <PilulaDoAr transmissao={transmissao} acesa={acesa} />
+            <PilulaDoAr transmissao={transmissao} acesa={acesa} queda={queda} />
           </span>
           <Button variant="ghost" size="sm" onClick={onCanais} className="hidden md:inline-flex">
             <span aria-hidden="true" className={botaoDosCanais.tom}>
@@ -273,21 +295,38 @@ export function BarraDoEstudio({
         </div>
       </header>
       <div
-        className={`flex min-h-11 shrink-0 items-center border-b border-[var(--line)] bg-[var(--surface)] px-3 text-xs text-[var(--ink-hi)] lg:hidden ${
-          mostrarVoltaAosAjustes ? 'justify-between gap-2' : 'justify-center'
+        className={`flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 border-b border-[var(--line)] bg-[var(--surface)] px-3 text-xs text-[var(--ink-hi)] lg:hidden ${
+          mostrarVoltaAosAjustes ? 'justify-between' : 'justify-center'
         }`}
       >
         {noAr ? (
-          <span className="inline-flex items-center gap-2">
-            <PilulaDoAr transmissao={transmissao} acesa={acesa} />
+          <span className="inline-flex flex-wrap items-center justify-center gap-x-2">
+            <PilulaDoAr transmissao={transmissao} acesa={acesa} queda={queda} />
             <AcaoDeTexto tamanho="xs" onClick={onCanais} className="min-h-11">
               {canaisNoAr}
             </AcaoDeTexto>
+            {/* Aqui não há a linha da situação: a faixa diz o que o aviso da pílula quer dizer */}
+            {noAr.subidaInstavel && <span className="w-full pb-2 text-center">A live pode cair: a internet não está dando conta.</span>}
+          </span>
+        ) : queda ? (
+          <span className="inline-flex flex-wrap items-center justify-center gap-x-3 py-1.5">
+            <PilulaDoAr transmissao={transmissao} acesa={acesa} queda={queda} />
+            <AcaoDeTexto tamanho="xs" onClick={onDispensarQueda} className="min-h-11">
+              Dispensar
+            </AcaoDeTexto>
           </span>
         ) : (
-          // Abaixo de lg não há "Entrar ao vivo": a faixa diz onde ele fica, em vez de só que não há live
+          // Só abaixo de sm não há "Entrar ao vivo" na barra: ali a faixa diz onde ele fica.
+          // No tablet o botão está logo acima, e mandar a um computador o desmentiria
           <span className="py-2 text-center text-pretty">
-            {mostrarVoltaAosAjustes ? 'Ensaio local · não está no ar.' : 'Ensaio local · para entrar ao vivo, abra o estúdio num computador.'}
+            {mostrarVoltaAosAjustes ? (
+              'Ensaio local · não está no ar.'
+            ) : (
+              <>
+                Ensaio local · <span className="sm:hidden">para entrar ao vivo, abra o estúdio num computador.</span>
+                <span className="max-sm:hidden">não está no ar.</span>
+              </>
+            )}
           </span>
         )}
         {mostrarVoltaAosAjustes && (

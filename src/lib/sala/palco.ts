@@ -39,6 +39,45 @@ export const FRASE_DA_SITUACAO: Record<Exclude<SituacaoDoConvidado, 'sem-anfitri
 };
 
 /**
+ * Onde um convidado está, para quem opera. Estar no palco não é estar no
+ * programa: só a Grade mostra (e deixa ouvir) os convidados, então nas outras
+ * cenas quem está "no palco" some do público. E na mesa de corte, quem saiu do
+ * palco segue no programa até o próximo corte.
+ */
+export type LugarDoConvidado = 'conversa' | 'no-programa' | 'fora-do-programa' | 'ate-o-corte';
+
+export function lugarDoConvidado(id: string, noPalco: string[], noPrograma: string[]): LugarDoConvidado {
+  if (noPrograma.includes(id)) return noPalco.includes(id) ? 'no-programa' : 'ate-o-corte';
+  return noPalco.includes(id) ? 'fora-do-programa' : 'conversa';
+}
+
+/** O sinal, a palavra curta (o cartão) e a frase (o painel Pessoas) de onde o convidado está. */
+export interface LeituraDoLugar {
+  sinal: string;
+  palavra: string;
+  frase: string;
+  tom: 'acento' | 'aviso' | 'quieto';
+}
+
+export function leituraDoLugar(lugar: LugarDoConvidado, direto: boolean): LeituraDoLugar {
+  switch (lugar) {
+    case 'no-programa':
+      return { sinal: '●', palavra: 'No palco', frase: 'No palco e no programa.', tom: 'acento' };
+    case 'fora-do-programa':
+      return {
+        sinal: '▲',
+        palavra: 'No palco, fora do programa',
+        frase: `No palco, mas fora do programa: não aparece nem é ouvido. ${direto ? 'Escolha a cena Grade para mostrar.' : 'Entra pelo corte, com a cena Grade.'}`,
+        tom: 'aviso',
+      };
+    case 'ate-o-corte':
+      return { sinal: '▲', palavra: 'No programa até o corte', frase: 'Fora do palco, mas segue no programa até o próximo corte.', tom: 'aviso' };
+    case 'conversa':
+      return { sinal: '○', palavra: 'Na conversa', frase: 'Na conversa, fora do programa.', tom: 'quieto' };
+  }
+}
+
+/**
  * O aviso a quem opera quando um convidado sai da sala. Só quem estava no
  * palco ou no programa rende aviso: quem saiu do bastidor não muda nada no ar.
  */

@@ -105,12 +105,15 @@ const podeCompartilharTela = () => typeof navigator !== 'undefined' && !!navigat
 /** O divisor entre os grupos do dock (captura · saída · sala). */
 const Divisor = () => <span aria-hidden="true" className="mx-1 h-10 w-px self-center bg-[var(--fill-2)] max-sm:hidden" />;
 
-/** O controle com a escolha do aparelho encostada à direita, quando há mais de um. */
-function ComMenu({ children, rotulo, itens }: { children: ReactNode; rotulo: string; itens: ItemDeMenu[] }) {
+/**
+ * O controle com a escolha do aparelho encostada à direita, quando há mais de
+ * um. Com o aparelho parado (`minimo` 1), um só já é uma saída.
+ */
+function ComMenu({ children, rotulo, itens, minimo = 2 }: { children: ReactNode; rotulo: string; itens: ItemDeMenu[]; minimo?: number }) {
   return (
     <div className="flex items-start max-sm:justify-center">
       {children}
-      {itens.length > 1 && (
+      {itens.length >= minimo && (
         <Menu
           rotulo={rotulo}
           itens={itens}
@@ -158,8 +161,11 @@ export function BandejaDoEstudio({
   esperandoAparelhos,
 }: BandejaDoEstudioProps) {
   const dispositivos = useDispositivos(stream);
-  const atual = (tipo: Tipo) =>
-    (tipo === 'audio' ? stream?.getAudioTracks()[0] : stream?.getVideoTracks()[0])?.getSettings().deviceId;
+  // Uma trilha que parou não está em uso: o menu não pode marcar o aparelho que caiu
+  const atual = (tipo: Tipo) => {
+    const trilha = tipo === 'audio' ? stream?.getAudioTracks()[0] : stream?.getVideoTracks()[0];
+    return trilha?.readyState === 'live' ? trilha.getSettings().deviceId : undefined;
+  };
 
   const itens = (tipo: Tipo): ItemDeMenu[] => {
     const tipoDoNavegador = tipo === 'audio' ? 'audioinput' : 'videoinput';
@@ -180,7 +186,7 @@ export function BandejaDoEstudio({
   const itensDaCamera = itens('video');
 
   // O ladrilho encosta no menu do aparelho quando ele existe (o canto direito fica reto)
-  const juntoDoMenu = (itens: ItemDeMenu[]) => (itens.length > 1 ? 'sm:rounded-r-md' : '');
+  const juntoDoMenu = (itens: ItemDeMenu[], minimo = 2) => (itens.length >= minimo ? 'sm:rounded-r-md' : '');
 
   return (
     // O dock do sistema v4: um lugar calmo para a captura, a saída e a sala,
@@ -192,22 +198,28 @@ export function BandejaDoEstudio({
       className="flex max-w-full flex-wrap items-start justify-center gap-x-1 gap-y-3 rounded-[var(--radius-4xl)] border border-[var(--line)] bg-[var(--raise)] px-3 pb-2.5 pt-3 shadow-[var(--shadow-float)] xl:gap-x-2.5 xl:px-4 max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-0 max-sm:px-1.5"
     >
       {microfoneIndisponivel ? (
-        // Sem trilha, não há o que ligar: o controle diz que falta e leva ao conserto
-        <ControleDoDock
-          tom="aviso"
-          rotulo={esperandoAparelhos ? 'Esperando' : 'Sem microfone'}
-          detalhe={esperandoAparelhos ? 'o navegador ainda não liberou o microfone' : 'ver o que falta no Preparar'}
-          title={esperandoAparelhos ? 'Esperando o navegador liberar o microfone' : 'Microfone indisponível: veja o que falta no Preparar'}
-          onClick={onAparelhoIndisponivel}
-          icone={<Indisponivel><MicOff size={18} aria-hidden="true" /></Indisponivel>}
-          className="max-sm:w-auto max-sm:flex-1"
-        />
+        // Sem trilha, não há o que ligar: o controle diz que falta e leva ao
+        // conserto, e o menu ao lado troca de aparelho aqui mesmo
+        <ComMenu rotulo="Escolher o microfone" itens={esperandoAparelhos ? [] : itensDoMicrofone} minimo={1}>
+          <ControleDoDock
+            tom="aviso"
+            rotulo={esperandoAparelhos ? 'Esperando' : 'Sem microfone'}
+            detalhe={esperandoAparelhos ? 'o navegador ainda não liberou o microfone' : 'ver o que falta no Preparar'}
+            title={esperandoAparelhos ? 'Esperando o navegador liberar o microfone' : 'Microfone indisponível: veja o que falta no Preparar'}
+            onClick={onAparelhoIndisponivel}
+            icone={<Indisponivel><MicOff size={18} aria-hidden="true" /></Indisponivel>}
+            className="w-auto min-w-16"
+            ladrilhoClassName={esperandoAparelhos ? '' : juntoDoMenu(itensDoMicrofone, 1)}
+          />
+        </ComMenu>
       ) : (
         <ComMenu rotulo="Escolher o microfone" itens={itensDoMicrofone}>
           <ControleDoDock
             tom={mudo ? 'aviso' : 'ok'}
-            pressionado={!mudo}
+            // Sem `pressionado`: a palavra já muda com o estado, e "Mudo, não
+            // pressionado" dizia ao leitor de tela o contrário do que é
             rotulo={mudo ? 'Mudo' : 'Microfone'}
+            detalhe={mudo ? 'microfone desligado' : 'ligado'}
             title={mudo ? 'Microfone mudo: clique para ligar' : 'Microfone ligado: clique para silenciar'}
             onClick={onAlternarMicrofone}
             icone={mudo ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
@@ -221,21 +233,24 @@ export function BandejaDoEstudio({
       </span>
 
       {cameraIndisponivel ? (
-        <ControleDoDock
-          tom="aviso"
-          rotulo={esperandoAparelhos ? 'Esperando' : 'Sem câmera'}
-          detalhe={esperandoAparelhos ? 'o navegador ainda não liberou a câmera' : 'ver o que falta no Preparar'}
-          title={esperandoAparelhos ? 'Esperando o navegador liberar a câmera' : 'Câmera indisponível: veja o que falta no Preparar'}
-          onClick={onAparelhoIndisponivel}
-          icone={<Indisponivel><CameraOff size={18} aria-hidden="true" /></Indisponivel>}
-          className="max-sm:w-auto max-sm:flex-1"
-        />
+        <ComMenu rotulo="Escolher a câmera" itens={esperandoAparelhos ? [] : itensDaCamera} minimo={1}>
+          <ControleDoDock
+            tom="aviso"
+            rotulo={esperandoAparelhos ? 'Esperando' : 'Sem câmera'}
+            detalhe={esperandoAparelhos ? 'o navegador ainda não liberou a câmera' : 'ver o que falta no Preparar'}
+            title={esperandoAparelhos ? 'Esperando o navegador liberar a câmera' : 'Câmera indisponível: veja o que falta no Preparar'}
+            onClick={onAparelhoIndisponivel}
+            icone={<Indisponivel><CameraOff size={18} aria-hidden="true" /></Indisponivel>}
+            className="w-auto min-w-16"
+            ladrilhoClassName={esperandoAparelhos ? '' : juntoDoMenu(itensDaCamera, 1)}
+          />
+        </ComMenu>
       ) : (
         <ComMenu rotulo="Escolher a câmera" itens={itensDaCamera}>
           <ControleDoDock
             tom={cameraDesligada ? 'neutro' : 'ok'}
-            pressionado={!cameraDesligada}
             rotulo={cameraDesligada ? 'Sem vídeo' : 'Câmera'}
+            detalhe={cameraDesligada ? 'câmera desligada' : 'ligada'}
             title={cameraDesligada ? 'Câmera desligada: clique para ligar' : 'Câmera ligada: clique para desligar'}
             onClick={onAlternarCamera}
             icone={cameraDesligada ? <CameraOff size={18} aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}

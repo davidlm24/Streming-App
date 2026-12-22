@@ -11,6 +11,8 @@ import { desistirDaTransmissao, pedirTransmissao } from '../lib/transmissao';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
 import { impedimentoDoAr } from '../lib/prontidao';
 import { comecarTransmissao, type TransmissaoEmCurso } from '../lib/palco/transmissor';
+import type { SituacaoDaSubida } from '../lib/palco/filaDaSubida';
+import { fraseDaQueda, tituloDaQueda, type QuedaDaLive } from '../lib/quedaDaLive';
 import { leituraDoCanal, mudarCanal, resumoDosCanais, type CanalDaLive } from '../lib/canaisDaLive';
 import { formatarTempo, juntar } from '../lib/graficos';
 import { salvarBanners, salvarTickers, subscribeBanners, subscribeTickers } from '../lib/dadosDaConta';
@@ -55,6 +57,7 @@ import {
   type EstadoDoTeleprompter,
   type JanelaAberta,
 } from './Teleprompter';
+import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { useToast } from './ui/Toast';
 import { useConfirm } from './ui/ConfirmDialog';
 import { ConfirmarAoVivo } from './ConfirmarAoVivo';
@@ -127,9 +130,7 @@ interface EstudioProps {
   /** O chat mora no app: sobrevive às idas e voltas do estúdio. */
   comentarios: Comment[];
   onComentar: (texto: string) => void;
-  onAprovarComentario: (id: string) => void;
   onLimparChat: () => void;
-  moderacaoLigada: boolean;
   /** A cor dos gráficos, guardada na conta com as outras preferências de transmissão. */
   cor: string;
   onCor: (cor: string) => void;
@@ -155,9 +156,7 @@ export function Estudio({
   onSair,
   comentarios,
   onComentar,
-  onAprovarComentario,
   onLimparChat,
-  moderacaoLigada,
   cor,
   onCor,
 }: EstudioProps) {
@@ -423,16 +422,19 @@ export function Estudio({
     if (!comecarPedido()) return;
     let novo: MediaStream | null = null;
     try {
-      // Só os tipos que o estúdio tem, mais o escolhido: sem webcam, pedir vídeo
-      // junto da troca de microfone falhava inteiro, e não dava para trocar
-      const comVideo = tipo === 'video' || !!stream?.getVideoTracks().length;
-      const comAudio = tipo === 'audio' || !!stream?.getAudioTracks().length;
+      // Só os tipos que ainda funcionam, mais o escolhido: sem webcam (ou com ela
+      // desligada no meio), pedir vídeo junto da troca de microfone falhava
+      // inteiro, e não dava para trocar
+      const viva = (t: MediaStreamTrack) => t.readyState === 'live';
+      const comVideo = tipo === 'video' || !!stream?.getVideoTracks().some(viva);
+      const comAudio = tipo === 'audio' || !!stream?.getAudioTracks().some(viva);
       novo = await navigator.mediaDevices.getUserMedia({
         video: comVideo ? restricoesDeVideo(captura, tipo === 'video' ? deviceId : aparelhoDe(stream?.getVideoTracks()[0])) : false,
         audio: comAudio ? restricoesDeAudio(captura, tipo === 'audio' ? deviceId : aparelhoDe(stream?.getAudioTracks()[0])) : false,
       });
       if (pedidoVencido(stream, novo)) return;
       stream?.getTracks().forEach((t) => t.stop());
+      setFalhas((f) => ({ camera: comVideo ? null : f.camera, microfone: comAudio ? null : f.microfone }));
       setLocalStream(novo);
     } catch (err) {
       console.warn('Não foi possível trocar de aparelho:', err);
@@ -751,9 +753,18 @@ export function Estudio({
     const soTela = cenaPeloId('cena-tela');
     if (soTela) escolherCena(soTela);
   };
+  // Tirar o clipe ou a apresentação é como parar a tela: sem outra coisa no lugar,
+  // a cena volta para a câmera. Sem isto o corte esperava por uma tela, e o que
+  // se tirou seguia no programa (um clipe excluído, no último quadro).
+  const semNadaNaTela = () => {
+    if (precisaDaTela(cena) && !screenStream) escolherCena(CENA_INICIAL);
+  };
   const porClipe = (clipe: ClipeNoPalco | null) => {
     setClipeNoPreview(clipe);
-    if (!clipe) return;
+    if (!clipe) {
+      if (!apresentacaoNoPreview) semNadaNaTela();
+      return;
+    }
     setApresentacaoNoPreview(null);
     irParaUmaCenaComTela();
   };
@@ -761,6 +772,7 @@ export function Estudio({
     const aberta = apresentacao.aberta;
     if (!entra || !aberta) {
       setApresentacaoNoPreview(null);
+      if (!clipeNoPreview) semNadaNaTela();
       return;
     }
     setApresentacaoNoPreview({ id: aberta.id, nome: aberta.nome });
@@ -1008,6 +1020,15 @@ export function Estudio({
   // A última tentativa que não entrou no ar: fica na barra e no Preparar até a próxima,
   // em vez de só num aviso de seis segundos
   const [falhaAoEntrar, setFalhaAoEntrar] = useState<string | null>(null);
+  // Uma live que caiu no ar: fica na barra, na linha da situação e no Preparar
+  // até a pessoa entrar de novo ou dispensar
+  const [queda, setQueda] = useState<QuedaDaLive | null>(null);
+  const [subida, setSubida] = useState<SituacaoDaSubida>('boa');
+  const subidaInstavel = transmissao !== null && subida === 'instavel';
+  const dispensarQueda = () => {
+    setQueda(null);
+    setFalhaAoEntrar(null);
+  };
   const [pedidoAoVivo, setPedidoAoVivo] = useState<{ avisos: string[]; resolver: (canais: Destination[] | null) => void } | null>(null);
   // Um webinar excluído com o estúdio aberto: a live segue, sem plano para comparar
   const avisouRemocao = useRef(false);
@@ -1031,6 +1052,7 @@ export function Estudio({
     setPedidoAoVivo(null);
     if (!confirmados || confirmados.length === 0 || faseDoAr !== 'parada') return;
     setFalhaAoEntrar(null);
+    setSubida('boa');
     setFaseDoAr('entrando');
     let autorizada: Awaited<ReturnType<typeof pedirTransmissao>> | null = null;
     try {
@@ -1057,11 +1079,18 @@ export function Estudio({
           if (estado === 'falhou') toast.error(`${canal?.nome ?? 'Um canal'} caiu e não voltou`, `${detalhe ?? 'O servidor desistiu desse canal.'}${osOutros}`);
           else if (estado === 'reconectando') toast.info(`${canal?.nome ?? 'Um canal'} caiu`, `O servidor está religando.${osOutros}`);
         },
-        aoEncerrar: (motivo, duracaoS) => {
-          if (transmissaoRef.current?.id !== registrada.id) return;
+        aoSubida: setSubida,
+        aoEncerrar: (motivo, duracaoDoMotor) => {
+          const caiu = transmissaoRef.current;
+          if (caiu?.id !== registrada.id) return;
+          // O motor só diz a duração quando é ele que encerra; na conexão que cai, conta-se daqui.
+          // Sem nenhum canal no ar, não houve tempo no ar para dizer
+          const chegou = caiu.canais.some((c) => c.estado === 'no-ar');
+          const duracaoS = chegou ? duracaoDoMotor || Math.floor((Date.now() - caiu.curso.inicioEm) / 1000) : 0;
           transmissaoRef.current = null;
           setTransmissao(null);
           setFaseDoAr('parada');
+          setQueda({ em: Date.now(), motivo, duracaoS });
           toast.error('A transmissão caiu', `${motivo} Os canais pararam de receber a live${duracaoS ? ` depois de ${formatarTempo(duracaoS)}` : ''}.`);
         },
       });
@@ -1073,6 +1102,7 @@ export function Estudio({
       transmissaoRef.current = { id: registrada.id, curso, canais: registrada.destinos.map((d) => ({ id: d.id, nome: d.nome, estado: 'conectando', desde: Date.now() })) };
       setTransmissao(transmissaoRef.current);
       setFaseDoAr('no-ar');
+      setQueda(null);
       if (!comSom) toast.info('Entrando no ar sem som', 'O navegador não liberou o áudio. O programa vai aos canais só com a imagem.');
     } catch (erro) {
       console.error('Não deu para entrar ao vivo:', erro);
@@ -1084,6 +1114,12 @@ export function Estudio({
         toast.error('Não deu para entrar ao vivo', erro instanceof Error ? erro.message : 'Tente de novo.');
       }
     }
+  };
+
+  // O caminho de volta depois de uma queda: a mesma confirmação de sempre, com quem recebe
+  const entrarDeNovo = () => {
+    if (impedimento) toast.info('Ainda não dá para entrar ao vivo', impedimento);
+    else void entrarAoVivo();
   };
 
   const pararTransmissao = async () => {
@@ -1143,11 +1179,25 @@ export function Estudio({
         const noAr = transmissao.canais.filter((c) => c.estado === 'no-ar').map((c) => c.nome);
         const outros = transmissao.canais.filter((c) => c.estado !== 'no-ar').map((c) => `${c.nome}: ${leituraDoCanal(c, agoraDaLive).palavra}`);
         const todosDesistiram = transmissao.canais.every((c) => c.estado === 'falhou');
+        if (subidaInstavel) return 'Conexão instável: a live pode cair. A internet não está dando conta de enviar o vídeo.';
         return [noAr.length ? `No ar em ${juntar(noAr)}` : todosDesistiram ? 'Nenhum canal no ar' : 'Conectando aos canais', ...outros].join(' · ');
       })()
+    : queda
+      ? fraseDaQueda(queda, falhaAoEntrar)
     : falhaAoEntrar
       ? `Fora do ar: a última tentativa não entrou. ${falhaAoEntrar}`
       : 'Fora do ar: nada está sendo transmitido.';
+
+  // O sinal da linha da situação: a cor repete o que o sinal e a frase já dizem
+  const sinalDoAr = subidaInstavel
+    ? { sinal: '▲', cor: 'text-[var(--aviso)]', alta: true }
+    : aoVivo
+      ? { sinal: '●', cor: 'text-[var(--ok)]', alta: false }
+      : !transmissao && queda
+        ? { sinal: '✕', cor: 'text-[var(--sig-texto)]', alta: true }
+        : !transmissao && falhaAoEntrar
+          ? { sinal: '▲', cor: 'text-[var(--aviso)]', alta: false }
+          : { sinal: '○', cor: '', alta: false };
 
   // Sair do estúdio gravando ou transmitindo, por qualquer caminho (o botão, a
   // sessão que cai, outra rota), encerra antes de soltar as trilhas que os dois leem
@@ -1182,11 +1232,16 @@ export function Estudio({
   useEffect(() => {
     if (!localStream) return;
     const tirar = localStream.getTracks().map((trilha) => {
-      const aoAcabar = () =>
+      const aoAcabar = () => {
+        // O aviso some em segundos; a bandeja e o Preparar ficam dizendo até o aparelho voltar.
+        // A trilha parada continua no mesmo stream: a versão é o que faz o estúdio reler
+        setFalhas((f) => (trilha.kind === 'video' ? { ...f, camera: 'parou' } : { ...f, microfone: 'parou' }));
+        setVersaoDoAudio((n) => n + 1);
         toast.error(
           trilha.kind === 'video' ? 'A câmera parou' : 'O microfone parou',
           'O aparelho foi desligado ou outro programa o tomou. Escolha o aparelho de novo na bandeja.',
         );
+      };
       trilha.addEventListener('ended', aoAcabar);
       return () => trilha.removeEventListener('ended', aoAcabar);
     });
@@ -1330,6 +1385,9 @@ export function Estudio({
             canaisProntos={canaisProntos.length}
             impedimento={impedimento}
             falhaAoEntrar={falhaAoEntrar}
+            queda={queda ? fraseDaQueda(queda, falhaAoEntrar) : null}
+            onEntrarDeNovo={entrarDeNovo}
+            subidaInstavel={subidaInstavel}
             noAr={faseDoAr !== 'parada'}
             onCanais={onCanais}
             onRevisarCanais={abrirCanais}
@@ -1344,15 +1402,12 @@ export function Estudio({
         );
       case 'chat':
         return (
-          <div className="flex h-[36rem] flex-col p-4 lg:h-full">
+          <div className="flex h-[36rem] flex-col p-4 lg:h-0 lg:min-h-96 lg:flex-1">
             <VirtualizedChat
               comments={comentarios}
               pinnedComment={comentarioFixado}
               onPinComment={(id) => setComentarioFixado(id ? comentarios.find((c) => c.id === id) ?? null : null)}
               onPostComment={onComentar}
-              onApproveComment={onAprovarComentario}
-              isAiModerationEnabled={moderacaoLigada}
-              aiModerationMode="warn"
               onClearComments={() => {
                 onLimparChat();
                 setComentarioFixado(null);
@@ -1423,6 +1478,7 @@ export function Estudio({
             conectada={salaConectada}
             pessoas={pessoasDaSala}
             noPalco={convidadosNoPalco}
+            noPrograma={noProgramaDaSala}
             saidas={saidasDaSala}
             limiteDePessoas={limiteDePessoas}
             onPalco={porNoPalco}
@@ -1501,10 +1557,12 @@ export function Estudio({
         onCanais={abrirCanais}
         transmissao={
           faseDoAr === 'no-ar' && transmissao
-            ? { fase: 'no-ar', inicioEm: transmissao.curso.inicioEm, canaisNoAr, canaisQueDesistiram, canaisComProblema, canaisTotal: transmissao.canais.length }
+            ? { fase: 'no-ar', inicioEm: transmissao.curso.inicioEm, canaisNoAr, canaisQueDesistiram, canaisComProblema, canaisTotal: transmissao.canais.length, subidaInstavel }
             : { fase: faseDoAr === 'no-ar' ? 'entrando' : faseDoAr }
         }
         impedimento={impedimento}
+        queda={queda ? tituloDaQueda(queda) : null}
+        onDispensarQueda={dispensarQueda}
         onEntrarAoVivo={() => void entrarAoVivo()}
         onEncerrar={() => void encerrarTransmissao()}
         onSair={() => void sairDoEstudio()}
@@ -1599,26 +1657,36 @@ export function Estudio({
           <TrilhoDaSala
             localStream={localStream}
             nome={nome}
-            cameraDesligada={cameraDesligada}
-            mudo={mudo}
+            cameraDesligada={cameraDesligada || !leitura.camera}
+            mudo={mudo || !leitura.microfone}
             pessoas={pessoasDaSala}
             noPalco={convidadosNoPalco}
+            noPrograma={noProgramaDaSala}
             limiteDePessoas={limiteDePessoas}
             onPalco={porNoPalco}
             onConvidar={() => void convidar()}
             onAbrirSala={() => abrirFerramenta('convidados')}
           />
           {/* A linha da situação, no pé da coluna (sistema v4): o que está, ou não, indo aos canais, com a saída */}
-          <p
-            className="hidden shrink-0 truncate border-t border-[var(--line)] px-4 py-2 text-xs text-[var(--ink-lo)] lg:block"
-            title={fraseDoAr}
-          >
-            <span aria-hidden="true" className={aoVivo ? 'text-[var(--ok)]' : !transmissao && falhaAoEntrar ? 'text-[var(--aviso)]' : ''}>
-              {aoVivo ? '●' : !transmissao && falhaAoEntrar ? '▲' : '○'}
-            </span>{' '}
-            {fraseDoAr} · <span className="font-mono tabular-nums">{resolucao.saida}</span>
-            {gravacao !== null && <> · gravando</>}
-          </p>
+          <div className="hidden h-9 shrink-0 items-center gap-4 border-t border-[var(--line)] px-4 text-xs text-[var(--ink-lo)] lg:flex">
+            <p className={`min-w-0 truncate ${sinalDoAr.alta ? 'text-[var(--ink-hi)]' : ''}`} title={fraseDoAr}>
+              <span aria-hidden="true" className={sinalDoAr.cor}>
+                {sinalDoAr.sinal}
+              </span>{' '}
+              {fraseDoAr} · <span className="font-mono tabular-nums">{resolucao.saida}</span>
+              {gravacao !== null && <> · gravando</>}
+            </p>
+            {queda && faseDoAr === 'parada' && (
+              <span className="ml-auto flex shrink-0 items-center gap-4">
+                <AcaoDeTexto tamanho="xs" sublinhada onClick={entrarDeNovo} className="min-h-8">
+                  Entrar de novo
+                </AcaoDeTexto>
+                <AcaoDeTexto tamanho="xs" onClick={dispensarQueda} className="min-h-8">
+                  Dispensar
+                </AcaoDeTexto>
+              </span>
+            )}
+          </div>
         </div>
 
         <aside

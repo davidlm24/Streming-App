@@ -115,6 +115,10 @@ const linhaDa = (plataforma: string) => (IDS.includes(plataforma) ? plataforma :
 /** O primeiro plano que libera servidor próprio, pelo nome da vitrine. */
 const PLANO_DO_RTMP_PROPRIO = PLANS.find((p) => p.rtmpProprio)?.name ?? 'Standard';
 
+/** O fim da chave do formulário de outra conta da mesma plataforma. */
+const OUTRA = ':outra';
+const plataformaDaChave = (k: string) => (k.endsWith(OUTRA) ? k.slice(0, -OUTRA.length) : k);
+
 const SERVIDOR_VALIDO = /^rtmps?:\/\/\S+$/i;
 const CAMPO = 'mt-2 block w-full rounded-xl border px-3 text-sm';
 
@@ -181,6 +185,7 @@ export function AddChannelsModal({
   const canalInicial = canalInicialId ? destinations.find((d) => d.id === canalInicialId) : undefined;
 
   // O canal de cada linha. Aberto para um canal certo, a linha dele é ele.
+  // (Outra conta da mesma plataforma tem o próprio rascunho: ver `outras`.)
   const existenteDe = (id: string) =>
     canalInicial && linhaDa(canalInicial.platform) === id ? canalInicial : destinations.find((d) => linhaDa(d.platform) === id);
 
@@ -195,6 +200,10 @@ export function AddChannelsModal({
   const [ativa, setAtiva] = useState(escolhaInicial);
   // Só no celular: a lista e o formulário não cabem lado a lado
   const [noFormulario, setNoFormulario] = useState(abertoNumCanal);
+  // As linhas em que se está conectando OUTRA conta da plataforma. Sem isto, a
+  // linha só editava o canal que já existia, e a chave da segunda conta
+  // entrava no lugar da primeira.
+  const [outras, setOutras] = useState<Record<string, boolean>>({});
   const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({});
   const [erros, setErros] = useState<Erros>({});
   const [chaveVisivel, setChaveVisivel] = useState(false);
@@ -220,6 +229,7 @@ export function AddChannelsModal({
     if (isOpen) {
       setAtiva(escolhaInicial());
       setNoFormulario(abertoNumCanal);
+      setOutras({});
       setRascunhos({});
       setErros({});
       setChaveVisivel(false);
@@ -239,27 +249,43 @@ export function AddChannelsModal({
     (alvo === 'entrar' ? refEntrarDeNovo : refSalvar).current?.focus();
   }, [salvando]);
 
-  const inicialDe = (id: string): Rascunho => {
-    const canal = existenteDe(id);
+  // Cada formulário tem uma chave: a da plataforma ou, para outra conta dela, a
+  // de OUTRA. O rascunho, o id novo e o "não salvo" são por chave, então trocar
+  // entre a conta que existe e a nova não mistura nem perde o que foi digitado.
+  const chaveDe = (id: string, outra = Boolean(outras[id])) => (outra ? `${id}${OUTRA}` : id);
+  const canalDaChave = (k: string) =>
+    k.endsWith(OUTRA) ? destinations.find((d) => d.id === idsNovos[k]) : existenteDe(k);
+  const inicialDe = (k: string): Rascunho => {
+    const id = plataformaDaChave(k);
+    const canal = canalDaChave(k);
+    // A segunda conta nasce com um número: dois "YouTube" iguais não se distinguem em Canais
+    const daPlataforma = destinations.filter((d) => linhaDa(d.platform) === id).length;
+    const nomeNovo = k.endsWith(OUTRA) ? `${nomeDaPlataforma(id)} ${daPlataforma + 1}` : nomeDaPlataforma(id);
     return {
-      nome: canal?.name ?? nomeDaPlataforma(id),
+      nome: canal?.name ?? nomeNovo,
       servidor: canal?.streamUrl?.trim() || plataformaPor(id).servidorPadrao,
       chave: canal?.streamKey ?? '',
     };
   };
   // Tem texto que ainda não foi salvo?
-  const sujo = (id: string) => {
-    const r = rascunhos[id];
+  const sujaNaChave = (k: string) => {
+    const r = rascunhos[k];
     if (!r) return false;
-    const i = inicialDe(id);
+    const i = inicialDe(k);
     return r.nome !== i.nome || r.servidor !== i.servidor || r.chave !== i.chave;
   };
+  const sujo = (id: string) => sujaNaChave(id) || sujaNaChave(chaveDe(id, true));
   const bloqueadoEm = (id: string) => id === 'custom' && !plano.rtmpProprio && !existenteDe(id);
 
   const plataforma = plataformaPor(ativa);
   const nome = nomeDaPlataforma(ativa);
-  const existente = existenteDe(ativa);
-  const rascunho = rascunhos[ativa] ?? inicialDe(ativa);
+  const chaveAtiva = chaveDe(ativa);
+  const existente = canalDaChave(chaveAtiva);
+  const rascunho = rascunhos[chaveAtiva] ?? inicialDe(chaveAtiva);
+  // O canal que já mora nesta linha: com ele, dá para conectar outra conta (o
+  // servidor próprio, só no plano que o libera)
+  const daLinha = existenteDe(ativa);
+  const podeOutra = Boolean(daLinha) && (ativa !== 'custom' || plano.rtmpProprio);
   const bloqueado = bloqueadoEm(ativa);
   // Canal novo com o limite do plano já ocupado: salva, mas desligado
   const salvaDesligado = !existente && !cabeLigado(destinations, undefined, plano.destinosSimultaneos);
@@ -295,10 +321,19 @@ export function AddChannelsModal({
     setAviso(null);
     setFalha(null);
   };
+  const alternarOutra = () => {
+    setOutras((o) => ({ ...o, [ativa]: !o[ativa] }));
+    setErros({});
+    setChaveVisivel(false);
+    setAviso(null);
+    setFalha(null);
+    // Os campos são os mesmos elementos: o foco vai ao primeiro, que diz qual conta é
+    document.getElementById('canal-nome')?.focus();
+  };
   const abas = useTabs('canais', IDS, ativa, selecionar, 'vertical');
 
   const editar = (campo: keyof Rascunho, valor: string) => {
-    setRascunhos((r) => ({ ...r, [ativa]: { ...(r[ativa] ?? rascunho), [campo]: valor } }));
+    setRascunhos((r) => ({ ...r, [chaveAtiva]: { ...(r[chaveAtiva] ?? rascunho), [campo]: valor } }));
     if (campo !== 'nome' && erros[campo]) setErros((e) => ({ ...e, [campo]: undefined }));
   };
 
@@ -359,8 +394,8 @@ export function AddChannelsModal({
     // Editar não liga nem desliga; um canal novo liga se o plano comporta
     const ligar = existente ? existente.selected : !salvaDesligado;
     const nomeDoCanal = rascunho.nome.trim() || nome;
-    const id = existente?.id ?? idsNovos[ativa] ?? `dest-${ativa}-${Date.now()}`;
-    if (!existente) setIdsNovos((ids) => ({ ...ids, [ativa]: id }));
+    const id = existente?.id ?? idsNovos[chaveAtiva] ?? `dest-${ativa}-${Date.now()}`;
+    if (!existente) setIdsNovos((ids) => ({ ...ids, [chaveAtiva]: id }));
 
     // Até o banco responder, o diálogo fica nesta plataforma: a lista, os
     // campos e o fechar esperam, para a falha aparecer onde o rascunho está
@@ -409,16 +444,25 @@ export function AddChannelsModal({
 
     // Outras plataformas com texto não salvo: o diálogo fica, na próxima
     // delas, em vez de fechar e jogar fora o que foi digitado.
-    const pendentes = IDS.filter((outra) => outra !== ativa && sujo(outra));
-    setRascunhos(({ [ativa]: _salvo, ...resto }) => resto);
+    const pendentes = IDS.flatMap((id) => [id, chaveDe(id, true)]).filter((k) => k !== chaveAtiva && sujaNaChave(k));
+    setRascunhos(({ [chaveAtiva]: _salvo, ...resto }) => resto);
+    // A outra conta salva já é um canal como os demais: a próxima começa com outro id
+    if (chaveAtiva.endsWith(OUTRA)) {
+      setIdsNovos(({ [chaveAtiva]: _usado, ...resto }) => resto);
+      setOutras((o) => ({ ...o, [ativa]: false }));
+    }
     if (pendentes.length === 0) {
       onClose();
       return;
     }
     focoDepois.current = 'salvar';
-    selecionar(pendentes[0]);
+    const proxima = plataformaDaChave(pendentes[0]);
+    selecionar(proxima);
+    setOutras((o) => ({ ...o, [proxima]: pendentes[0].endsWith(OUTRA) }));
     setNoFormulario(true);
-    setAviso(`${nomeDoCanal} salvo. Falta salvar: ${pendentes.map(nomeDaPlataforma).join(', ')}.`);
+    setAviso(
+      `${nomeDoCanal} salvo. Falta salvar: ${pendentes.map((k) => (k.endsWith(OUTRA) ? `outra conta (${nomeDaPlataforma(plataformaDaChave(k))})` : nomeDaPlataforma(k))).join(', ')}.`,
+    );
   };
 
   return (
@@ -487,6 +531,26 @@ export function AddChannelsModal({
             <PlataformaIcone plataforma={ativa} size={18} className="shrink-0 text-[var(--ink-lo)]" />
             {nome}
           </h3>
+          {/* Qual canal este formulário muda, dito antes dos campos: editar o que
+              existe e conectar outra conta são coisas diferentes */}
+          {daLinha && !bloqueado && (
+            <p className="mt-2 flex flex-wrap items-center gap-x-4 text-sm text-[var(--ink)]">
+              <span className="min-w-0 break-words">
+                {chaveAtiva.endsWith(OUTRA) ? `Conectando outra conta. ${daLinha.name} fica como está.` : `Editando ${daLinha.name}.`}
+              </span>
+              {podeOutra && (
+                <AcaoDeTexto
+                  sublinhada
+                  className="min-h-11"
+                  onClick={() => {
+                    if (!salvando) alternarOutra();
+                  }}
+                >
+                  {chaveAtiva.endsWith(OUTRA) ? `Voltar a ${daLinha.name}` : 'Conectar outra conta'}
+                </AcaoDeTexto>
+              )}
+            </p>
+          )}
 
           {bloqueado ? (
             <div className="mt-2 max-w-prose">

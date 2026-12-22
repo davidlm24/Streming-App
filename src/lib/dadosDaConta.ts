@@ -338,11 +338,32 @@ export async function sairDaConta(): Promise<void> {
  * lugar a outra (sair da conta, a sessão acabar, outra aba entrar com outra
  * conta); a partir daí, nada mais é gravado pela sessão. A troca é vista aqui,
  * antes de esperar o perfil: durante a espera, a sessão já é a da conta nova.
+ *
+ * `onPerfilFalhou` é a sessão que vale com um perfil que não veio: não é o mesmo
+ * que estar sem conta, e quem assina recebe como pedir de novo.
  */
-export function subscribeAuth(onUser: (user: UserProfile | null) => void, onContaTrocou: () => void) {
+export function subscribeAuth(
+  onUser: (user: UserProfile | null) => void,
+  onContaTrocou: () => void,
+  onPerfilFalhou: (tentarDeNovo: () => void) => void,
+) {
   // De quem o perfil já foi carregado: a renovação do token e a volta à aba
   // avisam de novo a mesma conta
   let perfilDe: string | null = null;
+  const pedirPerfil = (usuario: User) => {
+    perfilDe = usuario.id;
+    carregarPerfil(usuario).then(
+      (perfil) => {
+        // A conta trocou durante a espera: o perfil é o da anterior
+        if (!contaTrocada) onUser(perfil);
+      },
+      (erro) => {
+        console.error('Error fetching user profile:', erro);
+        perfilDe = null;
+        if (!contaTrocada) onPerfilFalhou(() => pedirPerfil(usuario));
+      },
+    );
+  };
   const { data } = banco().auth.onAuthStateChange((_evento, sessao) => {
     usuarioDaSessao = sessao?.user ?? null;
     const conta = sessao?.user.id ?? null;
@@ -362,13 +383,7 @@ export function subscribeAuth(onUser: (user: UserProfile | null) => void, onCont
     if (perfilDe === conta) return;
     perfilDe = conta;
     // Fora do aviso: chamar o Supabase dentro dele trava o cliente
-    setTimeout(() => {
-      carregarPerfil(sessao.user).then(onUser, (erro) => {
-        console.error('Error fetching user profile:', erro);
-        perfilDe = null;
-        onUser(null);
-      });
-    }, 0);
+    setTimeout(() => pedirPerfil(sessao.user), 0);
   });
   return () => data.subscription.unsubscribe();
 }

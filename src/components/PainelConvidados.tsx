@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, MicOff, RefreshCw } from 'lucide-react';
 import type { PessoaDaSala } from '../lib/sala/malha';
+import { leituraDoLugar, lugarDoConvidado } from '../lib/sala/palco';
 import { useModoDireto } from '../context/ModoDaMesa';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
@@ -25,6 +26,8 @@ interface PainelConvidadosProps {
   conectada: boolean;
   pessoas: PessoaDaSala[];
   noPalco: string[];
+  /** Os convidados que o programa mostra agora. */
+  noPrograma: string[];
   /** Quem saiu da sala nesta sessão, do mais recente ao mais antigo. */
   saidas: { id: string; nome: string; em: number }[];
   /** Pessoas no palco no máximo, contando quem opera (o plano manda). */
@@ -32,7 +35,7 @@ interface PainelConvidadosProps {
   onPalco: (id: string, entra: boolean) => void;
 }
 
-export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco, saidas, limiteDePessoas, onPalco }: PainelConvidadosProps) {
+export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco, noPrograma, saidas, limiteDePessoas, onPalco }: PainelConvidadosProps) {
   const direto = useModoDireto();
   const toast = useToast();
   const [copiado, setCopiado] = useState(false);
@@ -91,8 +94,9 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
           <ul className="mt-2 space-y-2">
             {pessoas.map((p) => {
               const estaNoPalco = noPalco.includes(p.id);
+              const lugar = leituraDoLugar(lugarDoConvidado(p.id, noPalco, noPrograma), direto);
               return (
-                <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-[var(--panel)] p-2">
+                <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-[var(--panel)] p-2">
                   <div className="h-12 w-[4.75rem] shrink-0 overflow-hidden rounded-lg bg-[var(--stage)]">
                     {p.camera && !p.semVideo ? (
                       <video
@@ -115,7 +119,6 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
                       {p.nome}
                       {p.mudo && <MicOff size={12} aria-label="mudo" className="shrink-0 text-[var(--ink-lo)]" />}
                     </p>
-                    <p className="truncate text-xs text-[var(--ink-lo)]">{estaNoPalco ? (direto ? 'No palco: aparece no programa, na Grade' : 'No palco: entra na Grade, no preview') : 'Na conversa, fora do ar'}</p>
                   </div>
                   <Button
                     variant="ghost"
@@ -133,6 +136,11 @@ export function PainelConvidados({ link, onNovoLink, conectada, pessoas, noPalco
                   >
                     {estaNoPalco ? 'Tirar do palco' : 'Pôr no palco'}
                   </Button>
+                  {/* Numa linha só dela: ao lado do botão, a coluna estreita a quebrava palavra por palavra */}
+                  <p className={`w-full text-pretty px-1 text-xs ${lugar.tom === 'aviso' ? 'text-[var(--aviso)]' : 'text-[var(--ink-lo)]'}`}>
+                    {lugar.tom === 'aviso' && <span aria-hidden="true">{lugar.sinal} </span>}
+                    {lugar.frase}
+                  </p>
                 </li>
               );
             })}
