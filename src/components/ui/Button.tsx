@@ -39,7 +39,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const SIZE = { sm: 'btn--sm', md: '', lg: 'btn--lg' } as const;
 
 const VARIANT = {
-  primary: '',
+  primary: 'btn--primary',
   ghost: 'btn--ghost',
   quiet: 'btn--quiet',
   danger: 'btn--danger',

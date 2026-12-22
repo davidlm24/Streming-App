@@ -231,7 +231,7 @@ export function mudancasNoCorte(programa: StudioSceneState, preview: StudioScene
   });
   if (banner) mudancas.push(banner);
 
-  const ticker = frase('ticker', 'o', p.ticker, g.ticker, {
+  const ticker = frase('letreiro', 'o', p.ticker, g.ticker, {
     nomeAoEntrar: (t) => resumo(t.texto),
     troca: (de, para) => (de.id !== para.id ? resumo(para.texto) : null),
     partes: (de, para) => {

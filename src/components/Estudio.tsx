@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Plus, Radio } from 'lucide-react';
 import type { ApresentacaoNoPalco, ClipeNoPalco, Comment, Destination, GeometriaDoCard, GraficosDoPalco, Participant, StudioSceneState } from '../types';
 import { CENAS, CENA_INICIAL, FONTE_CAMERA, FONTE_TELA, cenaPeloId, convidadosDoEstado, mostraPessoas, layoutUsaCard, lerCardSalvo, precisaDaTela, salvarCard, type Cena } from '../lib/cenas';
 import { LOGO_PADRAO, QR_PADRAO, graficosVazios, mudancasNoCorte, normalizarLink, relogioParado, type RelogioDoCronometro } from '../lib/graficos';
@@ -6,7 +7,7 @@ import { AJUSTES_PADRAO, dentroDoQuadro, type AjustesDaCamera } from '../lib/cam
 import { useRoteiro } from '../lib/useRoteiro';
 import { useListaDaConta } from '../lib/useListaDaConta';
 import { EVENTOS_DO_PLAYER, ajustarPlayer, criarPlayer, desenhaATela, situacaoDoClipe, soltarPlayer, tocar, type PlayerDoClipe } from '../lib/playerDoClipe';
-import { estadoDoCanal } from '../lib/canais';
+import { estadoDoCanal, nomeDaPlataforma } from '../lib/canais';
 import { desistirDaTransmissao, pedirTransmissao } from '../lib/transmissao';
 import { useTransmissaoDisponivel } from '../lib/useTransmissaoDisponivel';
 import { impedimentoDoAr } from '../lib/prontidao';
@@ -23,9 +24,8 @@ import { MalhaDaSala, type PessoaDaSala } from '../lib/sala/malha';
 import { avisoDeSaida, presencasDoPrograma, type PalcoDosConvidados } from '../lib/sala/palco';
 import { acertoDoToken, guardarTokenDaSala, lerOuCriarTokenDaSala, novoTokenDeSala } from '../lib/sala/token';
 import { assinarSala, obterIceDaSala } from '../lib/sala/ice';
-import { PainelConvidados } from './PainelConvidados';
 import { SomDe } from './SalaDoConvidado';
-import { BarraDoEstudio, type ResolucaoDoPrograma } from './BarraDoEstudio';
+import { BarraDoEstudio, type ProximoPasso, type ResolucaoDoPrograma } from './BarraDoEstudio';
 import { CanaisDaLive } from './CanaisDaLive';
 import { PalcoDoPrograma } from './PalcoDoPrograma';
 import { CompositorDoPrograma, type SaidaDaFusao } from '../lib/palco/compositor';
@@ -35,19 +35,19 @@ import { SecaoDaApresentacao } from './SecaoDaApresentacao';
 import { useApresentacao } from '../lib/useApresentacao';
 import { CAPTURA_PADRAO, capturaValida, lerCaptura, pedirCaptura, restricoesDeAudio, restricoesDeVideo, type AjustesDaCaptura, type FalhaDoAparelho } from '../lib/captura';
 import { DivisorDeColuna } from './DivisorDeColuna';
-import { BotoesDeTransicao, DURACAO_DA_FUSAO, IconesDeCena, type BloqueioDoCorte, type Transicao } from './CenasETransicao';
-import { MesaDeMonitores, ProximoCorte } from './MonitoresDoEstudio';
-import { TrilhoDaSala } from './TrilhoDaSala';
+import { BarraDoPalco, BotoesDeTransicao, CenasDoPalco, DURACAO_DA_FUSAO, type BloqueioDoCorte, type Transicao } from './CenasETransicao';
+import { BotaoDasGuias, MesaDeMonitores, ProximoCorte, RecadoNaFaixa, type Recado } from './MonitoresDoEstudio';
+import { ColunaDePessoas, PainelDePessoas, type PessoasProps } from './PessoasNaChamada';
 import { FERRAMENTA_INICIAL, PainelDoEstudio, type Ferramenta } from './PainelDoEstudio';
-import { BandejaDoEstudio } from './BandejaDoEstudio';
+import { AparelhosDoEstudio } from './AparelhosDoEstudio';
 import { StudioPreview } from './StudioPreview';
 import { VirtualizedChat } from './VirtualizedChat';
-import { PainelGraficos, type EscolhaDosGraficos } from './PainelGraficos';
+import { PainelDaMarca, PainelGraficos, type EscolhaDosGraficos } from './PainelGraficos';
 import { PainelRoteiro } from './PainelRoteiro';
 import { PainelQrCode, type QrDoEstudio } from './PainelQrCode';
 import { PainelMidia } from './PainelMidia';
-import { PainelCamera } from './PainelCamera';
-import { PainelPreparo } from './PainelPreparo';
+import { PainelCamera, PainelDoQuadro } from './PainelCamera';
+import { PainelDeAjuda, PainelPreparo, pendenciasDoEstudio, type SituacaoDoEstudio } from './PainelPreparo';
 import {
   ControlesDaJanela,
   JanelaDoTeleprompter,
@@ -58,11 +58,11 @@ import {
   type EstadoDoTeleprompter,
   type JanelaAberta,
 } from './Teleprompter';
-import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { useToast } from './ui/Toast';
+import { useFocoSeguro } from '../lib/useFocoSeguro';
+import { COMPACTO, FORA_DO_CELULAR, MONITOR_GRANDE, TELA_LARGA, useConsulta } from '../lib/useConsulta';
 import { acaoDaTecla, tecladoOcupado } from '../lib/atalhosDoEstudio';
 import { fraseDoUltimo, guardarUltimo, lerUltimo, retratoDoPrograma, type UltimoEstudio } from '../lib/ultimoEstudio';
-import { Button } from './ui/Button';
 import { useConfirm } from './ui/ConfirmDialog';
 import { ConfirmarAoVivo } from './ConfirmarAoVivo';
 
@@ -96,21 +96,32 @@ const ESCOLHA_INICIAL: EscolhaDosGraficos = {
   cronometro: { noPreview: false, titulo: '' },
 };
 
-// As larguras das colunas do console no desktop, em px. O máximo também é
-// limitado pela janela (tetoNaJanela: 22vw e 36vw), para os monitores nunca
-// ficarem sem espaço; o padrão é o de antes do divisor (14rem e 23rem).
+// A coluna da ferramenta no computador, em px. O máximo também é limitado pela
+// janela (tetoNaJanela), para a imagem nunca ficar sem espaço. `padrao` não é
+// uma largura: guardado, quer dizer "a automática" (LARGURA_AUTOMATICA).
 const COLUNAS = {
-  cenas: { minimo: 192, maximo: 320, padrao: 224, tetoNaJanela: 0.22 },
   painel: { minimo: 312, maximo: 528, padrao: 376, tetoNaJanela: 0.36 },
 } as const;
+/** O trilho mais a ferramenta: justa no notebook, folgada no monitor grande. */
+const LARGURA_AUTOMATICA = { notebook: 368, monitor: 464 };
 
 interface Colunas {
   painel: number;
   painelRecolhido: boolean;
+  /** A coluna Pessoas aberta, nos monitores grandes. No notebook ela começa fechada a cada visita. */
+  pessoas: boolean;
 }
-const COLUNAS_INICIAIS: Colunas = { painel: COLUNAS.painel.padrao, painelRecolhido: false };
+const COLUNAS_INICIAIS: Colunas = { painel: COLUNAS.painel.padrao, painelRecolhido: false, pessoas: true };
 const entre = (valor: unknown, { minimo, maximo, padrao }: { minimo: number; maximo: number; padrao: number; tetoNaJanela: number }) =>
   typeof valor === 'number' && Number.isFinite(valor) ? Math.min(maximo, Math.max(minimo, Math.round(valor))) : padrao;
+
+interface LiveEmCurso {
+  id: string;
+  curso: TransmissaoEmCurso;
+  canais: CanalDaLive[];
+  /** Algum canal já recebeu a live: encerrar passa a perguntar, mesmo com ele religando agora. */
+  jaNoAr: boolean;
+}
 
 const QR_INICIAL: QrDoEstudio = { link: '', titulo: '', preco: '', ...QR_PADRAO, noPreview: false };
 
@@ -160,8 +171,8 @@ interface EstudioProps {
 }
 
 /**
- * O estúdio: cenas e transição, programa e preview, chat e ferramentas, e a
- * bandeja. Ele é dono do que o console monta. O preview é o estado em
+ * O estúdio: as pessoas à esquerda, a imagem com a barra dela no meio e as
+ * ferramentas à direita. Ele é dono do que o console monta. O preview é o estado em
  * edição; o programa, o do último corte. O preview é desenhado em HTML pelo
  * StudioPreview; o programa, no canvas do compositor (lib/palco), que é o
  * vídeo gravado. Os dois partem de um StudioSceneState, com as mesmas medidas.
@@ -267,6 +278,16 @@ export function Estudio({
   const tiradosRef = useRef(new Set<string>());
   /** Quem saiu da sala nesta sessão, para o painel dizer "saiu" em vez de só sumir com a pessoa. */
   const [saidasDaSala, setSaidasDaSala] = useState<{ id: string; nome: string; em: number }[]>([]);
+  /** Quem chegou e quem opera ainda não viu: some ao olhar as pessoas, ou ao pôr no palco. */
+  const [chegadas, setChegadas] = useState<string[]>([]);
+  /** O que o leitor de tela ouve quando algo muda longe do foco: um atalho, uma chegada. */
+  const [fala, setFala] = useState({ texto: '', n: 0, em: 0 });
+  // Numerada, porque a mesma frase duas vezes (o canal que cai de novo) não muda o texto e não
+  // seria lida; e somada à anterior quando as duas chegam juntas, que senão só a última ficava
+  const falar = useCallback((texto: string) => {
+    const agora = Date.now();
+    setFala((f) => ({ texto: agora - f.em < 500 && f.texto ? `${f.texto} ${texto}` : texto, n: f.n + 1, em: agora }));
+  }, []);
   // A lista anterior de verdade (não uma flag de "já montou", que o StrictMode engana)
   const pessoasAntesRef = useRef<PessoaDaSala[]>([]);
   // O programa e o modo, lidos no instante da saída (o efeito não depende deles)
@@ -280,9 +301,12 @@ export function Estudio({
     const { noPrograma, direto: diretoAgora, aoVivo: aoVivoAgora } = saidaDaSalaRef.current;
     const avisar = !trocandoOLinkRef.current;
     trocandoOLinkRef.current = false;
-    // Quem chega para no bastidor, e o painel Pessoas pode estar fechado: sem isto, ninguém via a chegada
-    for (const pessoa of pessoasDaSala.filter((p) => !antes.some((a) => a.id === p.id))) {
-      toast.info(`${pessoa.nome} entrou na sala`, 'Está no bastidor, fora do ar. O palco é com você.');
+    // Quem chega para no bastidor, e a coluna Pessoas pode estar fechada: o recado
+    // em cima do programa fica até quem opera ver, em vez de sumir em seis segundos
+    const chegaram = pessoasDaSala.filter((p) => !antes.some((a) => a.id === p.id));
+    if (chegaram.length > 0) {
+      setChegadas((c) => [...c, ...chegaram.map((p) => p.id)]);
+      falar(chegaram.length === 1 ? `${chegaram[0].nome} chegou e espera no bastidor.` : `${chegaram.length} pessoas chegaram e esperam no bastidor.`);
     }
     for (const pessoa of avisar ? foram.filter((p) => !tiradosRef.current.has(p.id)) : []) {
       const aviso = avisoDeSaida({
@@ -334,7 +358,7 @@ export function Estudio({
   const [aplicandoCaptura, setAplicandoCaptura] = useState(false);
   const aplicandoRef = useRef(false);
   // A trilha de áudio é trocada dentro do mesmo stream (a câmera não pisca);
-  // isto refaz a leitura das trilhas e o medidor da bandeja
+  // isto refaz a leitura das trilhas e o medidor do ladrilho
   const [versaoDoAudio, setVersaoDoAudio] = useState(0);
   const streamRef = useRef<MediaStream | null>(null);
   const telaRef = useRef<MediaStream | null>(null);
@@ -355,10 +379,10 @@ export function Estudio({
   const pedidoDaCaptura = useRef<Promise<MediaStream | null> | null>(null);
   const encerramento = useRef<number | null>(null);
   // Por que cada aparelho não veio: a frase do Preparar diz o conserto certo,
-  // e a bandeja e o "Entrar ao vivo" não fingem que está tudo ligado
+  // e os ladrilhos e o "Entrar ao vivo" não fingem que está tudo ligado
   const [falhas, setFalhas] = useState<{ camera: FalhaDoAparelho | null; microfone: FalhaDoAparelho | null }>({ camera: null, microfone: null });
   // Enquanto o navegador mostra o pedido de permissão, não há trilha nem falha:
-  // o Preparar e a bandeja dizem que estão esperando, sem oferecer "Tentar de novo"
+  // o Preparar e os ladrilhos dizem que estão esperando, sem oferecer "Tentar de novo"
   const [esperandoAparelhos, setEsperandoAparelhos] = useState(true);
   const pedirAparelhos = () =>
     pedirCaptura(restricoesDeVideo(captura), restricoesDeAudio(captura)).then((r) => {
@@ -429,7 +453,7 @@ export function Estudio({
 
   // Mudo e câmera desligada valem em qualquer trilha, inclusive a que chega
   // depois de um pedido em andamento: com o valor do clique, uma trilha nova
-  // podia entrar ligada com a bandeja dizendo "Microfone mudo"
+  // podia entrar ligada com o ladrilho dizendo "Microfone mudo"
   useEffect(() => {
     localStream?.getAudioTracks().forEach((t) => (t.enabled = !mudo));
     localStream?.getVideoTracks().forEach((t) => (t.enabled = !cameraDesligada));
@@ -554,7 +578,7 @@ export function Estudio({
       }
       if (pedidoVencido(stream, som)) return;
       if (!som) {
-        toast.info('O microfone parou', 'Ele não voltou depois do ajuste. Escolha o microfone de novo na bandeja ou saia e entre no estúdio.');
+        toast.info('O microfone parou', 'Ele não voltou depois do ajuste. Escolha-o de novo na seta ao lado do botão Microfone, ou saia e entre no estúdio.');
         return;
       }
       som.getAudioTracks().forEach((t) => stream.addTrack(t));
@@ -595,6 +619,7 @@ export function Estudio({
   };
   const porNoPalco = (id: string, entra: boolean) => {
     setConvidadosNoPalco((atuais) => (entra ? [...atuais.filter((x) => x !== id), id] : atuais.filter((x) => x !== id)));
+    setChegadas((c) => c.filter((x) => x !== id));
     // A cena fica a mesma e se ajusta: ele entra ao lado de quem já está nela (caixasComConvidados), com a fusão
     transicaoPendenteRef.current = 'fusao';
   };
@@ -771,7 +796,7 @@ export function Estudio({
   const substitutoRef = useRef(!!clipeNoPreview || !!apresentacaoNoPreview);
   substitutoRef.current = !!clipeNoPreview || !!apresentacaoNoPreview;
 
-  // Parar a tela pela bandeja ou pelo "Parar compartilhamento" do navegador.
+  // Parar a tela pelo ladrilho ou pelo "Parar compartilhamento" do navegador.
   // Se o preview dependia dela (e não há um clipe no lugar), volta para a câmera.
   const pararTela = () => {
     telaRef.current?.getTracks().forEach((t) => t.stop());
@@ -792,6 +817,7 @@ export function Estudio({
     if (!stream) return;
     const esperada = cenaPeloId(cenaAEsperaDaTelaRef.current ?? undefined);
     cenaAEsperaDaTelaRef.current = null;
+    setClipePedido(null);
     setScreenStream(stream);
     stream.getVideoTracks()[0]?.addEventListener('ended', pararTela);
     // A tela entra no preview, pronta para o corte. Se o preview já tem uma
@@ -814,7 +840,11 @@ export function Estudio({
   const semNadaNaTela = () => {
     if (precisaDaTela(cena) && !screenStream) escolherCena(CENA_INICIAL);
   };
+  // O clipe pedido que ainda está chegando da conta. Mora aqui, e não no painel dos
+  // clipes: ir aos slides desmonta o painel, e o clipe nunca entrava
+  const [clipePedido, setClipePedido] = useState<string | null>(null);
   const porClipe = (clipe: ClipeNoPalco | null) => {
+    setClipePedido(null);
     setClipeNoPreview(clipe);
     if (!clipe) {
       if (!apresentacaoNoPreview) semNadaNaTela();
@@ -823,7 +853,15 @@ export function Estudio({
     setApresentacaoNoPreview(null);
     irParaUmaCenaComTela();
   };
+  // Chegou: entra. Não veio, ou saiu da lista: o pedido acaba, e a linha dele diz por quê
+  useEffect(() => {
+    if (!clipePedido) return;
+    const clipe = midia.itens.clipe.find((c) => c.id === clipePedido);
+    if (clipe?.url) porClipe({ id: clipe.id, nome: clipe.nome, url: clipe.url });
+    else if (!clipe || clipe.chegada === 'falhou') setClipePedido(null);
+  }, [clipePedido, midia.itens.clipe]);
   const porApresentacao = (entra: boolean) => {
+    setClipePedido(null);
     const aberta = apresentacao.aberta;
     if (!entra || !aberta) {
       setApresentacaoNoPreview(null);
@@ -848,7 +886,7 @@ export function Estudio({
   const escolherCenaDaMesa = (c: Cena) => {
     cenaAEsperaDaTelaRef.current = null;
     if (direto && precisaDaTela(c) && !temTela) {
-      toast.info('Essa cena precisa da tela', 'Compartilhe a tela, ou ponha um clipe ou uma apresentação no lugar dela pela ferramenta Mídia.');
+      toast.info('Essa cena precisa da tela', 'Compartilhe a tela, ou ponha slides ou um clipe no lugar dela, em Apresentar.');
       return;
     }
     escolherCena(c);
@@ -989,14 +1027,14 @@ export function Estudio({
   }, [gravacao]);
   // ── A transmissão: o programa vai aos canais ─────────────────────────────
   // Pedir à API (que registra e assina o bilhete), abrir o motor, mandar o
-  // vídeo. O estado de cada canal vem do motor e mora aqui para a barra, a
-  // bandeja e os avisos; o carmim do ar só acende com um canal de fato no ar.
+  // vídeo. O estado de cada canal vem do motor e mora aqui para a barra e
+  // os recados; o carmim do ar só acende com um canal de fato no ar.
   const [faseDoAr, setFaseDoAr] = useState<'parada' | 'entrando' | 'no-ar' | 'encerrando'>('parada');
-  const [transmissao, setTransmissao] = useState<{ id: string; curso: TransmissaoEmCurso; canais: CanalDaLive[] } | null>(null);
+  const [transmissao, setTransmissao] = useState<LiveEmCurso | null>(null);
   // O ref é a verdade entre um render e outro: é preenchido antes do setState
   // (um fim que chega nesse meio tempo não pode se perder) e zerado por quem
   // encerra (o setState vem depois e não o repõe)
-  const transmissaoRef = useRef<{ id: string; curso: TransmissaoEmCurso; canais: CanalDaLive[] } | null>(null);
+  const transmissaoRef = useRef<LiveEmCurso | null>(null);
   /** O estúdio ainda está montado: uma transmissão que só chegou depois de sair é encerrada na hora. */
   const montadoRef = useRef(true);
   useEffect(() => {
@@ -1078,7 +1116,7 @@ export function Estudio({
   // A última tentativa que não entrou no ar: fica na barra e no Preparar até a próxima,
   // em vez de só num aviso de seis segundos
   const [falhaAoEntrar, setFalhaAoEntrar] = useState<string | null>(null);
-  // Uma live que caiu no ar: fica na barra, na linha da situação e no Preparar
+  // Uma live que caiu no ar: fica na barra, no recado em cima do programa e no Preparar
   // até a pessoa entrar de novo ou dispensar
   const [queda, setQueda] = useState<QuedaDaLive | null>(null);
   const [subida, setSubida] = useState<SituacaoDaSubida>('boa');
@@ -1129,13 +1167,16 @@ export function Estudio({
           const atual = transmissaoRef.current;
           if (atual?.id === registrada.id) {
             atual.canais = atual.canais.map((c) => (c.id === id ? mudarCanal(c, estado, detalhe, Date.now()) : c));
+            if (estado === 'no-ar') atual.jaNoAr = true;
             setTransmissao({ ...atual });
           }
           const canal = registrada.destinos.find((d) => d.id === id);
           const outrosNoAr = (atual?.canais ?? []).filter((c) => c.id !== id && c.estado === 'no-ar').length;
           const osOutros = outrosNoAr > 0 ? ' Os outros canais seguem no ar.' : ' Nenhum canal está recebendo a live agora.';
-          if (estado === 'falhou') toast.error(`${canal?.nome ?? 'Um canal'} caiu e não voltou`, `${detalhe ?? 'O servidor desistiu desse canal.'}${osOutros}`);
-          else if (estado === 'reconectando') toast.info(`${canal?.nome ?? 'Um canal'} caiu`, `O servidor está religando.${osOutros}`);
+          // Só para o leitor de tela: para os olhos, o recado da imagem e o
+          // canal na barra já dizem, e ficam. Um aviso por cima repetia os dois
+          if (estado === 'falhou') falar(`${canal?.nome ?? 'Um canal'} caiu e não voltou.${osOutros}`);
+          else if (estado === 'reconectando') falar(`${canal?.nome ?? 'Um canal'} caiu. O servidor está religando.${osOutros}`);
         },
         aoSubida: setSubida,
         aoEncerrar: (motivo, duracaoDoMotor) => {
@@ -1149,7 +1190,7 @@ export function Estudio({
           setTransmissao(null);
           setFaseDoAr('parada');
           setQueda({ em: Date.now(), motivo, duracaoS });
-          toast.error('A transmissão caiu', `${motivo} Os canais pararam de receber a live${duracaoS ? ` depois de ${formatarTempo(duracaoS)}` : ''}.`);
+          falar(`A transmissão caiu. ${motivo} Os canais pararam de receber a live.`);
         },
       });
       if (!montadoRef.current) {
@@ -1157,7 +1198,7 @@ export function Estudio({
         void curso.parar();
         return;
       }
-      transmissaoRef.current = { id: registrada.id, curso, canais: registrada.destinos.map((d) => ({ id: d.id, nome: d.nome, estado: 'conectando', desde: Date.now() })) };
+      transmissaoRef.current = { id: registrada.id, curso, canais: registrada.destinos.map((d) => ({ id: d.id, nome: d.nome, estado: 'conectando', desde: Date.now() })), jaNoAr: false };
       setTransmissao(transmissaoRef.current);
       setFaseDoAr('no-ar');
       setQueda(null);
@@ -1196,6 +1237,8 @@ export function Estudio({
   };
   const encerrarTransmissao = async () => {
     if (faseDoAr !== 'no-ar') return;
+    // Ninguém recebeu nada ainda: é desistir da conexão, sem pergunta
+    if (!transmissaoRef.current?.jaNoAr) return pararTransmissao();
     const ok = await confirm({
       title: 'Encerrar a transmissão?',
       description: 'Os canais param de receber a live agora. O estúdio continua aberto.',
@@ -1204,6 +1247,14 @@ export function Estudio({
     });
     if (ok) await pararTransmissao();
   };
+  // As perguntas e os avisos abrem fora desta árvore: sem isto, no tema claro,
+  // "Encerrar a transmissão?" acendia uma caixa branca no meio da mesa escura
+  useEffect(() => {
+    document.documentElement.dataset.surface = 'console';
+    return () => {
+      delete document.documentElement.dataset.surface;
+    };
+  }, []);
   // O carmim do ar nos monitores (`[data-air="on"]` no index.css) e a aba que pergunta antes de fechar
   useEffect(() => {
     document.body.dataset.air = aoVivo ? 'on' : 'off';
@@ -1237,30 +1288,12 @@ export function Estudio({
     // A chave resume tudo o que o palco conta
   }, [malha, chaveDoPalco]);
 
-  const fraseDoAr = transmissao
-    ? (() => {
-        const noAr = transmissao.canais.filter((c) => c.estado === 'no-ar').map((c) => c.nome);
-        const outros = transmissao.canais.filter((c) => c.estado !== 'no-ar').map((c) => `${c.nome}: ${leituraDoCanal(c, agoraDaLive).palavra}`);
-        const todosDesistiram = transmissao.canais.every((c) => c.estado === 'falhou');
-        if (subidaInstavel) return 'Conexão instável: a live pode cair. A internet não está dando conta de enviar o vídeo.';
-        return [noAr.length ? `No ar em ${juntar(noAr)}` : todosDesistiram ? 'Nenhum canal no ar' : 'Conectando aos canais', ...outros].join(' · ');
-      })()
-    : queda
-      ? fraseDaQueda(queda, falhaAoEntrar)
-    : falhaAoEntrar
-      ? `Fora do ar: a última tentativa não entrou. ${falhaAoEntrar}`
-      : 'Fora do ar: nada está sendo transmitido.';
-
-  // O sinal da linha da situação: a cor repete o que o sinal e a frase já dizem
-  const sinalDoAr = subidaInstavel
-    ? { sinal: '▲', cor: 'text-[var(--aviso)]', alta: true }
-    : aoVivo
-      ? { sinal: '●', cor: 'text-[var(--ok)]', alta: false }
-      : !transmissao && queda
-        ? { sinal: '✕', cor: 'text-[var(--sig-texto)]', alta: true }
-        : !transmissao && falhaAoEntrar
-          ? { sinal: '▲', cor: 'text-[var(--aviso)]', alta: false }
-          : { sinal: '○', cor: '', alta: false };
+  // Como estão os canais, numa frase: o recado de um canal com problema a traz inteira
+  const fraseDosCanais = (canaisDaLive: CanalDaLive[]) => {
+    const noAr = canaisDaLive.filter((c) => c.estado === 'no-ar').map((c) => c.nome);
+    const outros = canaisDaLive.filter((c) => c.estado !== 'no-ar').map((c) => `${c.nome}: ${leituraDoCanal(c, agoraDaLive).palavra}`);
+    return [noAr.length ? `No ar em ${juntar(noAr)}` : canaisQueDesistiram === canaisDaLive.length ? 'Nenhum canal no ar' : 'Conectando aos canais', ...outros].join(' · ');
+  };
 
   // Sair do estúdio gravando ou transmitindo, por qualquer caminho (o botão, a
   // sessão que cai, outra rota), encerra antes de soltar as trilhas que os dois leem
@@ -1296,13 +1329,13 @@ export function Estudio({
     if (!localStream) return;
     const tirar = localStream.getTracks().map((trilha) => {
       const aoAcabar = () => {
-        // O aviso some em segundos; a bandeja e o Preparar ficam dizendo até o aparelho voltar.
+        // O aviso some em segundos; o ladrilho e o Preparar ficam dizendo até o aparelho voltar.
         // A trilha parada continua no mesmo stream: a versão é o que faz o estúdio reler
         setFalhas((f) => (trilha.kind === 'video' ? { ...f, camera: 'parou' } : { ...f, microfone: 'parou' }));
         setVersaoDoAudio((n) => n + 1);
         toast.error(
           trilha.kind === 'video' ? 'A câmera parou' : 'O microfone parou',
-          'O aparelho foi desligado ou outro programa o tomou. Escolha o aparelho de novo na bandeja.',
+          'O aparelho foi desligado ou outro programa o tomou. Escolha outro no menu ao lado do botão, ou ligue-o de novo.',
         );
       };
       trilha.addEventListener('ended', aoAcabar);
@@ -1346,19 +1379,30 @@ export function Estudio({
       guardaDaSaida.current = null;
     };
   });
+  // ── As colunas: as pessoas, o palco e a ferramenta ────────────────────────
+  const largo = useConsulta(TELA_LARGA);
+  const monitorGrande = useConsulta(MONITOR_GRANDE);
+  const janelaBaixa = useConsulta(COMPACTO);
+  const foraDoCelular = useConsulta(FORA_DO_CELULAR);
+  // Numa coluna só, a imagem de uma janela baixa e o preview da mesa de corte empurram os
+  // aparelhos para fora da tela: presos no pé, silenciar segue a um toque
+  const aparelhosNoPe = !largo && (janelaBaixa || !monitorUnico);
+  useFocoSeguro('estudio-principal');
   const [colunas, setColunas] = usePreferencia<Colunas>('pw_colunas_do_estudio', COLUNAS_INICIAIS, (c) => ({
     painel: entre(c.painel, COLUNAS.painel),
     painelRecolhido: c.painelRecolhido === true,
+    pessoas: c.pessoas !== false,
   }));
-  // Quem nunca mexeu na coluna fica com um quarto da janela: num monitor largo
-  // sobrava lugar dos dois lados da imagem, com o painel cortando nomes
-  const [larguraDaJanela, setLarguraDaJanela] = useState(() => window.innerWidth);
-  useEffect(() => {
-    const medir = () => setLarguraDaJanela(window.innerWidth);
-    window.addEventListener('resize', medir);
-    return () => window.removeEventListener('resize', medir);
-  }, []);
-  const larguraAutomatica = Math.min(480, Math.max(COLUNAS.painel.padrao, Math.round(larguraDaJanela / 4)));
+  // No notebook só cabe um lado aberto: abrir as pessoas guarda a ferramenta, e
+  // fechá-las a traz de volta. O estado é da visita; o do monitor grande, da pessoa
+  const [pessoasNoNotebook, setPessoasNoNotebook] = useState(false);
+  const pessoasAbertas = monitorGrande ? colunas.pessoas : pessoasNoNotebook;
+  const painelRecolhido = colunas.painelRecolhido || (!monitorGrande && pessoasNoNotebook);
+  const mostrarPessoas = (abertas: boolean) => {
+    if (monitorGrande) setColunas((c) => ({ ...c, pessoas: abertas }));
+    setPessoasNoNotebook(!monitorGrande && abertas);
+  };
+  const larguraAutomatica = monitorGrande ? LARGURA_AUTOMATICA.monitor : LARGURA_AUTOMATICA.notebook;
   const larguraDoPainel = colunas.painel === COLUNAS.painel.padrao ? larguraAutomatica : colunas.painel;
   // Guardado, o padrão quer dizer "automática"; quem escolhe exatamente essa largura
   // fica 1px ao lado, senão a coluna pulava de volta e as setas do divisor emperravam
@@ -1367,7 +1411,8 @@ export function Estudio({
     setColunas((c) => ({ ...c, painel: largura === larguraAutomatica ? padrao : largura === padrao ? padrao - 1 : largura }));
   };
   const larguraDasColunas = {
-    '--col-painel': colunas.painelRecolhido ? '6rem' : `min(${larguraDoPainel}px, ${COLUNAS.painel.tetoNaJanela * 100}vw)`,
+    '--col-pessoas': pessoasAbertas ? '15.5rem' : '4.5rem',
+    '--col-painel': painelRecolhido ? '5rem' : `min(${larguraDoPainel}px, ${COLUNAS.painel.tetoNaJanela * 100}vw)`,
   } as CSSProperties;
   const areaDoEstudioRef = useRef<HTMLElement>(null);
   // Quem entrou pelo teclado continua no estúdio: o botão que abriu sumiu com o painel,
@@ -1382,39 +1427,51 @@ export function Estudio({
   const botaoVoltarRef = useRef<HTMLButtonElement>(null);
   const [posicaoDosAjustes, setPosicaoDosAjustes] = useState<number | null>(null);
 
-  // Abrir uma ferramenta por fora da lista (o trilho da sala, a bandeja)
+  // Abrir uma ferramenta, pelo trilho ou por fora dele (um aparelho, um recado)
   const abrirFerramenta = (proxima: Ferramenta) => {
     setFerramenta(proxima);
     setPosicaoDosAjustes(null);
+    setPessoasNoNotebook(false);
     setColunas((c) => (c.painelRecolhido ? { ...c, painelRecolhido: false } : c));
   };
-  // Trocar o link derruba a malha: com gente na sala, pergunta antes
+  // As pessoas moram na coluna da esquerda; só no celular elas são uma ferramenta
+  const ferramentaAberta: Ferramenta = largo && ferramenta === 'convidados' ? 'preparar' : ferramenta;
+  const [focarPessoa, setFocarPessoa] = useState<string | null>(null);
+  const verPessoa = (id: string) => {
+    if (largo) {
+      mostrarPessoas(true);
+      setFocarPessoa(id);
+      return;
+    }
+    abrirFerramenta('convidados');
+    requestAnimationFrame(() => document.getElementById(`pessoa-${id}`)?.focus());
+  };
+  // Trocar o link pergunta sempre: derruba a malha e, com a sala vazia, mata os convites já enviados
   const trocandoAgoraRef = useRef(false);
   const pedirLinkNovo = async () => {
     if (trocandoAgoraRef.current) return;
-    if (pessoasDaSala.length > 0) {
-      const naSala = pessoasDaSala.length;
-      const noPalco = convidadosNoPalco.length;
-      const ok = await confirm({
-        title: 'Gerar um link novo?',
-        description: [
-          naSala === 1 ? 'A pessoa na sala sai da chamada agora.' : `As ${naSala} pessoas na sala saem da chamada agora.`,
-          noPalco > 0 ? (noPalco === 1 ? 'Quem está no palco sai do programa.' : `Os ${noPalco} no palco saem do programa.`) : '',
-          'O link antigo deixa de valer, e só quem receber o novo volta a entrar.',
-        ]
-          .filter(Boolean)
-          .join(' '),
-        confirmLabel: 'Gerar link novo',
-        destructive: true,
-      });
-      if (!ok) return;
-    }
+    const naSala = pessoasDaSala.length;
+    const noPalco = convidadosNoPalco.length;
+    const ok = await confirm({
+      title: 'Gerar um link novo?',
+      description: [
+        naSala === 0 ? '' : naSala === 1 ? 'A pessoa na sala sai da chamada agora.' : `As ${naSala} pessoas na sala saem da chamada agora.`,
+        noPalco === 0 ? '' : noPalco === 1 ? 'Quem está no palco sai do programa.' : `Os ${noPalco} no palco saem do programa.`,
+        naSala === 0 ? 'O link que você já enviou deixa de valer, e só quem receber o novo consegue entrar.' : 'O link antigo deixa de valer, e só quem receber o novo volta a entrar.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      confirmLabel: 'Gerar link novo',
+      destructive: true,
+    });
+    if (!ok) return;
     trocandoAgoraRef.current = true;
     const token = novoTokenDeSala();
     tokenPedidoAquiRef.current = token;
     try {
       // Só troca depois de a conta guardar: sem isso o antigo seguiria valendo nos outros computadores
       await onTokenDaSala(token);
+      toast.success('Link novo criado', 'O antigo não vale mais. Copie o novo em Convidar.');
     } catch {
       toast.error('O link não mudou', 'Não deu para salvar o link novo na sua conta, e o de antes continua valendo. Confira a conexão e tente de novo.');
     } finally {
@@ -1441,17 +1498,6 @@ export function Estudio({
     if (!ok) return;
     tiradosRef.current.add(id);
     malha.tirar(id);
-  };
-
-  // Convidar está à mão na bandeja e no trilho: copia o link da sala
-  const convidar = async () => {
-    try {
-      await navigator.clipboard.writeText(linkDaSala);
-      toast.info('Link da sala copiado', 'Quem abrir o link entra na conversa com você — e fica fora do ar até você pôr no palco.');
-    } catch {
-      abrirFerramenta('convidados');
-      toast.error('Não deu para copiar', 'Copie o link na ferramenta Sala.');
-    }
   };
 
   const rolarAoPreview = () => {
@@ -1536,8 +1582,6 @@ export function Estudio({
 
   // ── Os atalhos do teclado ─────────────────────────────────────────────────
   const [atalhos, setAtalhos] = usePreferencia('pw_atalhos_do_estudio', { letras: true }, (a) => ({ letras: a.letras !== false }));
-  // Com o foco em outro lugar, o leitor de tela não ouviria o botão mudar
-  const [falaDoAtalho, setFalaDoAtalho] = useState('');
   const aoTeclarRef = useRef<(e: KeyboardEvent) => void>(() => {});
   aoTeclarRef.current = (e) => {
     const acao = acaoDaTecla(e, { letras: atalhos.letras, cenas: CENAS.length });
@@ -1546,15 +1590,15 @@ export function Estudio({
     if (acao.tipo === 'cena') {
       const escolhida = CENAS[acao.indice];
       escolherCenaDaMesa(escolhida);
-      if (!precisaDaTela(escolhida) || temTela) setFalaDoAtalho(`Cena ${escolhida.nome}`);
+      if (!precisaDaTela(escolhida) || temTela) falar(`Cena ${escolhida.nome}`);
     } else if (acao.tipo === 'microfone') {
       if (!leitura.microfone) return abrirFerramenta('preparar');
       alternarMicrofone();
-      setFalaDoAtalho(mudo ? 'Microfone ligado' : 'Microfone mudo');
+      falar(mudo ? 'Microfone ligado' : 'Microfone mudo');
     } else {
       if (!leitura.camera) return abrirFerramenta('preparar');
       alternarCamera();
-      setFalaDoAtalho(cameraDesligada ? 'Câmera ligada' : 'Câmera desligada');
+      falar(cameraDesligada ? 'Câmera ligada' : 'Câmera desligada');
     }
   };
   useEffect(() => {
@@ -1563,70 +1607,240 @@ export function Estudio({
     return () => window.removeEventListener('keydown', aoTeclar);
   }, []);
 
+  // ── O que falta, e o que há a dizer agora ─────────────────────────────────
+  const situacao: SituacaoDoEstudio = {
+    camera: leitura.camera,
+    cameraDesligada,
+    onLigarCamera: alternarCamera,
+    microfone: leitura.microfone,
+    mudo,
+    onLigarMicrofone: alternarMicrofone,
+    falhaDaCamera: falhas.camera,
+    falhaDoMicrofone: falhas.microfone,
+    onTentarDeNovo: () => void tentarAparelhosDeNovo(),
+    tentando: tentandoAparelhos,
+    esperando: esperandoAparelhos,
+    canaisLigados: ligados.length,
+    canaisProntos: canaisProntos.length,
+    servidorFora: transmissaoDisponivel === false,
+    onVerPlanos: verPlanos,
+    falhaAoEntrar,
+    queda: queda ? fraseDaQueda(queda, falhaAoEntrar) : null,
+    onEntrarDeNovo: foraDoCelular ? entrarDeNovo : undefined,
+    canaisComProblema: transmissao ? canaisComProblema : 0,
+    subidaInstavel,
+    noAr: faseDoAr !== 'parada',
+    onCanais,
+  };
+  const pendencias = pendenciasDoEstudio(situacao);
+
+  // O botão some com o recado: o foco fica no estúdio, e não no <body>
+  const dispensar = (agir: () => void) => () => {
+    agir();
+    areaDoEstudioRef.current?.focus({ preventScroll: true });
+  };
+  const verOQueFalta = { rotulo: 'Ver', onClick: () => abrirFerramenta('preparar') };
+  const esperandoNoBastidor = pessoasDaSala.filter((p) => chegadas.includes(p.id) && !convidadosNoPalco.includes(p.id));
+  // Um recado de cada vez, do mais urgente ao menos: o que derruba a live vem antes do que pode esperar
+  const recado = ((): Recado | null => {
+    if (queda && faseDoAr === 'parada') {
+      return {
+        id: 'queda',
+        sinal: '✕',
+        tom: 'erro',
+        curta: 'Os canais não recebem mais a live',
+        frase: fraseDaQueda(queda, falhaAoEntrar),
+        acoes: [verOQueFalta, { rotulo: 'Dispensar', onClick: dispensar(dispensarQueda), discreta: true }],
+      };
+    }
+    if (subidaInstavel) {
+      return {
+        id: 'subida',
+        sinal: '▲',
+        tom: 'aviso',
+        curta: 'Conexão instável',
+        frase: 'Conexão instável: a live pode cair. A internet não está dando conta de enviar o vídeo.',
+        acoes: [verOQueFalta],
+      };
+    }
+    // Um canal que não volta fica com problema até o fim da live: quem acabou de chegar
+    // passa na frente dele, que segue marcado na barra e no Preparar
+    if (transmissao && canaisComProblema > 0 && (canaisQueDesistiram === transmissao.canais.length || esperandoNoBastidor.length === 0)) {
+      const comProblema = transmissao.canais.filter((c) => ['atencao', 'falha'].includes(leituraDoCanal(c, agoraDaLive).tom));
+      const todosCairam = canaisQueDesistiram === transmissao.canais.length;
+      return {
+        id: 'canais',
+        sinal: todosCairam ? '✕' : '▲',
+        tom: todosCairam ? 'erro' : 'aviso',
+        curta: comProblema.length === 1 ? `${comProblema[0].nome}: ${leituraDoCanal(comProblema[0], agoraDaLive).palavra}` : `${comProblema.length} canais com problema`,
+        frase: fraseDosCanais(transmissao.canais),
+        acoes: [{ rotulo: 'Ver canais', onClick: abrirCanais }],
+      };
+    }
+    if (falhaAoEntrar && faseDoAr === 'parada') {
+      return {
+        id: 'entrada',
+        sinal: '▲',
+        tom: 'aviso',
+        curta: 'Não deu para entrar ao vivo',
+        frase: `A última tentativa não entrou no ar. ${falhaAoEntrar}`,
+        acoes: [verOQueFalta, { rotulo: 'Dispensar', onClick: dispensar(() => setFalhaAoEntrar(null)), discreta: true }],
+      };
+    }
+    if (esperandoNoBastidor.length > 0) {
+      const [primeira] = esperandoNoBastidor;
+      return {
+        id: 'chegada',
+        sinal: '▲',
+        tom: 'aviso',
+        frase: esperandoNoBastidor.length === 1 ? `${primeira.nome} chegou e espera no bastidor` : `${esperandoNoBastidor.length} pessoas chegaram e esperam no bastidor`,
+        acoes: [{ rotulo: 'Ver', onClick: () => verPessoa(primeira.id) }],
+      };
+    }
+    if (paraRepor) {
+      return {
+        id: 'repor',
+        sinal: '↺',
+        tom: 'neutro',
+        frase: fraseDoUltimo(paraRepor, temTela),
+        acoes: [
+          { rotulo: reporPedeATela ? 'Repor e compartilhar a tela' : 'Repor', onClick: repor },
+          { rotulo: 'Dispensar', onClick: dispensarRepor, discreta: true },
+        ],
+      };
+    }
+    return null;
+  })();
+
+  // O botão principal da barra: sempre o próximo passo, com o nome dele
+  const proximoPasso = ((): ProximoPasso => {
+    const ar = <Radio size={16} aria-hidden="true" />;
+    const motivo = impedimento ?? undefined;
+    if (transmissaoDisponivel === false) {
+      return {
+        rotulo: 'Entrar ao vivo',
+        icone: ar,
+        motivo,
+        primario: false,
+        entrada: false,
+        onClick: () => toast.info('Ainda não dá para entrar ao vivo', impedimento ?? undefined),
+      };
+    }
+    if (verPlanos) return { rotulo: 'Ver planos', icone: null, motivo, primario: true, entrada: false, onClick: verPlanos };
+    if (canaisProntos.length === 0) {
+      const rotulo = ligados.length === 0 ? 'Ligar um canal' : ligados.length === 1 ? 'Completar o canal' : 'Completar os canais';
+      return { rotulo, icone: <Plus size={16} aria-hidden="true" />, motivo, primario: true, entrada: false, onClick: onCanais };
+    }
+    return { rotulo: queda ? 'Entrar de novo' : 'Entrar ao vivo', icone: ar, primario: true, entrada: true, onClick: () => void entrarAoVivo() };
+  })();
+
+  const pessoas: PessoasProps = {
+    localStream,
+    nome,
+    cameraDesligada: cameraDesligada || !leitura.camera,
+    mudo: mudo || !leitura.microfone,
+    aoVivo,
+    link: linkDaSala,
+    onNovoLink: () => void pedirLinkNovo(),
+    conectada: salaConectada,
+    pessoas: pessoasDaSala,
+    palco: palcoDosConvidados,
+    saidas: saidasDaSala,
+    chegadas: esperandoNoBastidor.map((p) => p.id),
+    onVistas: () => setChegadas([]),
+    limiteDePessoas,
+    onPalco: porNoPalco,
+    onSilenciar: silenciar,
+    onTirar: (id) => void tirarDaSala(id),
+    onTentarDeNovo: (id) => malha.tentarDeNovo(id),
+    nomesNoPrograma: nomes.ligados,
+    onNomesNoPrograma: (nomesLigados) => setNomes({ ligados: nomesLigados }),
+  };
+
   const painel = (() => {
-    switch (ferramenta) {
+    switch (ferramentaAberta) {
       case 'preparar':
         return (
           <PainelPreparo
-            camera={leitura.camera}
-            cameraDesligada={cameraDesligada}
-            onLigarCamera={alternarCamera}
-            microfone={leitura.microfone}
-            mudo={mudo}
-            onLigarMicrofone={alternarMicrofone}
+            situacao={situacao}
+            pendencias={pendencias}
             compartilhando={!!screenStream}
             podeCompartilhar={!!navigator.mediaDevices?.getDisplayMedia}
             onCompartilhar={() => void alternarTela()}
-            canaisLigados={ligados.length}
-            canaisProntos={canaisProntos.length}
-            impedimento={impedimento}
-            onVerPlanos={verPlanos}
-            falhaAoEntrar={falhaAoEntrar}
-            queda={queda ? fraseDaQueda(queda, falhaAoEntrar) : null}
-            onEntrarDeNovo={entrarDeNovo}
-            subidaInstavel={subidaInstavel}
-            noAr={faseDoAr !== 'parada'}
-            onCanais={onCanais}
             onRevisarCanais={abrirCanais}
-            onAbrir={setFerramenta}
+            onAbrir={abrirFerramenta}
+          />
+        );
+      case 'ajuda':
+        return (
+          <PainelDeAjuda
             mesaDeCorte={monitores.sempreDois}
-            falhaDaCamera={falhas.camera}
-            falhaDoMicrofone={falhas.microfone}
-            onTentarDeNovo={() => void tentarAparelhosDeNovo()}
-            tentando={tentandoAparelhos}
-            esperando={esperandoAparelhos}
+            onMesaDeCorte={(ligada) => setMonitores({ sempreDois: ligada })}
             letrasLigadas={atalhos.letras}
             onLetras={(letras) => setAtalhos({ letras })}
           />
         );
-      case 'chat':
+      case 'camera':
         return (
-          <div className="flex h-[36rem] flex-col p-4 lg:h-0 lg:min-h-96 lg:flex-1">
-            <VirtualizedChat
-              comments={comentarios}
-              pinnedComment={comentarioFixado}
-              onPinComment={(id) => setComentarioFixado(id ? comentarios.find((c) => c.id === id) ?? null : null)}
-              onPostComment={onComentar}
-              onClearComments={() => {
-                onLimparChat();
-                setComentarioFixado(null);
-              }}
-              authorName={nome}
-            />
-          </div>
+          <PainelCamera
+            ajustes={ajustes}
+            onAjustes={setAjustes}
+            captura={captura}
+            onCaptura={(proxima) => void mudarCaptura(proxima)}
+            camera={leitura.camera}
+            aplicando={aplicandoCaptura}
+          />
         );
-      case 'graficos':
+      case 'quadro':
         return (
-          <PainelGraficos
-            escolha={escolha}
-            onEscolha={setEscolha}
-            banners={banners}
-            tickers={tickers}
-            programa={programa}
-            relogio={relogio}
-            onRelogio={setRelogio}
-            cor={cor}
-            onCor={onCor}
+          <PainelDoQuadro
+            ajustes={ajustes}
+            onAjustes={setAjustes}
+            card={cardDaCamera}
+            onCard={setCardDaCamera}
+            cenaTemCard={layoutUsaCard(cena.layout)}
+            guias={mostrarGuias}
+            onGuias={setMostrarGuias}
+          />
+        );
+      case 'audio':
+        return (
+          <PainelAudio
+            captura={captura}
+            onCaptura={(proxima) => void mudarCaptura(proxima)}
+            microfone={leitura.microfone}
+            aplicando={aplicandoCaptura}
+          />
+        );
+      case 'convidados':
+        return <PainelDePessoas {...pessoas} />;
+      case 'slides':
+        return (
+          <SecaoDaApresentacao
+            apresentacao={apresentacao}
+            noPreview={!!apresentacaoNoPreview && apresentacaoNoPreview.id === apresentacao.aberta?.id}
+            noPrograma={!!programa.apresentacao && programa.apresentacao.id === apresentacao.aberta?.id}
+            onPreview={porApresentacao}
+          />
+        );
+      case 'clipes':
+        return (
+          <PainelMidia
+            clipeNoPreview={clipeNoPreview}
+            pedido={clipePedido}
+            onPedir={setClipePedido}
+            clipeNoPrograma={programa.clipe?.id ?? null}
+            situacaoNoPrograma={player ? situacaoDoClipe(player, programa) : null}
+            telaNoPrograma={desenhaATela(programa)}
+            // Tocar de novo o clipe do programa é da fonte, como iniciar o cronômetro: vale na hora.
+            // Numa cena sem tela, só volta ao começo: tocar ali seria som sem imagem, e o clipe
+            // toca quando a tela voltar
+            onTocarNoPrograma={() => {
+              if (!player) return;
+              if (player.video.ended) player.video.currentTime = 0;
+              if (desenhaATela(programa)) tocar(player);
+            }}
+            onClipe={porClipe}
           />
         );
       case 'roteiro':
@@ -1641,77 +1855,65 @@ export function Estudio({
             onFecharJanela={fecharJanela}
           />
         );
+      case 'graficos':
+        return (
+          <PainelGraficos
+            escolha={escolha}
+            onEscolha={setEscolha}
+            banners={banners}
+            tickers={tickers}
+            programa={programa}
+            relogio={relogio}
+            onRelogio={setRelogio}
+          />
+        );
       case 'qr':
         return <PainelQrCode qr={qr} onQr={setQr} noPrograma={!!programa.graficos.qr} />;
-      case 'midia':
+      case 'marca':
+        return <PainelDaMarca escolha={escolha} onEscolha={setEscolha} programa={programa} cor={cor} onCor={onCor} />;
+      case 'chat':
         return (
-          <>
-          <PainelMidia
-            clipeNoPreview={clipeNoPreview}
-            clipeNoPrograma={programa.clipe?.id ?? null}
-            situacaoNoPrograma={player ? situacaoDoClipe(player, programa) : null}
-            telaNoPrograma={desenhaATela(programa)}
-            // Tocar de novo o clipe do programa é da fonte, como iniciar o cronômetro: vale na hora.
-            // Numa cena sem tela, só volta ao começo: tocar ali seria som sem imagem, e o clipe
-            // toca quando a tela voltar
-            onTocarNoPrograma={() => {
-              if (!player) return;
-              if (player.video.ended) player.video.currentTime = 0;
-              if (desenhaATela(programa)) tocar(player);
-            }}
-            onClipe={porClipe}
-          />
-          <SecaoDaApresentacao
-            apresentacao={apresentacao}
-            noPreview={!!apresentacaoNoPreview && apresentacaoNoPreview.id === apresentacao.aberta?.id}
-            noPrograma={!!programa.apresentacao && programa.apresentacao.id === apresentacao.aberta?.id}
-            onPreview={porApresentacao}
-          />
-          </>
-        );
-      case 'convidados':
-        return (
-          <PainelConvidados
-            link={linkDaSala}
-            onNovoLink={() => void pedirLinkNovo()}
-            conectada={salaConectada}
-            pessoas={pessoasDaSala}
-            palco={palcoDosConvidados}
-            saidas={saidasDaSala}
-            limiteDePessoas={limiteDePessoas}
-            onPalco={porNoPalco}
-            onSilenciar={silenciar}
-            onTirar={(id) => void tirarDaSala(id)}
-            onTentarDeNovo={(id) => malha.tentarDeNovo(id)}
-            nomesNoPrograma={nomes.ligados}
-            onNomesNoPrograma={(ligados) => setNomes({ ligados })}
-          />
-        );
-      case 'camera':
-        return (
-          <PainelCamera
-            ajustes={ajustes}
-            onAjustes={setAjustes}
-            card={cardDaCamera}
-            onCard={setCardDaCamera}
-            cenaTemCard={layoutUsaCard(cena.layout)}
-            captura={captura}
-            onCaptura={(proxima) => void mudarCaptura(proxima)}
-            camera={leitura.camera}
-            aplicando={aplicandoCaptura}
-          />
-        );
-      case 'audio':
-        return (
-          <PainelAudio
-            captura={captura}
-            onCaptura={(proxima) => void mudarCaptura(proxima)}
-            microfone={leitura.microfone}
-            aplicando={aplicandoCaptura}
-          />
+          <div className="flex h-[30rem] flex-col lg:h-0 lg:min-h-80 lg:flex-1">
+            <VirtualizedChat
+              comments={comentarios}
+              pinnedComment={comentarioFixado}
+              onPinComment={(id) => setComentarioFixado(id ? comentarios.find((c) => c.id === id) ?? null : null)}
+              onPostComment={onComentar}
+              onClearComments={() => {
+                onLimparChat();
+                setComentarioFixado(null);
+              }}
+            />
+          </div>
         );
     }
   })();
+
+  // Os aparelhos: na barra do palco no computador; abaixo de lg, presos no alto da ferramenta
+  const aparelhos = (
+    <AparelhosDoEstudio
+      stream={localStream}
+      mudo={mudo}
+      onAlternarMicrofone={alternarMicrofone}
+      cameraDesligada={cameraDesligada}
+      onAlternarCamera={alternarCamera}
+      compartilhando={!!screenStream}
+      onAlternarTela={() => void alternarTela()}
+      onEscolherDispositivo={(tipo, deviceId) => void escolherAparelho(tipo, deviceId)}
+      versaoDoAudio={versaoDoAudio}
+      gravando={gravacao !== null}
+      inicioDaGravacao={gravacao?.inicioEm ?? null}
+      gravandoSemSom={gravacao !== null && !gravacao.comSom}
+      onAlternarGravacao={() => void alternarGravacao()}
+      onOferta={() => abrirFerramenta('qr')}
+      ofertaNoPrograma={!!programa.graficos.qr}
+      microfoneIndisponivel={!leitura.microfone}
+      cameraIndisponivel={!leitura.camera}
+      onAparelhoIndisponivel={() => abrirFerramenta('preparar')}
+      esperandoAparelhos={esperandoAparelhos}
+      letrasLigadas={atalhos.letras}
+    />
+  );
 
   // Só o preview segue em HTML (interativo: o card se arrasta); o programa é o compositor
   const monitor = (estado: StudioSceneState, extra: Partial<Parameters<typeof StudioPreview>[0]> = {}) => (
@@ -1758,19 +1960,26 @@ export function Estudio({
       ))}
       <BarraDoEstudio
         sessao={webinar?.title}
+        nomesDosCanais={transmissao ? transmissao.canais.filter((c) => c.estado !== 'parado').map((c) => c.nome) : canaisProntos.map((c) => c.name || nomeDaPlataforma(c.platform))}
         canaisLigados={ligados.length}
         canaisProntos={canaisProntos.length}
         onCanais={abrirCanais}
         transmissao={
           faseDoAr === 'no-ar' && transmissao
-            ? { fase: 'no-ar', inicioEm: transmissao.curso.inicioEm, canaisNoAr, canaisQueDesistiram, canaisComProblema, canaisTotal: transmissao.canais.length, subidaInstavel }
+            ? {
+                fase: 'no-ar',
+                inicioEm: transmissao.curso.inicioEm,
+                jaNoAr: transmissao.jaNoAr,
+                canaisNoAr,
+                canaisQueDesistiram,
+                canaisComProblema,
+                canaisTotal: transmissao.canais.length,
+                subidaInstavel,
+              }
             : { fase: faseDoAr === 'no-ar' ? 'entrando' : faseDoAr }
         }
-        impedimento={impedimento}
-        onVerPlanos={verPlanos}
+        proximoPasso={proximoPasso}
         queda={queda ? tituloDaQueda(queda) : null}
-        onDispensarQueda={dispensarQueda}
-        onEntrarAoVivo={() => void entrarAoVivo()}
         onEncerrar={() => void encerrarTransmissao()}
         onSair={() => void sairDoEstudio()}
         onVoltarAosAjustes={voltarAosAjustes}
@@ -1778,47 +1987,40 @@ export function Estudio({
         botaoVoltarRef={botaoVoltarRef}
         resolucao={resolucao.saida}
         onResolucao={mudarResolucao}
-        gravando={gravacao !== null}
         mesaDeCorte={monitores.sempreDois}
         onMesaDeCorte={(ligada) => setMonitores({ sempreDois: ligada })}
       />
 
-      {/* O console, como nas referências: o programa com os controles da
-          captura logo abaixo, o preview com as cenas em ícones sob ele, o
-          Corte e a Fusão na caixa do próximo corte, a faixa da sala embaixo
-          e os cinco grupos de ferramentas à direita (duas colunas, direção D:
-          o palco fica com a largura). Abaixo de lg vira uma coluna que rola, e o painel da
-          ferramenta cresce com ela: numa caixa de altura fixa, metade de
-          Gráficos ficava numa rolagem dentro da rolagem. */}
+      {/* O console (estúdio v5) em três colunas: as pessoas à esquerda, o palco
+          com uma barra só no meio e as ferramentas à direita. Os lados abrem e
+          fecham; a imagem fica com o que sobra, e a barra não sai do lugar.
+          Abaixo de lg vira uma coluna que rola, e a ferramenta cresce com ela:
+          numa caixa de altura fixa, metade dela ficava numa rolagem dentro da
+          rolagem. */}
+      {recado && !largo && <RecadoNaFaixa recado={recado} />}
       <main
         ref={areaDoEstudioRef}
         id="estudio-principal"
         tabIndex={-1}
         aria-label="Estúdio"
         style={larguraDasColunas}
-        className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_var(--col-painel)] lg:overflow-hidden"
+        className={`grid min-h-0 flex-1 grid-cols-1 overflow-y-auto max-lg:content-start lg:grid-cols-[var(--col-pessoas)_minmax(0,1fr)_var(--col-painel)] lg:grid-rows-[minmax(0,1fr)] lg:gap-2 lg:overflow-hidden lg:px-2 lg:pb-2 ${aparelhosNoPe ? 'pb-22' : ''}`}
       >
-        <div className="order-1 flex min-w-0 flex-col lg:order-none lg:min-h-0">
+        {largo && (
+          <ColunaDePessoas
+            {...pessoas}
+            aberta={pessoasAbertas}
+            onAlternar={() => mostrarPessoas(!pessoasAbertas)}
+            focarEm={focarPessoa}
+            onFocou={() => setFocarPessoa(null)}
+          />
+        )}
+
+        <div className="min-w-0 lg:min-h-0">
+          {/* Montada sempre, em qualquer largura: uma região que nasce com o texto dentro pode não ser anunciada */}
           <p role="status" className="sr-only">
-            {falaDoAtalho}
+            <span key={fala.n}>{fala.texto}</span>
           </p>
-          {paraRepor && (
-            <section
-              aria-label="Repor como estava"
-              className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-1.5 text-sm text-[var(--ink)]"
-            >
-              <p className="min-w-0 flex-1 basis-64 text-pretty">{fraseDoUltimo(paraRepor, temTela)}</p>
-              <div className="flex shrink-0 items-center gap-4">
-                <Button variant="ghost" size="sm" onClick={repor} className="min-h-11">
-                  {reporPedeATela ? 'Repor e compartilhar a tela' : 'Repor como estava'}
-                </Button>
-                <AcaoDeTexto tamanho="xs" onClick={dispensarRepor} className="min-h-11">
-                  Dispensar
-                </AcaoDeTexto>
-              </div>
-            </section>
-          )}
-          <div className="min-h-0 flex-1 p-3 sm:p-4 compacto:p-3">
           <MesaDeMonitores
             cenaDoPrograma={cenaPeloId(programa.sceneId)?.nome ?? ''}
             programaAoVivo={aoVivo}
@@ -1839,100 +2041,49 @@ export function Estudio({
                 />
               )
             }
-            controles={
-              <BandejaDoEstudio
-                stream={localStream}
-                mudo={mudo}
-                onAlternarMicrofone={alternarMicrofone}
-                cameraDesligada={cameraDesligada}
-                onAlternarCamera={alternarCamera}
-                compartilhando={!!screenStream}
-                onAlternarTela={() => void alternarTela()}
-                mostrarGuias={mostrarGuias}
-                onAlternarGuias={() => setMostrarGuias((v) => !v)}
-                onEscolherDispositivo={(tipo, deviceId) => void escolherAparelho(tipo, deviceId)}
-                versaoDoAudio={versaoDoAudio}
-                gravando={gravacao !== null}
-                inicioDaGravacao={gravacao?.inicioEm ?? null}
-                gravandoSemSom={gravacao !== null && !gravacao.comSom}
-                onAlternarGravacao={() => void alternarGravacao()}
-                onConvidar={() => void convidar()}
-                onOferta={() => abrirFerramenta('qr')}
-                ofertaNoPrograma={!!programa.graficos.qr}
-                microfoneIndisponivel={!leitura.microfone}
-                cameraIndisponivel={!leitura.camera}
-                onAparelhoIndisponivel={() => abrirFerramenta('preparar')}
-                esperandoAparelhos={esperandoAparelhos}
-                letrasLigadas={atalhos.letras}
-              />
-            }
-            cenas={
-              <IconesDeCena
-                cenas={CENAS}
-                comConvidados={convidadosNoPalco.length > 0}
-                idDoPrograma={programa.sceneId || CENA_INICIAL.id}
-                idDoPreview={cena.id}
-                temTela={temTela}
-                aoVivo={aoVivo}
-                onEscolher={escolherCenaDaMesa}
+            recado={largo ? recado : null}
+            guias={<BotaoDasGuias ligadas={mostrarGuias} onAlternar={() => setMostrarGuias((v) => !v)} />}
+            barra={
+              <BarraDoPalco
+                cenas={
+                  <CenasDoPalco
+                    cenas={CENAS}
+                    comConvidados={convidadosNoPalco.length > 0}
+                    idDoPrograma={programa.sceneId || CENA_INICIAL.id}
+                    idDoPreview={cena.id}
+                    temTela={temTela}
+                    onEscolher={escolherCenaDaMesa}
+                  />
+                }
+                aparelhos={largo ? aparelhos : undefined}
               />
             }
             unico={monitorUnico}
             refDoPreview={previewRef}
           />
-          </div>
-            {/* A faixa da sala, sob o palco: gente, não cenas (só em telas largas) */}
-          <TrilhoDaSala
-            localStream={localStream}
-            nome={nome}
-            cameraDesligada={cameraDesligada || !leitura.camera}
-            mudo={mudo || !leitura.microfone}
-            pessoas={pessoasDaSala}
-            palco={palcoDosConvidados}
-            limiteDePessoas={limiteDePessoas}
-            onPalco={porNoPalco}
-            onConvidar={() => void convidar()}
-            onAbrirSala={() => abrirFerramenta('convidados')}
-          />
-          {/* A linha da situação, no pé da coluna (sistema v4): o que está, ou não, indo aos canais, com a saída */}
-          <div className="hidden h-9 compacto:h-7 shrink-0 items-center gap-4 border-t border-[var(--line)] px-4 text-xs text-[var(--ink-lo)] lg:flex">
-            <p className={`min-w-0 truncate ${sinalDoAr.alta ? 'text-[var(--ink-hi)]' : ''}`} title={fraseDoAr}>
-              <span aria-hidden="true" className={sinalDoAr.cor}>
-                {sinalDoAr.sinal}
-              </span>{' '}
-              {fraseDoAr} · <span className="font-mono tabular-nums">{resolucao.saida}</span>
-              {gravacao !== null && <> · gravando</>}
-            </p>
-            {queda && faseDoAr === 'parada' && (
-              <span className="ml-auto flex shrink-0 items-center gap-4">
-                <AcaoDeTexto tamanho="xs" sublinhada onClick={entrarDeNovo} className="min-h-8 compacto:min-h-6">
-                  Entrar de novo
-                </AcaoDeTexto>
-                <AcaoDeTexto tamanho="xs" onClick={dispensarQueda} className="min-h-8 compacto:min-h-6">
-                  Dispensar
-                </AcaoDeTexto>
-              </span>
-            )}
-          </div>
         </div>
 
-        <aside
-          aria-label="Chat e ferramentas"
-          className="relative order-2 border-t border-[var(--line)] bg-[var(--surface)] lg:min-h-0 lg:border-l lg:border-t-0"
-        >
-          <PainelDoEstudio
-            ativa={ferramenta}
-            onEscolher={abrirFerramenta}
-            onVerPreview={verPreview}
-            pessoasNaSala={pessoasDaSala.length}
-            rotuloVerPreview={monitorUnico ? 'Ver o programa' : 'Ver preview'}
-            botaoVerPreviewRef={botaoVerPreviewRef}
-            recolhido={colunas.painelRecolhido}
-            onRecolher={() => setColunas((c) => ({ ...c, painelRecolhido: !c.painelRecolhido }))}
-          >
-            {painel}
-          </PainelDoEstudio>
-          {!colunas.painelRecolhido && (
+        <aside aria-label="Ferramentas" className="relative min-w-0 max-lg:mt-3 lg:min-h-0">
+          <div className="lg:h-full lg:overflow-hidden lg:rounded-3xl lg:border lg:border-[var(--line)] lg:bg-[var(--surface)]">
+            <PainelDoEstudio
+              ativa={ferramentaAberta}
+              onEscolher={abrirFerramenta}
+              largo={largo}
+              recolhido={painelRecolhido}
+              onRecolher={() => setColunas((c) => ({ ...c, painelRecolhido: true }))}
+              onVerPrograma={verPreview}
+              rotuloVerPrograma={monitorUnico ? 'Ver o programa' : 'Ver o preview'}
+              botaoVerProgramaRef={botaoVerPreviewRef}
+              aparelhos={largo ? undefined : aparelhos}
+              faltaAlgo={pendencias.length > 0}
+              pessoasNaSala={pessoasDaSala.length}
+              alguemEspera={esperandoNoBastidor.length > 0}
+              aparelhosNoPe={aparelhosNoPe}
+            >
+              {painel}
+            </PainelDoEstudio>
+          </div>
+          {!painelRecolhido && (
             <DivisorDeColuna
               rotulo="Largura do painel de ferramentas"
               lado="esquerda"
@@ -1940,7 +2091,7 @@ export function Estudio({
               {...COLUNAS.painel}
               padrao={larguraAutomatica}
               onLargura={mudarOPainel}
-              className="hidden lg:block"
+              className="my-4 hidden lg:block"
             />
           )}
         </aside>

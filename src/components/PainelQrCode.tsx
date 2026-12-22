@@ -1,8 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { CantoDoPalco } from '../types';
 import { normalizarLink } from '../lib/graficos';
-import { useDestinoDoPalco } from '../context/ModoDaMesa';
-import { CampoDoPainel, DICA_DO_RASCUNHO, Deslizante, EstadoNoPalco, SecaoDoPainel, SeletorDeCanto, useCampoNoAr } from './PecasDoPainel';
+import { useDestinoDoPalco, useModoDireto } from '../context/ModoDaMesa';
+import { CampoDoPainel, CartaoDoPalco, DICA_DO_RASCUNHO, Deslizante, EstadoNoPalco, SecaoDoPainel, SeletorDeCanto, useCampoNoAr } from './PecasDoPainel';
 import { Switch } from './ui/Switch';
 
 /** O QR code que o estúdio está montando. Vai ao preview quando ligado e com um link válido. */
@@ -36,6 +36,7 @@ export function PainelQrCode({
   noPrograma: boolean;
 }) {
   const destino = useDestinoDoPalco();
+  const direto = useModoDireto();
   const mudar = (parcial: Partial<QrDoEstudio>) => onQr((atual) => ({ ...atual, ...parcial }));
   const link = normalizarLink(qr.link);
   // Os três textos vão ao ar com o QR: no modo direto, só no Enter ou ao sair do campo
@@ -50,19 +51,20 @@ export function PainelQrCode({
 
   return (
     <div className="pb-6">
-      <SecaoDoPainel
-        titulo="QR code"
-        estado={<EstadoNoPalco noPrograma={noPrograma} noPreview={qr.noPreview && !!link} />}
-        dica={link ? 'Gerado neste navegador: o link não passa por nenhum serviço.' : 'Gerado neste navegador: o link não passa por nenhum serviço. Para mostrar o QR code, escreva o link abaixo.'}
-        acao={
-          <Switch
-            rotulo={`Mostrar o QR code no ${destino}`}
-            checked={qr.noPreview && !!link}
-            disabled={!link}
-            onChange={(noPreview) => mudar({ noPreview })}
-          />
-        }
-      >
+      <div className="flex flex-col gap-3 px-3">
+        <CartaoDoPalco
+          titulo={qr.titulo.trim() || 'Oferta'}
+          detalhe={link ? `QR code${qr.preco.trim() ? ` · ${qr.preco.trim()}` : ''}` : 'Escreva o link para mostrar o QR code'}
+          estado={direto ? undefined : <EstadoNoPalco noPrograma={noPrograma} noPreview={qr.noPreview && !!link} />}
+          interruptor={
+            <Switch
+              rotulo={`Mostrar a oferta no ${destino}`}
+              checked={qr.noPreview && !!link}
+              disabled={!link}
+              onChange={(noPreview) => mudar({ noPreview })}
+            />
+          }
+        />
         <CampoDoPainel
           rotulo="Link"
           type="url"
@@ -87,9 +89,12 @@ export function PainelQrCode({
           {...propsDoPreco}
           dica={precoPendente ? DICA_DO_RASCUNHO : undefined}
         />
-      </SecaoDoPainel>
+        <p className="px-1 pb-4 text-pretty text-xs text-[var(--ink-lo)]">O QR code é gerado neste navegador: o link não passa por nenhum serviço.</p>
+      </div>
+      {/* A linha de cima é do par oferta e posição, e não da primeira seção */}
+      <div className="border-t border-[var(--line)]" />
 
-      <SecaoDoPainel titulo="Posição" dica="O QR code fica dentro da área segura, acima do ticker quando há um.">
+      <SecaoDoPainel titulo="Posição" dica="O QR code fica dentro da área segura, acima do letreiro quando há um.">
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs text-[var(--ink)]">Canto</span>
           <SeletorDeCanto rotulo="Canto do QR code" valor={qr.canto} onChange={(canto) => mudar({ canto })} />

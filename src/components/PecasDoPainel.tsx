@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { ArrowDownLeft, ArrowDownRight, ArrowUpLeft, ArrowUpRight, ChevronRight, CircleAlert, Plus } from 'lucide-react';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
+import { Menu, type ItemDeMenu } from './ui/Menu';
 import { Button } from './ui/Button';
 import { ErroDeCampo } from './ui/ErroDeCampo';
 import type { CantoDoPalco } from '../types';
@@ -43,6 +44,52 @@ export function SecaoDoPainel({
       {dica && <div className="mt-1 text-pretty text-xs text-[var(--ink-lo)]">{dica}</div>}
       {children && <div className="mt-3 space-y-3">{children}</div>}
     </section>
+  );
+}
+
+/**
+ * Algo que entra e sai do programa, numa linha: o nome, o que é, e o
+ * interruptor que o mostra (estúdio v5). O que se faz de vez em quando
+ * (editar, excluir) fica no "⋯"; antes eram um botão e dois links por item, e
+ * três banners já enchiam a coluna.
+ */
+export function CartaoDoPalco({
+  titulo,
+  detalhe,
+  estado,
+  interruptor,
+  acoes = [],
+  children,
+}: {
+  titulo: string;
+  detalhe?: ReactNode;
+  /** Onde ele está, ou o que há com ele: só o que o interruptor não diz. */
+  estado?: ReactNode;
+  interruptor?: ReactNode;
+  acoes?: ItemDeMenu[];
+  /** Os controles do item, embaixo da linha. */
+  children?: ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl border border-[var(--tecla)] bg-[var(--panel)]">
+      <div className="flex min-h-14 items-center gap-2 py-2 pl-3 pr-2.5">
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 break-words text-sm font-medium text-[var(--ink-hi)]">{titulo}</p>
+          {detalhe && <div className="truncate text-xs text-[var(--ink-lo)]">{detalhe}</div>}
+          {estado}
+        </div>
+        {acoes.length > 0 && (
+          <Menu
+            flutuante
+            rotulo={`Mais ações: ${titulo}`}
+            itens={acoes}
+            classeDoGatilho="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--tecla)] hover:text-[var(--ink-hi)] cursor-pointer max-lg:size-11"
+          />
+        )}
+        {interruptor}
+      </div>
+      {children && <div className="flex flex-col gap-3 border-t border-[var(--tecla)] p-3">{children}</div>}
+    </div>
   );
 }
 
@@ -316,8 +363,8 @@ export function SeletorDeCanto({
             aria-label={nome}
             title={nome}
             onClick={() => onChange(canto)}
-            className={`flex size-11 items-center justify-center rounded-xl transition-colors duration-150 cursor-pointer ${
-              marcado ? 'bg-[var(--raise)] text-[var(--ink-hi)] shadow-[var(--shadow-ctl)]' : 'text-[var(--ink-lo)] hover:text-[var(--ink-hi)]'
+            className={`flex size-11 items-center justify-center rounded-xl border transition-colors duration-150 cursor-pointer ${
+              marcado ? 'border-[var(--sel-line)] bg-[var(--sel)] text-[var(--ink-hi)]' : 'border-transparent text-[var(--ink-lo)] hover:text-[var(--ink-hi)]'
             }`}
           >
             <Icone size={16} aria-hidden="true" />
@@ -456,7 +503,7 @@ export function GradeDeImagens({
   );
   const opcao = (marcado: boolean) =>
     `relative flex aspect-square items-center justify-center overflow-hidden rounded-xl border bg-[var(--well)] transition-colors duration-150 cursor-pointer ${
-      marcado ? 'border-[var(--ink-hi)] ring-1 ring-[var(--ink-hi)]' : 'border-[var(--line)] hover:border-[var(--ink-lo)]'
+      marcado ? 'border-[var(--sel-line)] ring-1 ring-[var(--sel-line)]' : 'border-[var(--line)] hover:border-[var(--ink-lo)]'
     }`;
 
   // A do preview primeiro; a do programa só quando é outra

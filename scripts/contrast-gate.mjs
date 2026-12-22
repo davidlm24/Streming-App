@@ -146,6 +146,9 @@ const rgbaDe = (value, scope, depth = 0) => {
   const v = value.trim();
   const m = v.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[/,]\s*([\d.]+))?\s*\)$/);
   if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+  // Um tom cheio (o console v5 usa um hex no lugar do translúcido) cobre a superfície
+  const hex = v.match(/^#([0-9a-f]{6})$/i);
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1);
   const ref = v.match(/^var\(\s*(--[\w-]+)\s*\)$/);
   if (ref) return rgbaDe(scope[ref[1]] ?? primitives[ref[1]], scope, depth + 1);
   return null;

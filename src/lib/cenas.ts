@@ -30,12 +30,12 @@ export interface Cena {
 }
 
 export const CENAS: Cena[] = [
-  { id: 'cena-camera', nome: 'Câmera', curto: 'Câmera', layout: '1-cam', fontes: [FONTE_CAMERA] },
+  { id: 'cena-camera', nome: 'Só câmeras', curto: 'Só câmeras', layout: '1-cam', fontes: [FONTE_CAMERA] },
   { id: 'cena-tela-e-camera', nome: 'Tela com câmera', curto: 'Tela com câmera', layout: 'picture-in-picture', fontes: [FONTE_CAMERA, FONTE_TELA] },
   { id: 'cena-lado-a-lado', nome: 'Câmera e tela lado a lado', curto: 'Lado a lado', layout: 'screen-share', fontes: [FONTE_CAMERA, FONTE_TELA] },
   { id: 'cena-metades', nome: 'Câmera e tela iguais', curto: 'Iguais', layout: 'dual', fontes: [FONTE_CAMERA, FONTE_TELA] },
   { id: 'cena-camera-em-destaque', nome: 'Câmera grande e tela', curto: 'Câmera grande', layout: 'camera-em-destaque', fontes: [FONTE_CAMERA, FONTE_TELA] },
-  { id: 'cena-tela', nome: 'Tela', curto: 'Tela', layout: 'screen-share', fontes: [FONTE_TELA] },
+  { id: 'cena-tela', nome: 'Só a tela', curto: 'Só a tela', layout: 'screen-share', fontes: [FONTE_TELA] },
 ];
 
 export const CENA_INICIAL = CENAS[0];

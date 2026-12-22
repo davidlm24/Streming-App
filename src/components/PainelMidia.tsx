@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
-import { Film } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import type { ClipeNoPalco } from '../types';
 import type { SituacaoDoClipe } from '../lib/playerDoClipe';
 import { fraseDaFalhaDoEnvio, useMidiaDoEstudio, type ItemDeMidia } from '../context/MidiaDoEstudio';
 import { useDestinoDoPalco, useModoDireto } from '../context/ModoDaMesa';
 import { FORMATOS } from '../lib/midiaDaConta';
-import { EnviarArquivo, EstadoNoPalco, FalhaNoPainel, NotaDaMidia, SecaoDoPainel } from './PecasDoPainel';
+import { CartaoDoPalco, EnviarArquivo, EstadoNoPalco, FalhaNoPainel, NotaDaMidia } from './PecasDoPainel';
 import { Button } from './ui/Button';
-import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { ErroDeCampo } from './ui/ErroDeCampo';
+import { Switch } from './ui/Switch';
 import { useConfirm } from './ui/ConfirmDialog';
 
 /**
@@ -51,6 +50,8 @@ export function PainelMidia({
   telaNoPrograma,
   onTocarNoPrograma,
   onClipe,
+  pedido,
+  onPedir,
 }: {
   clipeNoPreview: ClipeNoPalco | null;
   /** O id do clipe que está no programa. */
@@ -62,6 +63,9 @@ export function PainelMidia({
   /** Toca o clipe do programa: do começo, se chegou ao fim. Vale na hora, como iniciar o cronômetro. */
   onTocarNoPrograma: () => void;
   onClipe: (clipe: ClipeNoPalco | null) => void;
+  /** O id do clipe pedido que ainda está chegando da conta: entra sozinho quando chegar. */
+  pedido: string | null;
+  onPedir: (id: string) => void;
 }) {
   const destino = useDestinoDoPalco();
   const direto = useModoDireto();
@@ -69,24 +73,13 @@ export function PainelMidia({
   const clipes = midia.itens.clipe;
   const falha = midia.falhaDoEnvio?.tipo === 'clipe' ? midia.falhaDoEnvio : null;
   const confirmar = useConfirm();
-  // O clipe pedido no preview que ainda está chegando da conta
-  const [pedido, setPedido] = useState<string | null>(null);
-
-  // Chegou: entra no preview. Não veio (ou saiu da lista): o pedido acaba, e a linha diz por quê
-  useEffect(() => {
-    if (!pedido) return;
-    const clipe = clipes.find((c) => c.id === pedido);
-    if (clipe?.url) onClipe({ id: clipe.id, nome: clipe.nome, url: clipe.url });
-    if (!clipe || clipe.url || clipe.chegada === 'falhou') setPedido(null);
-  }, [pedido, clipes, onClipe]);
 
   const porNoPreview = (clipe: ItemDeMidia) => {
     if (clipe.url) {
-      setPedido(null);
       onClipe({ id: clipe.id, nome: clipe.nome, url: clipe.url });
       return;
     }
-    setPedido(clipe.id);
+    onPedir(clipe.id);
     midia.baixar(clipe.id);
   };
 
@@ -102,84 +95,71 @@ export function PainelMidia({
   };
 
   return (
-    <div className="pb-6">
-      <SecaoDoPainel
-        titulo="Clipes de vídeo"
-        dica={`O clipe entra no lugar da tela e toca no programa ${direto ? 'na hora' : 'a partir do corte'}, com o som. Trocar de cena não o recomeça: numa cena sem tela, ele pausa e continua quando a tela volta.`}
-      >
-        {/* Enquanto a conta não responde, nada: dizer "nenhum" antes de saber seria mentira */}
-        {midia.leitura !== 'pronta' ? null : clipes.length === 0 ? (
-          <p className="text-sm text-[var(--ink-lo)]">Nenhum clipe ainda.</p>
-        ) : (
-          <ul className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-            {clipes.map((clipe) => {
-              const noPreview = clipeNoPreview?.id === clipe.id;
-              const noPrograma = clipeNoPrograma === clipe.id;
-              const situacao = noPrograma ? situacaoNoPrograma : null;
-              const chegada = chegadaDoClipe(clipe);
-              return (
-                <li key={clipe.id} className="py-3">
-                  <div className="flex items-start gap-3">
-                    <Film size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--ink-lo)]" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-[var(--ink-hi)]">{clipe.nome}</p>
-                      <EstadoNoPalco
-                        noPrograma={noPrograma}
-                        noPreview={noPreview}
-                        extra={situacao && PALAVRA_DA_SITUACAO[situacao] && <span className="text-[var(--ink-lo)]">{PALAVRA_DA_SITUACAO[situacao]}</span>}
-                      />
-                      {chegada && <p className="mt-0.5 text-xs tabular-nums text-[var(--ink-lo)]">{chegada}</p>}
-                      {situacao === 'bloqueado' && (
-                        <div className="mt-2">
-                          <FalhaNoPainel frase="O navegador não deixou o clipe tocar no programa." onTentarDeNovo={onTocarNoPrograma} />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  {/* As ações quebram de linha juntas, e o texto de cada uma não parte: na coluna estreita, "Tirar do preview" e "Tocar de novo" viravam duas linhas cada */}
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pl-7">
-                    {noPreview ? (
-                      <Button variant="ghost" size="sm" onClick={() => onClipe(null)} className="whitespace-nowrap">
-                        {`Tirar do ${destino}`}
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        // Enquanto procura a cópia ou baixa, espera; sem cópia, baixa e entra ao chegar
-                        disabled={clipe.chegada === 'abrindo' || clipe.chegada === 'na-fila' || clipe.chegada === 'baixando'}
-                        onClick={() => porNoPreview(clipe)}
-                        className="whitespace-nowrap"
-                      >
-                        {`Pôr no ${destino}`}
-                      </Button>
-                    )}
-                    <div className="flex items-center gap-4 whitespace-nowrap">
-                      {situacao === 'no fim' && (
-                        <AcaoDeTexto tamanho="xs" onClick={onTocarNoPrograma}>
-                          {telaNoPrograma ? 'Tocar de novo' : 'Voltar ao começo'}
-                        </AcaoDeTexto>
-                      )}
-                      <AcaoDeTexto tamanho="xs" onClick={() => excluir(clipe)}>
-                        Excluir
-                      </AcaoDeTexto>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+    <div className="flex flex-col gap-2 px-3 pb-4">
+      {/* Enquanto a conta não responde, nada: dizer "nenhum" antes de saber seria mentira */}
+      {midia.leitura === 'pronta' && clipes.length === 0 && (
+        <p className="px-1 text-pretty text-xs text-[var(--ink-lo)]">
+          Nenhum clipe ainda. Um clipe aparece no lugar da tela compartilhada e toca no programa {direto ? 'na hora' : 'a partir do corte'}, com o som.
+        </p>
+      )}
+      {midia.leitura === 'pronta' && clipes.length > 0 && (
+        <ul aria-label="Clipes de vídeo" className="flex flex-col gap-2">
+          {clipes.map((clipe) => {
+            const noPreview = clipeNoPreview?.id === clipe.id;
+            const noPrograma = clipeNoPrograma === clipe.id;
+            const situacao = noPrograma ? situacaoNoPrograma : null;
+            const chegada = chegadaDoClipe(clipe);
+            // Enquanto procura a cópia ou baixa, espera; sem cópia, baixa e entra ao chegar
+            const chegando = clipe.chegada === 'abrindo' || clipe.chegada === 'na-fila' || clipe.chegada === 'baixando';
+            return (
+              <li key={clipe.id}>
+                <CartaoDoPalco
+                  titulo={clipe.nome}
+                  detalhe={chegada ? <span className="tabular-nums">{chegada}</span> : undefined}
+                  estado={
+                    <EstadoNoPalco
+                      noPrograma={noPrograma}
+                      noPreview={noPreview}
+                      extra={situacao && PALAVRA_DA_SITUACAO[situacao] && <span className="text-[var(--ink-lo)]">{PALAVRA_DA_SITUACAO[situacao]}</span>}
+                    />
+                  }
+                  interruptor={
+                    <Switch
+                      rotulo={`Mostrar ${clipe.nome} no ${destino}`}
+                      checked={noPreview || pedido === clipe.id}
+                      ocupado={chegando}
+                      onChange={(liga) => (liga ? porNoPreview(clipe) : onClipe(null))}
+                    />
+                  }
+                  acoes={[{ rotulo: 'Excluir…', icone: <Trash2 size={14} />, perigo: true, onSelect: () => void excluir(clipe) }]}
+                >
+                  {situacao === 'no fim' ? (
+                    <Button variant="ghost" size="sm" onClick={onTocarNoPrograma} className="max-lg:min-h-11">
+                      {telaNoPrograma ? 'Tocar de novo' : 'Voltar ao começo'}
+                    </Button>
+                  ) : (
+                    situacao === 'bloqueado' && <FalhaNoPainel frase="O navegador não deixou o clipe tocar no programa." onTentarDeNovo={onTocarNoPrograma} />
+                  )}
+                </CartaoDoPalco>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-        <EnviarArquivo
-          rotulo="Enviar vídeo (MP4 ou WebM, até 50 MB)"
-          aceita={FORMATOS.clipe.join(',')}
-          progresso={midia.enviando.clipe}
-          onArquivo={(arquivo) => void midia.enviar('clipe', arquivo)}
-        />
-        {falha && <ErroDeCampo id="erro-do-envio-de-video">{fraseDaFalhaDoEnvio('clipe', falha.motivo)}</ErroDeCampo>}
+      <EnviarArquivo
+        rotulo="Enviar vídeo (MP4 ou WebM, até 50 MB)"
+        aceita={FORMATOS.clipe.join(',')}
+        progresso={midia.enviando.clipe}
+        onArquivo={(arquivo) => void midia.enviar('clipe', arquivo)}
+      />
+      {falha && <ErroDeCampo id="erro-do-envio-de-video">{fraseDaFalhaDoEnvio('clipe', falha.motivo)}</ErroDeCampo>}
+      <div className="px-1">
         <NotaDaMidia tipo="clipe" />
-      </SecaoDoPainel>
+      </div>
+      {clipes.length > 0 && (
+        <p className="px-1 text-pretty text-xs text-[var(--ink-lo)]">Numa cena sem tela, o clipe pausa, e continua quando a tela volta.</p>
+      )}
     </div>
   );
 }

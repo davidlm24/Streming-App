@@ -119,7 +119,7 @@ export function fraseDaFalha(aparelho: 'camera' | 'microfone' | 'os-dois', falha
     case 'ocupado':
       return `${O} ${plural ? 'estão' : 'está'} em uso por outro programa. Feche o programa e tente de novo.`;
     case 'parou':
-      return `${O} ${plural ? 'pararam' : 'parou'}: o aparelho foi desligado ou outro programa o tomou. Ligue de novo e tente, ou escolha outro na bandeja.`;
+      return `${O} ${plural ? 'pararam' : 'parou'}: o aparelho foi desligado ou outro programa o tomou. Ligue de novo e tente, ou escolha outro aparelho.`;
     case 'sem-suporte':
       return 'Este navegador não dá acesso a câmera e microfone. Abra o link no Chrome ou no Safari.';
     default:

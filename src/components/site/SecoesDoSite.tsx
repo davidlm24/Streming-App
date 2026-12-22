@@ -528,7 +528,7 @@ export function SecaoFerramentas() {
           </div>
         </Ferramenta>
 
-        <Ferramenta Icone={Type} titulo="Banners e terço inferior" legenda="Nome, chamada, ticker e logo, na cor da sua marca, dentro da área segura.">
+        <Ferramenta Icone={Type} titulo="Banners e terço inferior" legenda="Nome, chamada, letreiro e logo, na cor da sua marca, dentro da área segura.">
           <div className="relative h-16 overflow-hidden rounded-lg bg-[var(--color-n-0)]">
             <AnimatePresence initial={false}>
               {banner && (

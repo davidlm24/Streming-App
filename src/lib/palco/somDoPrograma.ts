@@ -4,7 +4,7 @@
  * junto do vídeo composto para a gravação e, depois, para a transmissão.
  *
  * O que cada fonte respeita:
- * - O microfone entra sempre: é a voz de quem opera. O mudo da bandeja
+ * - O microfone entra sempre: é a voz de quem opera. O mudo do estúdio
  *   desliga a trilha (`enabled = false`), e uma trilha muda produz silêncio
  *   no grafo — o mudo vale aqui sem código a mais.
  * - O clipe é tomado por `captureStream()` do próprio elemento, e NÃO por

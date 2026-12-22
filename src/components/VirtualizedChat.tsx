@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
 import { ArrowDown, Pin, PinOff, Search, Send, X } from 'lucide-react';
 import { Comment } from '../types';
 import { BotaoDeIcone } from './ui/BotaoDeIcone';
@@ -11,30 +11,19 @@ interface VirtualizedChatProps {
   pinnedComment: Comment | null;
   onPinComment: (id: string | null) => void;
   onPostComment: (text: string) => void;
-  /** Sem uso desde que o estúdio não entra mais no ar; sai com a limpeza da barra lateral. */
-  isLive?: boolean;
-  /** Sem uso: era o gerador de "+500 / +2.000 mensagens" de teste. */
-  onBatchAddComments?: (comments: Comment[]) => void;
   onClearComments?: () => void;
-  /** Primeiro nome de quem está logado, o autor das respostas. */
-  authorName?: string;
 }
 
 const ESTIMATED_ITEM_HEIGHT = 64; // altura média de uma linha, em px
 const OVERSCAN_COUNT = 5; // linhas desenhadas acima e abaixo da área visível
 
 /**
- * O chat do estúdio, numa lista virtualizada.
+ * A Conversa: hoje, as anotações de quem opera, numa lista virtualizada. Os
+ * comentários das plataformas ainda não chegam ao estúdio, e a tela diz para
+ * quem é o que se escreve aqui: só para você, fora o que for fixado no palco.
  *
- * Hoje ele mostra só o que é enviado do estúdio: os comentários das
- * plataformas ainda não chegam, e a tela diz isso. Saíram:
- * - o painel "Virtualização Ativa (60 FPS)", com "Uso de Memória: Leve";
- * - os botões "+500 / +2.000 Msgs", que injetavam mensagens falsas de
- *   YouTube, Facebook e Twitch;
- * - os filtros por plataforma, que não tinham o que filtrar;
- * - o ponto amarelo "Moderando com Gemini IA", que aparecia mesmo quando
- *   quem conferia era uma lista de palavras;
- * - o aviso "Suas respostas serão enviadas para as mídias sociais ativas".
+ * Chamava-se "Chat", com nome e contador de mensagens, e parecia uma conversa
+ * com o público que nunca respondia.
  */
 export function VirtualizedChat({
   comments,
@@ -42,10 +31,9 @@ export function VirtualizedChat({
   onPinComment,
   onPostComment,
   onClearComments,
-  authorName,
 }: VirtualizedChatProps) {
   const confirmar = useConfirm();
-  // "Ações do chat" some quando "Limpar o chat" esvazia a lista: a confirmação
+  // O menu some quando "Apagar as anotações" esvazia a lista: a confirmação
   // tira a própria ação de onde está o foco, que cairia no <body>. A busca é o
   // botão estável do cabeçalho, que não some com as ações.
   const refBuscar = useRef<HTMLButtonElement>(null);
@@ -60,13 +48,13 @@ export function VirtualizedChat({
   const [scrollTop, setScrollTop] = useState(0);
   const [containerHeight, setContainerHeight] = useState(400);
   const measuredHeightsRef = useRef<Map<string, number>>(new Map());
-  const [, setHeightUpdateTick] = useState(0);
+  const [alturasMedidas, setHeightUpdateTick] = useState(0);
   const prevCommentsLengthRef = useRef(comments.length);
 
   const filteredComments = useMemo(() => {
     if (!searchQuery.trim()) return comments;
     const q = searchQuery.toLowerCase();
-    return comments.filter((c) => c.authorName.toLowerCase().includes(q) || c.text.toLowerCase().includes(q));
+    return comments.filter((c) => c.text.toLowerCase().includes(q));
   }, [comments, searchQuery]);
 
   useEffect(() => {
@@ -118,7 +106,17 @@ export function VirtualizedChat({
     const items = [];
     for (let i = start; i <= end; i++) items.push({ comment: filteredComments[i] });
     return { totalHeight: currentTop, virtualItems: items, topOffset: positions[start]?.top || 0 };
-  }, [filteredComments, scrollTop, containerHeight]);
+  }, [filteredComments, scrollTop, containerHeight, alturasMedidas]);
+
+  // As anotações crescem de baixo: ao abrir, ao voltar de outra ferramenta ou
+  // de uma busca, e quando as alturas de verdade chegam, a lista fica na última.
+  // Chegar perto do fim rolando não puxa a lista: `isNearBottom` fica fora das dependências
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el || !isNearBottom) return;
+    el.scrollTop = el.scrollHeight;
+    setScrollTop(el.scrollTop);
+  }, [totalHeight, containerHeight]);
 
   const onScrollHandler = useCallback(() => {
     const el = containerRef.current;
@@ -178,23 +176,23 @@ export function VirtualizedChat({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pwstreamer-chat-${Date.now()}.json`;
+    a.download = `pwstreamer-anotacoes-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const acoes: ItemDeMenu[] = [];
   if (comments.length > 0) {
-    acoes.push({ rotulo: 'Exportar o chat (.json)', onSelect: handleExportChat });
+    acoes.push({ rotulo: 'Exportar as anotações (.json)', onSelect: handleExportChat });
     if (onClearComments) {
       acoes.push({
-        rotulo: 'Limpar o chat',
+        rotulo: 'Apagar as anotações…',
         perigo: true,
         onSelect: async () => {
           const ok = await confirmar({
-            title: 'Limpar o chat?',
-            description: 'As mensagens deste estúdio somem desta tela e do arquivo exportado.',
-            confirmLabel: 'Limpar o chat',
+            title: 'Apagar as anotações?',
+            description: 'Elas somem desta tela. O que estiver fixado no palco sai dele.',
+            confirmLabel: 'Apagar as anotações',
             destructive: true,
           });
           if (ok) onClearComments();
@@ -222,34 +220,36 @@ export function VirtualizedChat({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center gap-2 border-b border-[var(--line)] py-1 pl-4 pr-1">
-        <h2 className="text-sm font-medium text-[var(--ink-hi)]">Chat</h2>
-        <span className="text-xs text-[var(--ink-lo)]">
-          {comments.length === 1 ? '1 mensagem' : `${comments.length.toLocaleString('pt-BR')} mensagens`}
-        </span>
-        <div className="ml-auto flex items-center">
-          <BotaoDeIcone
-            ref={refBuscar}
-            rotulo={isSearchOpen ? 'Fechar a busca' : 'Buscar no chat'}
-            aria-expanded={isSearchOpen}
-            onClick={() => (isSearchOpen ? fecharBusca() : setIsSearchOpen(true))}
-            className="text-[var(--ink-lo)]"
-          >
-            {isSearchOpen ? <X size={16} aria-hidden="true" /> : <Search size={16} aria-hidden="true" />}
-          </BotaoDeIcone>
-          {acoes.length > 0 && <Menu rotulo="Ações do chat" itens={acoes} />}
-        </div>
+      <div className="flex min-h-10 shrink-0 items-center gap-1 pl-4 pr-3">
+        <p className="min-w-0 flex-1 text-pretty text-xs text-[var(--ink-lo)]">Só você vê estas anotações.</p>
+        <BotaoDeIcone
+          ref={refBuscar}
+          rotulo={isSearchOpen ? 'Fechar a busca' : 'Buscar nas anotações'}
+          aria-expanded={isSearchOpen}
+          onClick={() => (isSearchOpen ? fecharBusca() : setIsSearchOpen(true))}
+          tamanho="menor"
+          className="text-[var(--ink-lo)]"
+        >
+          {isSearchOpen ? <X size={16} aria-hidden="true" /> : <Search size={16} aria-hidden="true" />}
+        </BotaoDeIcone>
+        {acoes.length > 0 && (
+          <Menu
+            rotulo="Ações das anotações"
+            itens={acoes}
+            classeDoGatilho="inline-flex size-8 items-center justify-center rounded-xl text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--fill-2)] hover:text-[var(--ink-hi)] cursor-pointer max-lg:size-11"
+          />
+        )}
       </div>
 
       {isSearchOpen && (
-        <div className="shrink-0 border-b border-[var(--line)] px-4 py-3">
+        <div className="shrink-0 px-3 pb-3">
           <input
-            aria-label="Buscar no chat"
+            aria-label="Buscar nas anotações"
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && fecharBusca()}
-            placeholder="Nome ou mensagem"
+            placeholder="Buscar"
             className="h-11 w-full rounded-xl border px-3 text-sm"
             autoFocus
           />
@@ -258,14 +258,12 @@ export function VirtualizedChat({
 
       <div className="relative flex min-h-0 flex-1 flex-col">
         {filteredComments.length === 0 ? (
-          <div className="px-4 py-6">
-            <p className="text-sm text-[var(--ink-hi)]">{searchQuery ? 'Nenhuma mensagem com esse termo.' : 'Nenhuma mensagem ainda.'}</p>
-            {!searchQuery && (
-              <p className="mt-1 max-w-prose text-pretty text-xs text-[var(--ink-lo)]">
-                Os comentários do YouTube, do Facebook e dos outros canais ainda não chegam ao estúdio. Aqui ficam só as
-                mensagens que você escreve, e só você as vê.
-              </p>
-            )}
+          <div className="mt-auto px-4 pb-3">
+            <p className="text-pretty text-xs text-[var(--ink-lo)]">
+              {searchQuery
+                ? 'Nenhuma anotação com esse termo.'
+                : 'Escreva lembretes para a live. Para mostrar um ao público, fixe-o no palco. Os comentários do YouTube e dos outros canais ainda não chegam ao estúdio.'}
+            </p>
           </div>
         ) : (
           <div
@@ -274,32 +272,32 @@ export function VirtualizedChat({
             className="relative flex-1 overflow-y-auto"
             style={{ contain: 'strict' }}
           >
-            <div style={{ height: `${totalHeight}px`, width: '100%', position: 'relative' }}>
+            {/* As anotações crescem de baixo, junto do campo onde são escritas */}
+            <div style={{ height: `${totalHeight}px`, width: '100%', position: 'relative', marginTop: Math.max(0, containerHeight - totalHeight) }}>
               <div style={{ transform: `translateY(${topOffset}px)`, position: 'absolute', top: 0, left: 0, right: 0 }}>
                 {virtualItems.map(({ comment }) => {
                   const isPinned = pinnedComment?.id === comment.id;
                   return (
-                    <div
-                      key={comment.id}
-                      ref={(el) => setItemRef(comment.id, el)}
-                      className={`border-b border-[var(--line)] px-4 py-2.5 ${isPinned ? 'bg-[var(--raise)]' : ''}`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="min-w-0 truncate text-xs font-medium text-[var(--ink-hi)]">{comment.authorName}</span>
-                        {comment.timestamp && (
-                          <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--ink-lo)]">{comment.timestamp}</span>
-                        )}
-                        {isPinned && <span className="shrink-0 text-xs text-[var(--ink-hi)]">fixado</span>}
+                    <div key={comment.id} ref={(el) => setItemRef(comment.id, el)} className="px-3 pb-2">
+                      <div className={`flex items-start gap-1 rounded-2xl border py-2 pl-3 pr-1 ${isPinned ? 'border-[var(--sel-line)] bg-[var(--sel)]' : 'border-[var(--tecla)] bg-[var(--panel)]'}`}>
+                        <div className="min-w-0 flex-1">
+                          <p className="select-text break-words text-sm text-[var(--ink-hi)]">{comment.text}</p>
+                          <p className={`mt-0.5 text-xs ${isPinned ? 'text-[var(--ink)]' : 'text-[var(--ink-lo)]'}`}>
+                            {comment.timestamp && <span className="font-mono tabular-nums">{comment.timestamp}</span>}
+                            {isPinned && ' · fixada no palco'}
+                          </p>
+                        </div>
                         <BotaoDeIcone
-                          rotulo={isPinned ? `Desafixar a mensagem de ${comment.authorName}` : `Fixar no palco a mensagem de ${comment.authorName}`}
+                          rotulo={isPinned ? 'Tirar do palco' : 'Fixar no palco'}
+                          title={isPinned ? 'Tirar do palco' : 'Fixar no palco: o público vê'}
                           aria-pressed={isPinned}
                           onClick={() => onPinComment(isPinned ? null : comment.id)}
-                          className="-my-2 ml-auto size-9 text-[var(--ink-lo)]"
+                          tamanho="menor"
+                          className={isPinned ? '' : 'text-[var(--ink-lo)]'}
                         >
-                          {isPinned ? <PinOff size={14} aria-hidden="true" /> : <Pin size={14} aria-hidden="true" />}
+                          {isPinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}
                         </BotaoDeIcone>
                       </div>
-                      <p className="mt-0.5 select-text break-words text-sm text-[var(--ink)]">{comment.text}</p>
                     </div>
                   );
                 })}
@@ -321,28 +319,23 @@ export function VirtualizedChat({
         )}
       </div>
 
-      <form onSubmit={handleCommentSubmit} className="shrink-0 border-t border-[var(--line)] px-4 py-3">
-        <div className="flex gap-2">
-          <input
-            aria-label="Mensagem para o chat"
-            type="text"
-            value={typedComment}
-            onChange={(e) => setTypedComment(e.target.value)}
-            placeholder="Mensagem"
-            className="h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm"
-          />
-          <BotaoDeIcone
-            type="submit"
-            rotulo="Enviar a mensagem"
-            disabled={!typedComment.trim()}
-            className="bg-[var(--raise)] text-[var(--ink)] shadow-[var(--shadow-ctl)] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
-          >
-            <Send size={16} aria-hidden="true" />
-          </BotaoDeIcone>
-        </div>
-        <p className="mt-2 text-pretty text-xs text-[var(--ink-lo)]">
-          {authorName ? `Você escreve como ${authorName}. ` : ''}Só você vê estas mensagens; quem assiste só vê a que você fixar no palco.
-        </p>
+      <form onSubmit={handleCommentSubmit} className="flex shrink-0 gap-1.5 px-3 pb-3 pt-1">
+        <input
+          aria-label="Escreva uma anotação"
+          type="text"
+          value={typedComment}
+          onChange={(e) => setTypedComment(e.target.value)}
+          placeholder="Escreva para você"
+          className="h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm"
+        />
+        <BotaoDeIcone
+          type="submit"
+          rotulo="Guardar a anotação"
+          disabled={!typedComment.trim()}
+          className="bg-[var(--tecla)] hover:bg-[var(--tecla-2)] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Send size={16} aria-hidden="true" />
+        </BotaoDeIcone>
       </form>
     </div>
   );
