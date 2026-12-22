@@ -1,4 +1,5 @@
 import type { DestinoDaTransmissao, EstadoDoDestino, MensagemDoMotor, MensagemDoNavegador } from '../../server/protocoloDoMotor';
+import { FILA_MAXIMA_BYTES, VigiaDaSubida, type SituacaoDaSubida } from './filaDaSubida';
 import { ALTURA_DO_PALCO, LARGURA_DO_PALCO, QPS_DO_PALCO } from './medidas';
 
 /**
@@ -21,8 +22,6 @@ const TIPOS_SEM_SOM = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/
 const PEDACO_MS = 500;
 /** O motor pode estar desligado (o Fly.io para a máquina sem uso) e levar alguns segundos para subir. */
 const PRAZO_PARA_ABRIR_MS = 20_000;
-/** O que pode ficar à espera na conexão (uns 8 s de vídeo) antes de a subida ser dada como parada. */
-const FILA_MAXIMA_BYTES = 4 * 1024 * 1024;
 /** A taxa pedida ao navegador; o motor recodifica a 3000 kbit/s, então mais que isto só pesa na subida. */
 const TAXA_DE_VIDEO = 3_500_000;
 
@@ -34,6 +33,8 @@ export interface PedidoDeTransmissao {
   bilhete: string;
   destinos: DestinoDaTransmissao[];
   aoDestino: (id: string, estado: EstadoDoDestino, detalhe?: string) => void;
+  /** A subida deixou de dar conta do vídeo, ou voltou a dar. Só avisa quando muda. */
+  aoSubida: (situacao: SituacaoDaSubida) => void;
   /** O fim que não foi pedido por `parar()`: a conexão caiu ou o motor encerrou (`motivo`). */
   aoEncerrar: (motivo: string, duracaoS: number) => void;
 }
@@ -57,6 +58,7 @@ export function comecarTransmissao(pedido: PedidoDeTransmissao): Promise<Transmi
     let gravador: MediaRecorder | null = null;
     let aceita = false;
     let encerradaAPedido = false;
+    const vigia = new VigiaDaSubida();
     let resolverParada: ((confirmado: boolean) => void) | null = null;
 
     const prazo = window.setTimeout(() => {
@@ -134,6 +136,9 @@ export function comecarTransmissao(pedido: PedidoDeTransmissao): Promise<Transmi
           });
           gravador.ondataavailable = (e) => {
             if (e.data.size === 0 || ws.readyState !== WebSocket.OPEN) return;
+            const antes = vigia.situacao;
+            const agora = vigia.medir(ws.bufferedAmount, Date.now());
+            if (agora !== antes) pedido.aoSubida(agora);
             // Uma subida que não acompanha enche a fila sem erro nenhum: a live
             // atrasaria minutos e a memória cresceria até o fim. Melhor parar e dizer.
             if (ws.bufferedAmount > FILA_MAXIMA_BYTES) {

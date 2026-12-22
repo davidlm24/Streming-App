@@ -63,6 +63,9 @@ export function PainelPreparo({
   canaisProntos,
   impedimento,
   falhaAoEntrar = null,
+  queda = null,
+  onEntrarDeNovo,
+  subidaInstavel = false,
   noAr,
   onCanais,
   onRevisarCanais,
@@ -89,6 +92,11 @@ export function PainelPreparo({
   impedimento: string | null;
   /** Por que a última tentativa de entrar ao vivo não entrou, até a próxima. */
   falhaAoEntrar?: string | null;
+  /** A frase da live que caiu no ar, até entrar de novo ou dispensar. */
+  queda?: string | null;
+  onEntrarDeNovo: () => void;
+  /** No ar, com a internet sem dar conta de enviar o vídeo. */
+  subidaInstavel?: boolean;
   /** Há uma transmissão em curso. */
   noAr: boolean;
   /** O formulário de Canais: conectar ou consertar. */
@@ -173,7 +181,15 @@ export function PainelPreparo({
           />
           <Item
             titulo="Transmissão"
-            {...(noAr
+            {...(noAr && subidaInstavel
+              ? { situacao: 'atencao' as const, frase: 'Conexão instável: a live pode cair. A internet não está dando conta de enviar o vídeo; feche o que mais a estiver usando.' }
+              : queda && !noAr
+              ? {
+                  situacao: 'atencao' as const,
+                  frase: [queda, impedimento].filter(Boolean).join(' '),
+                  acao: impedimento ? undefined : { rotulo: 'Entrar de novo', onClick: onEntrarDeNovo },
+                }
+              : noAr
               ? { situacao: 'ok' as const, frase: 'No ar. "Encerrar transmissão", no alto, tira o programa dos canais.' }
               : impedimento
                 ? { situacao: 'atencao' as const, frase: `${impedimento} Até lá, o estúdio ensaia e grava neste computador.` }

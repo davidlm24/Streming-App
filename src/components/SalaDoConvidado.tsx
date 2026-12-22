@@ -316,9 +316,9 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
       </main>
 
       <footer className="flex shrink-0 items-center justify-center gap-2 border-t border-[var(--line)] bg-[var(--surface)] p-3">
+        {/* O nome diz o estado inteiro; um aria-pressed junto dizia "Microfone, não pressionado" com ele ligado */}
         <Button
           variant="ghost"
-          aria-pressed={temMicrofone ? mudo : undefined}
           aria-disabled={temMicrofone ? undefined : 'true'}
           title={temMicrofone ? undefined : 'Sem microfone: o navegador não liberou ou não há um neste aparelho'}
           onClick={temMicrofone ? alternarMudo : undefined}
@@ -326,10 +326,10 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
           className="min-h-11"
         >
           {temMicrofone ? (mudo ? 'Microfone mudo' : 'Microfone') : 'Sem microfone'}
+          {temMicrofone && !mudo && <span className="sr-only">, ligado</span>}
         </Button>
         <Button
           variant="ghost"
-          aria-pressed={temCamera ? semVideo : undefined}
           aria-disabled={temCamera ? undefined : 'true'}
           title={temCamera ? undefined : 'Sem câmera: o navegador não liberou ou não há uma neste aparelho'}
           onClick={temCamera ? alternarVideo : undefined}
@@ -337,6 +337,7 @@ export function SalaDoConvidado({ token, assinatura }: { token: string; assinatu
           className="min-h-11"
         >
           {temCamera ? (semVideo ? 'Câmera desligada' : 'Câmera') : 'Sem câmera'}
+          {temCamera && !semVideo && <span className="sr-only">, ligada</span>}
         </Button>
         {/* Sair da sala não é uma ação sobre o ar: o vermelho é só do ar */}
         <Button variant="ghost" onClick={sairDaSala} icon={<LogOut size={16} aria-hidden="true" />} className="min-h-11">

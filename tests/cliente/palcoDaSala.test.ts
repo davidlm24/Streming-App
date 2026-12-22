@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sanearPalco, type PalcoDaSala, type PessoaDaSala } from '../../src/lib/sala/malha.ts';
-import { avisoDeSaida, situacaoDoConvidado } from '../../src/lib/sala/palco.ts';
+import { avisoDeSaida, leituraDoLugar, lugarDoConvidado, situacaoDoConvidado } from '../../src/lib/sala/palco.ts';
 
 const pessoa = (parte: Partial<PessoaDaSala>): PessoaDaSala => ({
   id: 'x',
@@ -60,4 +60,16 @@ test('a saída de quem estava no programa diz o que o programa mostra agora', ()
   assert.match(avisoDeSaida({ ...base, direto: true, ficaramNoPalco: 1 })?.frase ?? '', /segue na Grade com quem ficou/);
   assert.match(avisoDeSaida({ ...base, direto: false, aoVivo: false })?.frase ?? '', /^Estava no programa\. O programa mostra "Saiu da sala" no lugar de Ana até o próximo corte\.$/);
   assert.match(avisoDeSaida({ ...base, estavaNoPrograma: false, direto: false })?.frase ?? '', /fora do programa/);
+});
+
+test('estar no palco não é estar no programa: o cartão diz quando a cena esconde o convidado', () => {
+  assert.equal(lugarDoConvidado('eu', [], []), 'conversa');
+  assert.equal(lugarDoConvidado('eu', ['eu'], ['eu']), 'no-programa');
+  assert.equal(lugarDoConvidado('eu', ['eu'], ['outro']), 'fora-do-programa');
+  // Mesa de corte: saiu do palco, mas o programa só muda no corte
+  assert.equal(lugarDoConvidado('eu', [], ['eu']), 'ate-o-corte');
+  const fora = leituraDoLugar('fora-do-programa', true);
+  assert.equal(fora.tom, 'aviso');
+  assert.match(fora.frase, /não aparece nem é ouvido.*cena Grade/);
+  assert.match(leituraDoLugar('fora-do-programa', false).frase, /corte/);
 });

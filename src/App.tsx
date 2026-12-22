@@ -5,6 +5,7 @@ import { AppHeader, situacaoDoPlano, type VisaoDoApp } from './components/AppHea
 import type { MudancaNoCanal, SituacaoDoCanal } from './components/CanaisPagina';
 import { rotuloDoHorario } from './lib/horario';
 import { AuthAndPricing } from './components/AuthAndPricing';
+import { ContaIndisponivel } from './components/ContaIndisponivel';
 import { PaginaNaoEncontrada, enderecoConhecido } from './components/PaginaNaoEncontrada';
 import { desligarEntradaAutomatica, entrarSozinho } from './lib/loginDeDesenvolvimento';
 
@@ -99,6 +100,9 @@ export default function App() {
   const [plansModalReason, setPlansModalReason] = useState<'live' | 'record' | 'upgrade' | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<'success' | 'cancelled' | null>(null);
 
+  // A sessão vale, mas o perfil não veio: a tela diz isso, em vez de mostrar o site como se não houvesse conta
+  const [perfilFalhou, setPerfilFalhou] = useState<{ tentarDeNovo: () => void; tentando: boolean; tentativas: number } | null>(null);
+
   // Quando a conta desta aba sai ou dá lugar a outra (sair da conta, a sessão
   // acabar, outra aba entrar com outra conta), a página recarrega: os canais
   // com as chaves, os webinars e o resto da conta moram na memória do app. Sem
@@ -106,8 +110,12 @@ export default function App() {
   // não tivesse canais salvos, eram gravados na conta dela.
   useEffect(() => {
     const unsubscribe = subscribeAuth(
-      (userProfile) => setUser(userProfile),
+      (userProfile) => {
+        setUser(userProfile);
+        setPerfilFalhou(null);
+      },
       () => window.location.replace('/'),
+      (tentarDeNovo) => setPerfilFalhou((antes) => ({ tentarDeNovo, tentando: false, tentativas: antes?.tentando ? antes.tentativas + 1 : antes?.tentativas ?? 0 })),
     );
     return () => unsubscribe();
   }, []);
@@ -331,65 +339,6 @@ export default function App() {
   // O banco já respondeu às configurações de transmissão desta conta (com ou
   // sem o documento). Só então o salvamento automático pode gravar.
   const [configuracoesDoBanco, setConfiguracoesDoBanco] = useState(false);
-
-  // A moderação sempre confere cada mensagem; o interruptor dela ficava numa aba que saiu
-  const isAiModerationEnabled = true;
-
-  // AI Moderation fetcher and logic
-  const moderateComment = async (text: string) => {
-    try {
-      const res = await apiFetch('/api/moderate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      });
-      if (!res.ok) throw new Error('Failed to moderate');
-      return await res.json();
-    } catch (err) {
-      console.error('Moderation error, using offline backup:', err);
-      const lowercaseText = text.toLowerCase();
-      const isSpam = lowercaseText.includes("compre") || lowercaseText.includes("www.") || lowercaseText.includes("seguidores") || lowercaseText.includes("promoc") || lowercaseText.includes("grátis") || lowercaseText.includes("ganhe") || lowercaseText.includes("bitcoin");
-      const isAbusive = lowercaseText.includes("merda") || lowercaseText.includes("idiota") || lowercaseText.includes("burro") || lowercaseText.includes("lixo") || lowercaseText.includes("tonto") || lowercaseText.includes("fdp") || lowercaseText.includes("imbecil") || lowercaseText.includes("bosta");
-      const isIrrelevant = lowercaseText.includes("lol") || lowercaseText.includes("jogar") || lowercaseText.includes("futebol") || lowercaseText.includes("free fire");
-      return {
-        isAbusive,
-        isIrrelevant: isSpam || isIrrelevant,
-        reason: isAbusive 
-          ? "Linguagem ofensiva (Regra local)" 
-          : isSpam 
-            ? "Propaganda/Spam (Regra local)" 
-            : isIrrelevant 
-              ? "Assunto fora do tema (Regra local)" 
-              : "Comentário limpo",
-        moderatedBy: "Local Rules"
-      };
-    }
-  };
-
-  const processNewComment = async (newComment: Comment) => {
-    // Add instantly but with isModerated = false (loading state)
-    setComments(prev => [...prev, { ...newComment, isModerated: false }]);
-
-    if (!isAiModerationEnabled) {
-      // If AI moderation is disabled, mark as moderated with no flags
-      setComments(prev => prev.map(c => c.id === newComment.id ? { ...c, isModerated: true } : c));
-      return;
-    }
-
-    const modResult = await moderateComment(newComment.text);
-    setComments(prev => prev.map(c => {
-      if (c.id === newComment.id) {
-        return {
-          ...c,
-          isModerated: true,
-          isAbusive: modResult.isAbusive,
-          isIrrelevant: modResult.isIrrelevant,
-          moderationReason: modResult.reason
-        };
-      }
-      return c;
-    }));
-  };
 
   // Destinations toggler
   // Ligar além do plano não liga: o canal fica como estava e o aviso diz por
@@ -618,11 +567,9 @@ export default function App() {
       platform: 'studio',
       timestamp
     };
-    processNewComment(newComment);
-  };
-
-  const handleApproveComment = (id: string) => {
-    setComments(prev => prev.map(c => c.id === id ? { ...c, isApprovedByUser: true } : c));
+    // Sem moderação: só quem opera escreve aqui, e a lista de palavras escondia
+    // de quem escreveu a própria mensagem ("grátis", um link)
+    setComments((prev) => [...prev, newComment]);
   };
 
   const handleClearComments = () => {
@@ -643,6 +590,20 @@ export default function App() {
 
   // Um endereço que o app não conhece diz isso, com ou sem conta, em vez de abrir o início calado
   if (!enderecoConhecido(window.location.pathname)) return <PaginaNaoEncontrada />;
+
+  if (!user && perfilFalhou) {
+    return (
+      <ContaIndisponivel
+        tentando={perfilFalhou.tentando}
+        tentativas={perfilFalhou.tentativas}
+        onTentarDeNovo={() => {
+          setPerfilFalhou({ ...perfilFalhou, tentando: true });
+          perfilFalhou.tentarDeNovo();
+        }}
+        onSair={handleLogout}
+      />
+    );
+  }
 
   if (!user) {
     return (
@@ -680,9 +641,7 @@ export default function App() {
             onSair={() => setCurrentView('dashboard')}
             comentarios={comments}
             onComentar={handlePostComment}
-            onAprovarComentario={handleApproveComment}
             onLimparChat={handleClearComments}
-            moderacaoLigada={isAiModerationEnabled}
             cor={streamColor}
             onCor={setStreamColor}
           />

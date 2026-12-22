@@ -1,5 +1,6 @@
 import { MicOff, UserPlus } from 'lucide-react';
 import type { PessoaDaSala } from '../lib/sala/malha';
+import { leituraDoLugar, lugarDoConvidado, type LeituraDoLugar } from '../lib/sala/palco';
 import { useModoDireto } from '../context/ModoDaMesa';
 import { AcaoDeTexto } from './ui/AcaoDeTexto';
 import { Button } from './ui/Button';
@@ -21,6 +22,8 @@ interface TrilhoDaSalaProps {
   mudo: boolean;
   pessoas: PessoaDaSala[];
   noPalco: string[];
+  /** Os convidados que o programa mostra agora: estar no palco não basta, só a Grade os mostra. */
+  noPrograma: string[];
   /** Pessoas no palco no máximo, contando quem opera (o plano manda). */
   limiteDePessoas: number;
   onPalco: (id: string, entra: boolean) => void;
@@ -55,16 +58,26 @@ function Miniatura({ stream, semVideo, inicial }: { stream: MediaStream | null; 
   );
 }
 
-/** O nome e a situação ao lado da miniatura: "● No palco" na tinta da marca, "○ Na conversa" apagado. */
-function Rotulo({ nome, mudo, noPalco }: { nome: string; mudo: boolean; noPalco: boolean }) {
+const TOM: Record<LeituraDoLugar['tom'], string> = {
+  acento: 'text-[var(--acento)]',
+  aviso: 'text-[var(--aviso)]',
+  quieto: 'text-[var(--ink-lo)]',
+};
+
+/**
+ * O nome e a situação ao lado da miniatura: "● No palco" na tinta da marca,
+ * "○ Na conversa" apagado e "▲ No palco, fora do programa" em âmbar, quando a
+ * cena esconde o convidado.
+ */
+function Rotulo({ nome, mudo, lugar }: { nome: string; mudo: boolean; lugar: Pick<LeituraDoLugar, 'sinal' | 'palavra' | 'tom'> }) {
   return (
     <span className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
       <span className="flex items-center gap-1 text-sm font-medium text-[var(--ink-hi)]">
         <span className="max-w-32 truncate">{nome}</span>
         {mudo && <MicOff size={12} aria-label="mudo" className="shrink-0 text-[var(--aviso)]" />}
       </span>
-      <span className={`text-xs ${noPalco ? 'text-[var(--acento)]' : 'text-[var(--ink-lo)]'}`}>
-        <span aria-hidden="true">{noPalco ? '●' : '○'}</span> {noPalco ? 'No palco' : 'Na conversa'}
+      <span className={`text-xs ${TOM[lugar.tom]}`}>
+        <span aria-hidden="true">{lugar.sinal}</span> {lugar.palavra}
       </span>
     </span>
   );
@@ -77,6 +90,7 @@ export function TrilhoDaSala({
   mudo,
   pessoas,
   noPalco,
+  noPrograma,
   limiteDePessoas,
   onPalco,
   onConvidar,
@@ -112,7 +126,7 @@ export function TrilhoDaSala({
           } ${semLugar ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
         >
           <Miniatura stream={p.camera} semVideo={!!p.semVideo} inicial={p.nome.charAt(0).toUpperCase()} />
-          <Rotulo nome={p.nome} mudo={!!p.mudo} noPalco={estaNoPalco} />
+          <Rotulo nome={p.nome} mudo={!!p.mudo} lugar={leituraDoLugar(lugarDoConvidado(p.id, noPalco, noPrograma), direto)} />
         </button>
       </li>
     );
@@ -128,7 +142,7 @@ export function TrilhoDaSala({
           {/* Quem opera abre o palco: a câmera dele está sempre nas cenas */}
           <li className={CARTAO}>
             <Miniatura stream={localStream} semVideo={cameraDesligada} inicial={nome.charAt(0).toUpperCase() || 'V'} />
-            <Rotulo nome="Você" mudo={mudo} noPalco />
+            <Rotulo nome="Você" mudo={mudo} lugar={{ sinal: '●', palavra: 'No palco', tom: 'acento' }} />
           </li>
           {noPalcoAgora.map(convidado)}
         </ul>

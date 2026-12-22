@@ -95,8 +95,8 @@ export function fraseDaCamera(camera: LeituraDaCaptura['camera']): string | null
 // microfone. Aqui, se o par falha, cada aparelho é pedido sozinho, e cada
 // falha guarda o motivo, para a frase dizer o conserto certo.
 
-/** Por que um aparelho não veio. */
-export type FalhaDoAparelho = 'negado' | 'ausente' | 'ocupado' | 'sem-suporte' | 'outro';
+/** Por que um aparelho não veio; `parou` é o que veio e parou no meio (desligado, ou tomado por outro programa). */
+export type FalhaDoAparelho = 'negado' | 'ausente' | 'ocupado' | 'sem-suporte' | 'parou' | 'outro';
 
 export function motivoDaFalha(erro: unknown): FalhaDoAparelho {
   const nome = erro instanceof Error || (typeof erro === 'object' && erro !== null && 'name' in erro) ? String((erro as { name: unknown }).name) : '';
@@ -118,6 +118,8 @@ export function fraseDaFalha(aparelho: 'camera' | 'microfone' | 'os-dois', falha
       return { camera: 'Nenhuma câmera encontrada neste aparelho.', microfone: 'Nenhum microfone encontrado neste aparelho.', 'os-dois': 'Nenhuma câmera nem microfone encontrados neste aparelho.' }[aparelho];
     case 'ocupado':
       return `${O} ${plural ? 'estão' : 'está'} em uso por outro programa. Feche o programa e tente de novo.`;
+    case 'parou':
+      return `${O} ${plural ? 'pararam' : 'parou'}: o aparelho foi desligado ou outro programa o tomou. Ligue de novo e tente, ou escolha outro na bandeja.`;
     case 'sem-suporte':
       return 'Este navegador não dá acesso a câmera e microfone. Abra o link no Chrome ou no Safari.';
     default:

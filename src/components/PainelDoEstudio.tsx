@@ -131,7 +131,7 @@ export function PainelDoEstudio({
     <div className="flex flex-col lg:h-full lg:min-h-0 lg:flex-row">
       <div
         {...abas.panel(grupoAtivo)}
-        className={`min-w-0 flex-1 lg:overflow-y-auto lg:border-r lg:border-[var(--line)] ${recolhido ? 'lg:hidden' : ''}`}
+        className={`min-w-0 flex-1 lg:overflow-y-auto lg:border-r lg:border-[var(--line)] ${recolhido ? 'lg:hidden' : 'lg:flex lg:flex-col'}`}
       >
         <div className="sticky top-16 z-10 bg-[var(--surface)] lg:top-0">
           <div className="border-b border-[var(--line)] px-4 py-1 lg:hidden">
@@ -166,7 +166,11 @@ export function PainelDoEstudio({
             </div>
           )}
         </div>
-        <div {...(grupo.ferramentas.length > 1 ? subabas.panel(ativa) : {})}>{children}</div>
+        {/* Cresce até o pé da coluna, mas nunca encolhe: o chat precisa de uma
+            altura para rolar por dentro, e as outras ferramentas rolam na coluna */}
+        <div {...(grupo.ferramentas.length > 1 ? subabas.panel(ativa) : {})} className="lg:flex lg:flex-1 lg:shrink-0 lg:flex-col">
+          {children}
+        </div>
       </div>
       {/* A tablist só tem abas: o botão de recolher fica ao lado dela, no mesmo trilho */}
       <div className="sticky top-0 z-20 order-first flex h-16 shrink-0 border-b border-[var(--line)] bg-[var(--surface)] p-1 lg:static lg:order-none lg:h-auto lg:w-24 lg:flex-col lg:self-stretch lg:overflow-y-auto lg:border-b-0 lg:p-1.5">

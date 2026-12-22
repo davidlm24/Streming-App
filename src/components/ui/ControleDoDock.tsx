@@ -59,7 +59,11 @@ export function ControleDoDock({
   detalhe?: string;
   icone: ReactNode;
   tom?: TomDoControle;
-  /** Para os controles de liga/desliga; omitido nas ações (Convidar). */
+  /**
+   * Para os controles de liga/desliga cuja palavra não muda (Tela, Guias);
+   * omitido nas ações (Convidar) e quando a palavra já diz o estado (Mudo):
+   * os dois juntos se desmentem no leitor de tela.
+   */
   pressionado?: boolean;
   onClick: () => void;
   title?: string;

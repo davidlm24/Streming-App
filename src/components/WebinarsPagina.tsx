@@ -88,7 +88,8 @@ export function WebinarsPagina({ webinars, situacao, onTentarDeNovo, onAgendar, 
         </section>
       ) : (
         // Sistema v4: a lista num cartão só (o foco da lista lê os filhos diretos do <ul>), com o título de cada grupo como uma linha dentro dele
-        <ul {...foco.lista} aria-label="Webinars" className="mt-8 overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] [&>li:not(:first-child)]:border-t [&>li:not(:first-child)]:border-[var(--line)]">
+        // Sem overflow-hidden: ele cortava o menu "⋯" da última linha. O tom do primeiro título arredonda sozinho
+        <ul {...foco.lista} aria-label="Webinars" className="mt-8 rounded-3xl border border-[var(--line)] bg-[var(--surface)] [&>li:first-child]:rounded-t-3xl [&>li:not(:first-child)]:border-t [&>li:not(:first-child)]:border-[var(--line)]">
           {grupos.flatMap(({ id, titulo, itens }) => [
             <li key={`titulo-${id}`} className="bg-[var(--fill)] px-4 py-2.5 sm:px-5">
               <h2 className="flex items-baseline gap-2 text-xs font-medium text-[var(--ink-lo)]">

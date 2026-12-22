@@ -46,11 +46,6 @@ export interface Comment {
   text: string;
   platform: 'facebook' | 'youtube' | 'twitch' | 'studio';
   timestamp: string;
-  isAbusive?: boolean;
-  isIrrelevant?: boolean;
-  isModerated?: boolean;
-  moderationReason?: string;
-  isApprovedByUser?: boolean;
 }
 
 export interface Participant {
