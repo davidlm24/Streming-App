@@ -491,18 +491,16 @@ export function StudioPreview({
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col">
       <div ref={lugarRef} className="flex min-h-0 w-full flex-1 items-center justify-start overflow-hidden">
-        {/* A mesa quadrada aposentou-se com a direção soft-modern: a moldura
-            volta ao raio do palco (radius-3xl + 2px, sistema v4) e o palco acompanha. As
-            marcas de canto do tally continuam retas — o sinal não mora no
-            raio. O raio fica fora da área segura: nenhum gráfico encosta nele. */}
+        {/* Cantos retos, como a live sai: com o raio do sistema, o canto de um
+            slide parecia cortado, e não estava. */}
         <div
           className="pw-frame pw-frame--pvw"
-          style={{ ['--pw-frame-radius' as string]: 'var(--radius-3xl)' }}
+          style={{ ['--pw-frame-radius' as string]: '0px' }}
         >
           <div
             ref={palcoRef}
             style={tamanho.largura > 0 ? { width: tamanho.largura, height: tamanho.altura } : undefined}
-            className={`palco relative flex items-center justify-center overflow-hidden rounded-[var(--radius-3xl)] bg-[var(--stage)] ${
+            className={`palco relative flex items-center justify-center overflow-hidden bg-[var(--stage)] ${
               estado.graficos.ticker ? 'palco--com-ticker' : ''
             }`}
           >

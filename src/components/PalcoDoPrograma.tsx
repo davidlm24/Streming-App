@@ -30,11 +30,11 @@ export function PalcoDoPrograma({ compositor, mostrarGuias }: { compositor: Comp
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col">
       <div ref={lugarRef} className="flex min-h-0 w-full flex-1 items-center justify-start overflow-hidden">
-        {/* A mesma moldura do preview (raio padrão); o canvas é cortado pelo
-            raio, que fica fora da área segura: nenhum gráfico encosta nele. */}
-        <div className="pw-frame pw-frame--pgm" style={{ ['--pw-frame-radius' as string]: 'var(--radius-3xl)' }}>
+        {/* A mesma moldura do preview, de cantos retos: a live sai com cantos
+            retos, e o monitor mostra a imagem inteira, como ela sai. */}
+        <div className="pw-frame pw-frame--pgm" style={{ ['--pw-frame-radius' as string]: '0px' }}>
           <div
-            className="relative overflow-hidden rounded-[var(--radius-3xl)] bg-[var(--stage)]"
+            className="relative overflow-hidden bg-[var(--stage)]"
             style={tamanho.largura > 0 ? { width: tamanho.largura, height: tamanho.altura } : undefined}
           >
             <div ref={moldura} className="absolute inset-0" />

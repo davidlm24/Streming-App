@@ -65,7 +65,7 @@ function TempoDeGravacao({ inicioEm, semSom, selo = false }: { inicioEm: number;
   if (selo) {
     return (
       <span
-        className={`pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line)] bg-[var(--raise)] px-1.5 font-mono text-xs leading-4 tabular-nums xl:hidden ${semSom ? 'text-[var(--aviso)]' : 'text-[var(--ink-hi)]'}`}
+        className={`pointer-events-none absolute -top-2 compacto:-top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line)] bg-[var(--raise)] px-1.5 font-mono text-xs leading-4 tabular-nums xl:hidden ${semSom ? 'text-[var(--aviso)]' : 'text-[var(--ink-hi)]'}`}
       >
         {semSom && <span aria-hidden="true">▲ </span>}
         {tempo}
@@ -74,7 +74,7 @@ function TempoDeGravacao({ inicioEm, semSom, selo = false }: { inicioEm: number;
     );
   }
   return (
-    <span className="mt-3.5 self-start whitespace-nowrap text-sm text-[var(--ink-hi)] max-xl:hidden">
+    <span className="mt-3.5 compacto:mt-1 self-start whitespace-nowrap text-sm text-[var(--ink-hi)] max-xl:hidden">
       <span className="font-mono tabular-nums">{tempo}</span>
       {semSom && <span className="text-xs text-[var(--aviso)]"> · sem&nbsp;som</span>}
     </span>
@@ -103,7 +103,7 @@ function useDispositivos(stream: MediaStream | null) {
 const podeCompartilharTela = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia;
 
 /** O divisor entre os grupos do dock (captura · saída · sala). */
-const Divisor = () => <span aria-hidden="true" className="mx-1 h-10 w-px self-center bg-[var(--fill-2)] max-sm:hidden" />;
+const Divisor = () => <span aria-hidden="true" className="mx-1 h-10 compacto:h-8 w-px self-center bg-[var(--fill-2)] max-sm:hidden" />;
 
 /**
  * O controle com a escolha do aparelho encostada à direita, quando há mais de
@@ -120,7 +120,7 @@ function ComMenu({ children, rotulo, itens, minimo = 2 }: { children: ReactNode;
           gatilho={<ChevronDown size={14} aria-hidden="true" />}
           lado="cima"
           alinhar="esquerda"
-          classeDoGatilho="-ml-2 mt-0.5 inline-flex h-12 w-6 items-center justify-center rounded-r-2xl text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--fill-2)] hover:text-[var(--ink-hi)] cursor-pointer"
+          classeDoGatilho="-ml-2 mt-0.5 inline-flex h-12 compacto:-ml-2.5 compacto:h-7 w-6 items-center justify-center rounded-r-2xl text-[var(--ink-lo)] transition-colors duration-150 hover:bg-[var(--fill-2)] hover:text-[var(--ink-hi)] cursor-pointer"
         />
       )}
     </div>
@@ -195,7 +195,7 @@ export function BandejaDoEstudio({
     <div
       role="group"
       aria-label="Captura e gravação"
-      className="flex max-w-full flex-wrap items-start justify-center gap-x-1 gap-y-3 rounded-[var(--radius-4xl)] border border-[var(--line)] bg-[var(--raise)] px-3 pb-2.5 pt-3 shadow-[var(--shadow-float)] xl:gap-x-2.5 xl:px-4 max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-0 max-sm:px-1.5"
+      className="flex max-w-full flex-wrap items-start justify-center gap-x-1 gap-y-3 rounded-[var(--radius-4xl)] border border-[var(--line)] bg-[var(--raise)] px-3 pb-2.5 pt-3 shadow-[var(--shadow-float)] compacto:gap-y-1.5 compacto:rounded-2xl compacto:bg-[var(--surface)] compacto:py-1.5 compacto:shadow-none xl:gap-x-2.5 xl:px-4 max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:gap-x-0 max-sm:px-1.5"
     >
       {microfoneIndisponivel ? (
         // Sem trilha, não há o que ligar: o controle diz que falta e leva ao
@@ -228,7 +228,7 @@ export function BandejaDoEstudio({
         </ComMenu>
       )}
       {/* O medidor fica para telas com chão: no celular não há largura para ele, e abaixo de 1280px ele encolhe */}
-      <span className="mt-4 hidden self-start sm:block">
+      <span className="mt-4 hidden self-start compacto:mt-1.5 sm:block">
         <MedidorDeAudio key={versaoDoAudio} stream={stream} mudo={mudo} />
       </span>
 

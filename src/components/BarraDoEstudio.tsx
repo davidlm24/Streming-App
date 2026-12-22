@@ -198,7 +198,7 @@ export function BarraDoEstudio({
       <p role="status" className="sr-only">
         {faseFalada}
       </p>
-      <header className="flex h-16 shrink-0 items-center gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-3 sm:px-4">
+      <header className="flex h-16 compacto:h-14 shrink-0 items-center gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-3 sm:px-4">
         <PularParaOConteudo />
         <button
           type="button"

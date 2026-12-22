@@ -34,7 +34,7 @@ interface TrilhoDaSalaProps {
 }
 
 /** O cartão de uma pessoa (sistema v4): a miniatura, o nome e onde ela está. */
-const CARTAO = 'flex h-14 items-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-1.5 pl-1.5 pr-3';
+const CARTAO = 'flex h-14 compacto:h-11 items-center gap-2.5 rounded-2xl compacto:rounded-xl border border-[var(--line)] bg-[var(--surface)] py-1.5 pl-1.5 pr-3 compacto:py-1 compacto:pl-1';
 
 function Miniatura({ stream, semVideo, inicial }: { stream: MediaStream | null; semVideo: boolean; inicial: string }) {
   return (
@@ -135,10 +135,14 @@ export function TrilhoDaSala({
   };
 
   return (
-    <aside aria-label="Pessoas na chamada" className="hidden shrink-0 items-center gap-3 border-t border-[var(--line)] pr-4 lg:flex">
+    <aside
+      aria-label="Pessoas na chamada"
+      // Numa janela baixa, sem ninguém na sala, a altura é da imagem: "Convidar" está no dock
+      className={`${pessoas.length === 0 ? 'compacto:hidden' : ''} hidden shrink-0 items-center gap-3 border-t border-[var(--line)] pr-4 lg:flex`}
+    >
       {/* Só as pessoas rolam: "Convidar" fica à vista com o palco cheio */}
-      <div className="flex min-w-0 flex-1 items-end gap-6 overflow-x-auto py-3 pl-4 pr-1">
-        <section aria-labelledby="sala-no-palco" className="flex shrink-0 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-1 items-end gap-6 overflow-x-auto py-3 compacto:py-1 pl-4 pr-1">
+        <section aria-labelledby="sala-no-palco" className="flex shrink-0 flex-col gap-1.5 compacto:flex-row compacto:items-center compacto:gap-3">
           <h2 id="sala-no-palco" className="text-xs font-medium text-[var(--ink-lo)]">
             No palco
           </h2>
@@ -153,12 +157,12 @@ export function TrilhoDaSala({
         </section>
 
         {(noBastidor.length > 0 || pessoas.length === 0) && (
-          <section aria-labelledby="sala-bastidor" className="flex min-w-0 shrink-0 flex-col gap-1.5">
+          <section aria-labelledby="sala-bastidor" className="flex min-w-0 shrink-0 flex-col gap-1.5 compacto:flex-row compacto:items-center compacto:gap-3">
             <h2 id="sala-bastidor" className="text-xs font-medium text-[var(--ink-lo)]">
               Bastidor
             </h2>
             {noBastidor.length === 0 ? (
-              <p className="flex h-14 max-w-56 items-center text-pretty text-xs text-[var(--ink-lo)]">Convide alguém: quem abrir o link entra aqui.</p>
+              <p className="flex h-14 compacto:h-11 max-w-56 items-center text-pretty text-xs text-[var(--ink-lo)]">Convide alguém: quem abrir o link entra aqui.</p>
             ) : (
               <ul className="flex gap-2">{noBastidor.map(convidado)}</ul>
             )}

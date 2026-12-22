@@ -40,7 +40,9 @@ const PONTO: Record<TomDoControle, string> = {
 /**
  * Um controle do dock do estúdio: o ícone num ladrilho arredondado e a
  * palavra embaixo, sempre visível. O nome acessível é a palavra visível,
- * mais o `detalhe` só para o leitor de tela quando a palavra não basta.
+ * mais o `detalhe` só para o leitor de tela quando a palavra não basta. Numa
+ * janela baixa (`compacto:`) o ladrilho achata e o ponto sai: a cor do
+ * ladrilho, o ícone e a palavra já dizem o estado.
  */
 export function ControleDoDock({
   rotulo,
@@ -77,13 +79,13 @@ export function ControleDoDock({
       aria-pressed={pressionado}
       title={title}
       onClick={onClick}
-      className={`group flex w-16 shrink-0 flex-col items-center gap-2.5 rounded-2xl pt-0.5 text-xs font-medium outline-offset-2 cursor-pointer ${className}`}
+      className={`group flex w-16 shrink-0 flex-col items-center gap-2.5 rounded-2xl pt-0.5 compacto:gap-0.5 compacto:rounded-xl text-xs font-medium outline-offset-2 cursor-pointer ${className}`}
     >
       <span
-        className={`relative flex h-12 w-12 items-center justify-center rounded-2xl transition-colors duration-150 ${LADRILHO[tom]} ${ladrilhoClassName}`}
+        className={`relative flex h-12 w-12 items-center justify-center rounded-2xl compacto:h-7 compacto:w-11 compacto:rounded-lg transition-colors duration-150 ${LADRILHO[tom]} ${ladrilhoClassName}`}
       >
         {icone}
-        <span aria-hidden="true" className={`absolute -bottom-2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full ${PONTO[tom]}`} />
+        <span aria-hidden="true" className={`compacto:hidden absolute -bottom-2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full ${PONTO[tom]}`} />
       </span>
       <span className={`max-w-full truncate leading-4 transition-colors duration-150 ${PALAVRA[tom]}`}>
         {rotulo}
