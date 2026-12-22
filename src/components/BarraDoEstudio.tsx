@@ -38,6 +38,8 @@ interface BarraDoEstudioProps {
   transmissao: TransmissaoNaBarra;
   /** Por que não dá para entrar ao vivo agora, ou null quando dá. */
   impedimento: string | null;
+  /** Presente só quando o impedimento é a falta de um plano: o aviso leva a eles. */
+  onVerPlanos?: () => void;
   /** "A transmissão caiu às 14:32", até entrar de novo ou dispensar; null sem queda. */
   queda: string | null;
   onDispensarQueda: () => void;
@@ -122,6 +124,7 @@ export function BarraDoEstudio({
   onCanais,
   transmissao,
   impedimento,
+  onVerPlanos,
   queda,
   onDispensarQueda,
   onEntrarAoVivo,
@@ -261,7 +264,7 @@ export function BarraDoEstudio({
                 aria-disabled={impedimento ? 'true' : undefined}
                 aria-describedby={impedimento ? idDoMotivo : undefined}
                 icon={<Radio size={16} aria-hidden="true" />}
-                onClick={() => (impedimento ? toast.info('Ainda não dá para entrar ao vivo', impedimento) : onEntrarAoVivo())}
+                onClick={() => (impedimento ? toast.info('Ainda não dá para entrar ao vivo', impedimento, onVerPlanos && { label: 'Ver planos', onClick: onVerPlanos }) : onEntrarAoVivo())}
                 className={`hidden sm:inline-flex ${impedimento ? '' : 'efeito-brilho'}`}
               >
                 Entrar ao vivo

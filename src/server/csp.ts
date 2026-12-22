@@ -89,9 +89,8 @@ export function politicaDeSeguranca({
     // é esta linha que impede um SVG ou um `innerHTML` de ler a sessão.
     'script-src': ["'self'"],
 
-    // O CSS do app é um arquivo da própria origem, e a Poppins vem da folha do
-    // Google Fonts que o `src/index.css` importa (um `@import` conta como
-    // folha de estilo, não como conexão).
+    // O CSS do app é um arquivo da própria origem, e as fontes vêm da folha do
+    // Google Fonts que o `index.html` liga.
     'style-src': [
       "'self'",
       'https://fonts.googleapis.com',

@@ -85,6 +85,25 @@ interface AuthAndPricingProps {
  * PIX com chave de mentira. Os planos agora são a lista do app, e a
  * assinatura é dita como "em breve", como dentro do app.
  */
+/** De que tela a pessoa saiu para o Google. O navegador vai embora e volta numa página nova. */
+const TELA_DO_GOOGLE = 'pwstream_tela_do_google';
+const guardarTela = (tela: VisaoPublica) => {
+  try {
+    sessionStorage.setItem(TELA_DO_GOOGLE, tela);
+  } catch {
+    /* sem o armazenamento, a volta cai na tela de entrar */
+  }
+};
+const tirarTela = (): VisaoPublica | null => {
+  try {
+    const tela = sessionStorage.getItem(TELA_DO_GOOGLE);
+    sessionStorage.removeItem(TELA_DO_GOOGLE);
+    return tela === 'login' || tela === 'register' ? tela : null;
+  } catch {
+    return null;
+  }
+};
+
 export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthAndPricingProps) {
   const [view, setView] = useState<VisaoPublica>(initialView);
 
@@ -133,24 +152,41 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
     if (entrandoComGoogle) return;
     setAuthError('');
     setEntrandoComGoogle(true);
+    guardarTela(view);
     try {
       await loginWithGoogle();
     } catch (err) {
       console.error('Google Sign-In Error:', err);
       setAuthError(fraseDaFalha(err));
       setEntrandoComGoogle(false);
+      tirarTela();
     }
   };
 
   // De volta do Google sem sessão (a pessoa cancelou, ou o login foi recusado):
-  // a tela de entrar diz, e o endereço perde os parâmetros do erro
+  // a tela de onde ela saiu diz, e o endereço perde os parâmetros do erro. Quem
+  // volta pelo botão do navegador não traz erro: só volta para a mesma tela
   useEffect(() => {
     const busca = new URLSearchParams(window.location.search);
     const fragmento = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    if (!busca.has('error') && !fragmento.has('error')) return;
-    setView('login');
+    if (!busca.has('error') && !fragmento.has('error')) {
+      const [navegacao] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+      const tela = navegacao?.type === 'back_forward' ? tirarTela() : null;
+      if (tela) setView(tela);
+      return;
+    }
+    setView(tirarTela() ?? 'login');
     setAuthError('Não deu para entrar com o Google. Tente de novo.');
     window.history.replaceState({}, document.title, window.location.pathname);
+  }, []);
+
+  // O navegador pode devolver a página como ela estava, com o botão em espera
+  useEffect(() => {
+    const aoVoltar = (e: PageTransitionEvent) => {
+      if (e.persisted) setEntrandoComGoogle(false);
+    };
+    window.addEventListener('pageshow', aoVoltar);
+    return () => window.removeEventListener('pageshow', aoVoltar);
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -293,6 +329,17 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
               >
                 Entrar com Google
               </Button>
+              <p className="mt-3 text-pretty text-xs text-[var(--ink-lo)]">
+                Se essa conta Google ainda não tem cadastro, uma conta nova é criada, e você aceita os{' '}
+                <AcaoDeTexto tamanho="xs" sublinhada onClick={() => abrirDocumento('terms')}>
+                  Termos de uso
+                </AcaoDeTexto>{' '}
+                e a{' '}
+                <AcaoDeTexto tamanho="xs" sublinhada onClick={() => abrirDocumento('privacy')}>
+                  Política de privacidade
+                </AcaoDeTexto>
+                .
+              </p>
 
               {entradaAutomaticaDesligada() && (
                 <p className="mt-6 text-xs text-[var(--ink-lo)]">
@@ -362,6 +409,7 @@ export function AuthAndPricing({ onAuthSuccess, initialView = 'landing' }: AuthA
             <p className="mt-2 text-pretty text-sm text-[var(--ink-lo)]">
               30&nbsp;dias grátis, sem cartão. No teste, a live vai para até {limiteDeCanaisLigados('Free Trial')}&nbsp;canais ao mesmo tempo.
             </p>
+            <p className="mt-2 text-pretty text-sm text-[var(--ink-lo)] md:hidden">Para entrar ao vivo, você vai precisar de um computador.</p>
 
             <div className={classeDoCartao}>
               {avisos}

@@ -1,6 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { CalendarClock, Check, CircleAlert, FileText, Film, LoaderCircle, Mic, Pause, Play, Radio, ScrollText, Square, SwitchCamera, Type } from 'lucide-react';
+import { EMAIL_DE_CONTATO } from '../../lib/contato';
+import { PLANS } from '../../lib/plans';
 import { Button } from '../ui/Button';
 import { PlataformaIcone } from '../ui/PlataformaIcone';
 import { Segmentado } from '../ui/Segmentado';
@@ -100,7 +102,7 @@ export function SecaoCanais() {
               </li>
               <li className="flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-[var(--line-ctl)] px-3 text-sm text-[var(--ink-lo)]">
                 <PlataformaIcone plataforma="custom" />
-                <span className="min-w-0 flex-1 truncate">Twitch, LinkedIn, Kick ou outro servidor RTMP</span>
+                <span className="min-w-0 flex-1 truncate">Twitch, LinkedIn, Kick e outros</span>
                 <span>servidor e chave</span>
               </li>
             </ul>
@@ -138,17 +140,17 @@ export function SecaoCanais() {
 type CloseUp = 'cenas' | 'convidados' | 'corte';
 
 const CLOSE_UPS: { id: CloseUp; rotulo: string; frase: string }[] = [
-  { id: 'cenas', rotulo: 'Cenas', frase: 'Câmera, slide e você, slide e pessoas, lado a lado: um toque troca o que o público vê.' },
+  { id: 'cenas', rotulo: 'Cenas', frase: 'Só a câmera, o slide ao lado ou a câmera maior que ele: um toque troca o que o público vê, e quem está no palco segue aparecendo.' },
   { id: 'convidados', rotulo: 'Convidados', frase: 'Quem entra pelo link espera nos bastidores. Você escolhe quem aparece, e a pessoa vê na tela dela quando está no ar.' },
   { id: 'corte', rotulo: 'Corte e fusão', frase: 'Com a mesa de corte, você monta a próxima cena no preview e leva ao programa num corte seco ou numa fusão.' },
 ];
 
 function CloseUpCenas() {
-  const [cena, setCena] = useState<CenaDaDemo>('slide');
+  const [cena, setCena] = useState<CenaDaDemo>('lado');
   return (
     <div className="flex flex-col gap-3">
       <PalcoDeDemonstracao cena={cena} convidadoNoPalco ofertaNoPrograma={false} descricao={`Demonstração da cena ${CENAS_DA_DEMO.find((c) => c.valor === cena)!.rotulo}.`} />
-      {/* No celular as quatro cenas não cabem numa linha: a fileira rola de lado, sem alargar a página */}
+      {/* Num celular estreito as cenas podem não caber numa linha: a fileira rola de lado, sem alargar a página */}
       <div className="max-w-full overflow-x-auto">
             <div className="w-max">
         <Segmentado<CenaDaDemo> rotulo="Cenas" opcoes={CENAS_DA_DEMO} valor={cena} onChange={setCena} />
@@ -186,8 +188,8 @@ function CloseUpConvidados() {
 }
 
 function CloseUpCorte() {
-  const [preview, setPreview] = useState<CenaDaDemo>('lado');
-  const [programa, setPrograma] = useState<CenaDaDemo>('slide');
+  const [preview, setPreview] = useState<CenaDaDemo>('grande');
+  const [programa, setPrograma] = useState<CenaDaDemo>('lado');
   const [fusao, setFusao] = useState(false);
   const levar = (comFusao: boolean) => {
     setFusao(comFusao);
@@ -240,7 +242,7 @@ export function SecaoEstudio() {
   return (
     <section id="estudio" aria-labelledby="estudio-titulo" className="scroll-mt-20">
       <CabecaDaSecao id="estudio-titulo" rotulo="Estúdio" titulo="A mesa inteira no navegador.">
-        <p>Câmera, tela, slides, convidados e gráficos num console só. As ferramentas ficam em cinco grupos, e o palco fica com a maior parte da tela.</p>
+        <p>Câmera, tela, slides, convidados e gráficos num console só. As ferramentas ficam em cinco grupos, ao lado do programa.</p>
       </CabecaDaSecao>
       <Moldura className="mt-8">
         <div className="grid lg:grid-cols-[18rem_1fr]">
@@ -303,7 +305,7 @@ export function SecaoWebinars() {
   return (
     <section id="webinars" aria-labelledby="webinars-titulo" className="scroll-mt-20">
       <CabecaDaSecao id="webinars-titulo" rotulo="Webinars" titulo="Agende, prepare, apresente.">
-        <p>O agendamento guarda a data, os canais planejados e o roteiro. Nada vai ao ar sozinho: é você quem entra ao vivo, no estúdio, depois de conferir quem recebe.</p>
+        <p>O agendamento guarda a data e os canais planejados. O roteiro você escreve depois, no teleprompter do estúdio. Nada vai ao ar sozinho: é você quem entra ao vivo, no estúdio, depois de conferir quem recebe.</p>
       </CabecaDaSecao>
       <Moldura className="mt-8">
         <div {...abas.tablist} aria-label="Passos de um webinar" className="flex gap-6 overflow-x-auto border-b border-[var(--line)] px-5 sm:px-6">
@@ -344,7 +346,7 @@ export function SecaoWebinars() {
             <m.div key={passo} {...ENTRA} className="min-w-0">
               {passo === 'agendar' && (
                 <div className="flex flex-col gap-3 text-sm">
-                  <p className="text-pretty text-[var(--ink-hi)]">Título, data e hora, os canais que você pretende usar e o roteiro do teleprompter.</p>
+                  <p className="text-pretty text-[var(--ink-hi)]">Título, data e hora, e os canais que você pretende usar.</p>
                   <p className="text-pretty text-[var(--ink-lo)]">O plano fica salvo na conta. Na hora, quem recebe de fato são os canais ligados e prontos.</p>
                   <Button size="sm" onClick={() => setPasso('preparar')} className="self-start">
                     Próximo: preparar
@@ -408,7 +410,7 @@ export function SecaoOfertas() {
       <Moldura className="mt-8">
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_20rem]">
           <PalcoDeDemonstracao
-            cena="slide"
+            cena="lado"
             convidadoNoPalco={false}
             ofertaNoPrograma
             oferta={oferta}
@@ -479,7 +481,7 @@ export function SecaoFerramentas() {
   return (
     <section id="ferramentas" aria-labelledby="ferramentas-titulo" className="scroll-mt-20">
       <CabecaDaSecao id="ferramentas-titulo" rotulo="Ferramentas" titulo="Tudo o que a aula pede, à mão.">
-        <p>Cada quadro abaixo é um pedaço do estúdio com dados de exemplo. Os arquivos que você abre e a gravação ficam no seu computador.</p>
+        <p>Cada quadro abaixo é um pedaço do estúdio com dados de exemplo. O PDF e a gravação ficam no seu computador; os clipes, os logos e os fundos ficam guardados na sua conta.</p>
       </CabecaDaSecao>
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Ferramenta Icone={FileText} titulo="Slides em PDF" legenda="Abra o PDF no estúdio e passe as páginas no programa. O arquivo não sai do seu computador.">
@@ -552,7 +554,7 @@ export function SecaoFerramentas() {
           <div className="relative h-16 overflow-hidden rounded-lg bg-gradient-to-br from-[var(--color-n-28)] to-[var(--color-n-10)]">
             <m.svg
               viewBox="0 0 100 56"
-              preserveAspectRatio="xMidYMax slice"
+              preserveAspectRatio="xMidYMax meet"
               aria-hidden="true"
               className="absolute inset-0 h-full w-full"
               animate={{ scaleX: espelho ? -1 : 1 }}
@@ -603,6 +605,8 @@ export function SecaoFerramentas() {
 
 /* ── 9 · Perguntas ──────────────────────────────────────────────────────── */
 
+const PLANO_DO_RTMP_PROPRIO = PLANS.find((plano) => plano.rtmpProprio)?.name ?? 'Standard';
+
 const PERGUNTAS: { p: string; r: string }[] = [
   {
     p: 'Preciso instalar alguma coisa?',
@@ -614,7 +618,15 @@ const PERGUNTAS: { p: string; r: string }[] = [
   },
   {
     p: 'Para quais plataformas eu transmito?',
-    r: 'Para qualquer uma que receba RTMP, como YouTube, Facebook, Twitch, LinkedIn e Kick: você cola o servidor e a chave que ela mostra. O número de canais ao mesmo tempo depende do plano.',
+    r: `Para YouTube, Facebook, Twitch, LinkedIn, Kick e outras: você cola o servidor e a chave que a plataforma mostra. Um servidor RTMP próprio entra a partir do plano ${PLANO_DO_RTMP_PROPRIO}. O número de canais ao mesmo tempo depende do plano.`,
+  },
+  {
+    p: 'Onde o público assiste?',
+    r: 'Nos canais que você conecta, como o YouTube e o Facebook. O PwStreamer não tem uma página para assistir nem para se inscrever: divulgue o link da live no canal.',
+  },
+  {
+    p: 'Dá para apresentar pelo celular?',
+    r: 'Para entrar ao vivo, use um computador. Pelo celular, você cuida da agenda, dos canais e da conta.',
   },
   {
     p: 'Onde fica a gravação?',
@@ -623,6 +635,10 @@ const PERGUNTAS: { p: string; r: string }[] = [
   {
     p: 'Como funciona o teste grátis?',
     r: 'São 30 dias com o estúdio inteiro, sem cartão. A assinatura abre em breve, por aqui mesmo; hoje nenhuma cobrança é feita.',
+  },
+  {
+    p: 'E quando os 30 dias acabam?',
+    r: `O estúdio continua abrindo para montar cenas e gravar no seu computador, mas entrar ao vivo pede um plano. Nada é cobrado sozinho. Enquanto a assinatura não abre, escreva para ${EMAIL_DE_CONTATO}.`,
   },
   {
     p: 'O PwStreamer vende pela oferta do QR code?',

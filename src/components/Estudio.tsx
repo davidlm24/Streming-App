@@ -118,6 +118,8 @@ interface EstudioProps {
   limiteDePessoas: number;
   /** A conta está sem plano ativo: o servidor recusa a live, e o estúdio diz isso antes de confirmar. */
   contaSemPlano: boolean;
+  /** Abre os planos por cima do palco, quando é a falta de um que impede a live. */
+  onVerPlanos: () => void;
   /**
    * O webinar pelo qual se entrou no estúdio, quando houver. O roteiro é dele,
    * e `channels` (os nomes das plataformas planejadas) é o que a confirmação de
@@ -157,6 +159,7 @@ export function Estudio({
   usuario,
   limiteDePessoas,
   contaSemPlano,
+  onVerPlanos,
   webinar,
   canais,
   onCanais,
@@ -990,6 +993,8 @@ export function Estudio({
     canaisProntos: canaisProntos.length,
     algumLigado: canais.some((d) => d.selected),
   });
+  // Só quando o impedimento é o plano (a ordem é a de impedimentoDoAr): os outros se resolvem em Canais
+  const verPlanos = contaSemPlano && transmissaoDisponivel !== false ? onVerPlanos : undefined;
   const canaisNoAr = transmissao?.canais.filter((c) => c.estado === 'no-ar').length ?? 0;
   const canaisQueDesistiram = transmissao?.canais.filter((c) => c.estado === 'falhou').length ?? 0;
   // Um canal "conectando" vira "sem resposta" com o tempo, sem evento do motor:
@@ -1150,7 +1155,7 @@ export function Estudio({
 
   // O caminho de volta depois de uma queda: a mesma confirmação de sempre, com quem recebe
   const entrarDeNovo = () => {
-    if (impedimento) toast.info('Ainda não dá para entrar ao vivo', impedimento);
+    if (impedimento) toast.info('Ainda não dá para entrar ao vivo', impedimento, verPlanos && { label: 'Ver planos', onClick: verPlanos });
     else void entrarAoVivo();
   };
 
@@ -1470,6 +1475,7 @@ export function Estudio({
             canaisLigados={ligados.length}
             canaisProntos={canaisProntos.length}
             impedimento={impedimento}
+            onVerPlanos={verPlanos}
             falhaAoEntrar={falhaAoEntrar}
             queda={queda ? fraseDaQueda(queda, falhaAoEntrar) : null}
             onEntrarDeNovo={entrarDeNovo}
@@ -1650,6 +1656,7 @@ export function Estudio({
             : { fase: faseDoAr === 'no-ar' ? 'entrando' : faseDoAr }
         }
         impedimento={impedimento}
+        onVerPlanos={verPlanos}
         queda={queda ? tituloDaQueda(queda) : null}
         onDispensarQueda={dispensarQueda}
         onEntrarAoVivo={() => void entrarAoVivo()}

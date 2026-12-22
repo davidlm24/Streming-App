@@ -27,6 +27,11 @@ export interface Plan {
   badge: string;
   buttonText: string;
   description: string;
+  /**
+   * Só o que muda de um plano para outro, ou o que todos têm, dito uma vez. A
+   * lista vendia como exclusivo o que toda conta já usa (teleprompter, tela,
+   * 1080p) e a falta de uma marca d'água que não existe em plano nenhum.
+   */
   features: string[];
   popular: boolean;
   /**
@@ -70,8 +75,8 @@ export const PLANS: Plan[] = [
     buttonText: 'Iniciar 30 Dias Grátis',
     description: 'Experimente a potência máxima da plataforma gratuitamente.',
     features: [
-      'Acesso completo ao estúdio de transmissão',
-      '30 dias de teste gratuito',
+      'O estúdio completo: tela, slides, clipes, teleprompter, gráficos e oferta com QR code',
+      '30 dias grátis, sem cartão',
       'Até 3 pessoas na tela',
       'Transmissão para até 2 canais ao mesmo tempo'
     ],
@@ -90,14 +95,11 @@ export const PLANS: Plan[] = [
     buttonText: 'Selecionar Plano',
     description: 'Para criadores e streamers independentes que buscam consistência.',
     features: [
-      'Transmissão simultânea para 3 canais',
-      'Canais RTMP próprios',
-      'Compartilhamento de tela',
-      'Sem marca d\'água da plataforma',
-      'Logos, fontes e gráficos personalizados',
+      'Tudo do teste grátis',
+      'Transmissão para até 3 canais ao mesmo tempo',
+      'Servidor RTMP próprio como canal',
       '3 horas de transmissão ao vivo por mês',
-      'Até 6 pessoas na tela',
-      'Teleprompter'
+      'Até 6 pessoas na tela'
     ],
     popular: false,
     destinosSimultaneos: 3,
@@ -114,15 +116,11 @@ export const PLANS: Plan[] = [
     buttonText: 'Selecionar Plano',
     description: 'Melhor custo-benefício para profissionais e estúdios de gravação.',
     features: [
-      'Transmissão simultânea para 5 canais',
-      'Canais RTMP próprios',
-      'Compartilhamento de tela',
-      'Sem marca d\'água da plataforma',
-      'Logos, fontes e gráficos personalizados',
+      'Tudo do teste grátis',
+      'Transmissão para até 5 canais ao mesmo tempo',
+      'Servidor RTMP próprio como canal',
       '6 horas de transmissão ao vivo por mês',
-      'Até 8 pessoas na tela',
-      'Qualidade máxima Full HD 1080p',
-      'Teleprompter'
+      'Até 8 pessoas na tela'
     ],
     popular: true,
     destinosSimultaneos: 5,
@@ -139,16 +137,11 @@ export const PLANS: Plan[] = [
     buttonText: 'Selecionar Plano',
     description: 'Para agências, marcas de renome e grandes empresas.',
     features: [
-      'Transmissão simultânea para 8 canais',
-      'Canais RTMP próprios',
-      'Compartilhamento de tela',
-      'Sem marca d\'água da plataforma',
-      'Logos, fontes e gráficos personalizados',
+      'Tudo do teste grátis',
+      'Transmissão para até 8 canais ao mesmo tempo',
+      'Servidor RTMP próprio como canal',
       '10 horas de transmissão ao vivo por mês',
-      'Até 12 pessoas na tela',
-      'Qualidade máxima Full HD 1080p',
-      'Teleprompter',
-      'Vendas ao vivo'
+      'Até 12 pessoas na tela'
     ],
     popular: false,
     destinosSimultaneos: 8,

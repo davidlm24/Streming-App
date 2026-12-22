@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PLANS, getPlan, type PlanId } from '../lib/plans';
 import { situacaoDoPlano } from './AppHeader';
+import { ContatoDosPlanos } from './ContatoDosPlanos';
 import { ListaDePlanos, SeletorDePeriodo, type Periodo } from './ListaDePlanos';
 import { CabecalhoDePagina, Pagina, SecaoDePagina } from './ui/Pagina';
 import { Pilula } from './ui/Pilula';
@@ -44,11 +45,14 @@ export function PlanoPagina({ user }: PlanoPaginaProps) {
   if (emTeste && user?.isExpired) {
     situacao = `Seu teste grátis acabou. Sem assinatura, ${SEM_PLANO}`;
   } else if (emTeste) {
-    const prazo = dias <= 0 ? 'termina hoje' : `faltam ${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+    const prazo = dias <= 0 ? 'termina hoje' : dias === 1 ? 'falta 1 dia' : `faltam ${dias} dias`;
     situacao = `Teste grátis: ${prazo}. Quando ele acabar, ${SEM_PLANO}`;
   } else {
     situacao = 'Assinatura ativa.';
   }
+
+  // Sem plano, a pessoa precisa de uma saída antes da lista: a assinatura não abriu
+  const semPlano = Boolean(user?.isExpired);
 
   // A mesma pílula da casca: o estado do plano em sinal e palavra
   const estado = user ? situacaoDoPlano(user) : null;
@@ -69,15 +73,24 @@ export function PlanoPagina({ user }: PlanoPaginaProps) {
           )}
         </div>
         <p className="max-w-prose pb-4 pt-2 text-sm text-[var(--ink)]">{situacao}</p>
+        {semPlano && (
+          <div className="border-t border-[var(--line)] py-4">
+            <p className="mb-3 max-w-prose text-sm text-[var(--ink)]">A assinatura ainda não abriu. Se você tem uma live marcada, fale com a gente.</p>
+            <ContatoDosPlanos destaque />
+          </div>
+        )}
       </SecaoDePagina>
 
       <SecaoDePagina id="plano-planos" titulo="Planos" cartao acao={<SeletorDePeriodo periodo={periodo} onChange={setPeriodo} />}>
         <div className="mt-2">
           <ListaDePlanos planoAtual={plano.id} periodo={periodo} semLinhaInicial semLinhaFinal />
         </div>
-        <p className="max-w-prose border-t border-[var(--line)] py-4 text-sm text-[var(--ink-lo)]">
-          A assinatura abre em breve, por aqui mesmo. Hoje nenhuma cobrança é feita.
-        </p>
+        <div className="border-t border-[var(--line)] py-4">
+          <p className="max-w-prose text-sm text-[var(--ink-lo)]">
+            A assinatura abre em breve, por aqui mesmo. Hoje nenhuma cobrança é feita.
+          </p>
+          {!semPlano && <ContatoDosPlanos className="mt-3" />}
+        </div>
       </SecaoDePagina>
 
       <SecaoDePagina id="plano-perguntas" titulo="Perguntas" cartao>

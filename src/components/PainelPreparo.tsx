@@ -62,6 +62,7 @@ export function PainelPreparo({
   canaisLigados,
   canaisProntos,
   impedimento,
+  onVerPlanos,
   falhaAoEntrar = null,
   queda = null,
   onEntrarDeNovo,
@@ -90,6 +91,8 @@ export function PainelPreparo({
   canaisProntos: number;
   /** Por que "Entrar ao vivo" não age agora (o mesmo texto da barra), ou null. */
   impedimento: string | null;
+  /** Presente só quando o impedimento é a falta de um plano. */
+  onVerPlanos?: () => void;
   /** Por que a última tentativa de entrar ao vivo não entrou, até a próxima. */
   falhaAoEntrar?: string | null;
   /** A frase da live que caiu no ar, até entrar de novo ou dispensar. */
@@ -192,7 +195,7 @@ export function PainelPreparo({
               : noAr
               ? { situacao: 'ok' as const, frase: 'No ar. "Encerrar transmissão", no alto, tira o programa dos canais.' }
               : impedimento
-                ? { situacao: 'atencao' as const, frase: `${impedimento} Até lá, o estúdio ensaia e grava neste computador.` }
+                ? { situacao: 'atencao' as const, frase: `${impedimento} Até lá, o estúdio ensaia e grava neste computador.`, acao: onVerPlanos && { rotulo: 'Ver planos', onClick: onVerPlanos } }
                 : falhaAoEntrar
                   ? { situacao: 'atencao' as const, frase: `A última tentativa não entrou no ar: ${falhaAoEntrar} "Entrar ao vivo" tenta de novo.` }
                   : !microfone

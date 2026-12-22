@@ -78,6 +78,35 @@ export function impedimentoDoAr({ transmissaoDisponivel, contaSemPlano, canaisPr
   return null;
 }
 
+/**
+ * O teste que acaba antes da próxima live. Hoje tudo está pronto, e no dia o
+ * servidor recusaria a live: o painel dizia "Tudo pronto" para as duas coisas.
+ * `null` quando não há o que avisar (plano pago, live sem horário ou antes do
+ * fim do teste). Com o teste já vencido, quem fala é a linha da transmissão.
+ */
+export function linhaDoTeste({
+  emTeste,
+  fimDoTeste,
+  inicioDaLive,
+  agora,
+}: {
+  emTeste: boolean;
+  fimDoTeste?: string;
+  inicioDaLive?: string;
+  agora: number;
+}): LinhaDeProntidao | null {
+  if (!emTeste || !fimDoTeste || !inicioDaLive) return null;
+  const fim = Date.parse(fimDoTeste);
+  const inicio = Date.parse(inicioDaLive);
+  if (Number.isNaN(fim) || Number.isNaN(inicio) || fim <= agora || inicio < fim) return null;
+  const data = new Date(fim);
+  const dia = data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  // No mesmo dia, só a data não explicaria "antes desta live"
+  const mesmoDia = data.toDateString() === new Date(inicio).toDateString();
+  const quando = mesmoDia ? `${dia}, às ${data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : dia;
+  return { ok: false, frase: `Seu teste termina em ${quando}, antes desta live. No dia, entrar ao vivo vai pedir um plano.`, acao: 'planos' };
+}
+
 /** A linha da transmissão no painel, com as mesmas regras do estúdio. */
 export function linhaDaTransmissao(situacao: SituacaoDoAr): LinhaDeProntidao {
   const { transmissaoDisponivel, contaSemPlano, canaisProntos } = situacao;

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="marca" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4683E0"/>
+      <stop offset="50%" stop-color="#9669F2"/>
+      <stop offset="100%" stop-color="#EC407A"/>
+    </linearGradient>
+  </defs>
+  <path d="M50 5 L88 27 L88 73 L50 95 L12 73 L12 27 Z" fill="#0F172A" stroke="url(#marca)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M40 32 L68 50 L40 68 Z" fill="url(#marca)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+</svg>

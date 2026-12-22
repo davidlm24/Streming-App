@@ -6,7 +6,7 @@
 // Uso: `npm run test:cliente`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { impedimentoDoAr, linhaDaTransmissao, linhaDosAparelhos, type SituacaoDoAr } from '../../src/lib/prontidao.ts';
+import { impedimentoDoAr, linhaDaTransmissao, linhaDoTeste, linhaDosAparelhos, type SituacaoDoAr } from '../../src/lib/prontidao.ts';
 
 const pronta: SituacaoDoAr = { transmissaoDisponivel: true, contaSemPlano: false, canaisProntos: 2, algumLigado: true };
 
@@ -67,4 +67,28 @@ test('antes da permissão, a falta de aparelhos não é afirmada', () => {
   assert.match(linhaDosAparelhos('a-pedir', { camera: false, microfone: false })?.frase ?? '', /vai pedir permissão/);
   assert.match(linhaDosAparelhos('bloqueada', { camera: false, microfone: false })?.frase ?? '', /bloqueados/);
   assert.equal(linhaDosAparelhos('desconhecida', { camera: false, microfone: false }), null);
+});
+
+// ── O teste grátis que acaba antes da live ──────────────────────────────────
+
+const AGORA = new Date(2026, 11, 22, 10, 0).getTime();
+const em = (dia: number, hora: number) => new Date(2026, 11, dia, hora, 0).toISOString();
+const doTeste = { emTeste: true, fimDoTeste: em(27, 14), agora: AGORA };
+
+test('o teste acaba antes da live: o painel avisa com a data e leva aos planos', () => {
+  const linha = linhaDoTeste({ ...doTeste, inicioDaLive: em(29, 20) });
+  assert.equal(linha?.ok, false);
+  assert.equal(linha?.acao, 'planos');
+  assert.match(linha?.frase ?? '', /Seu teste termina em 27\/12, antes desta live\./);
+});
+
+test('no mesmo dia, o aviso diz a hora', () => {
+  assert.match(linhaDoTeste({ ...doTeste, inicioDaLive: em(27, 20) })?.frase ?? '', /27\/12, às 14:00, antes desta live/);
+});
+
+test('sem aviso: live antes do fim, live sem horário, plano pago ou teste já vencido', () => {
+  assert.equal(linhaDoTeste({ ...doTeste, inicioDaLive: em(27, 13) }), null);
+  assert.equal(linhaDoTeste({ ...doTeste, inicioDaLive: undefined }), null);
+  assert.equal(linhaDoTeste({ ...doTeste, emTeste: false, inicioDaLive: em(29, 20) }), null);
+  assert.equal(linhaDoTeste({ ...doTeste, fimDoTeste: em(20, 14), inicioDaLive: em(29, 20) }), null);
 });
