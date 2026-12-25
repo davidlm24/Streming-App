@@ -7,6 +7,7 @@ import type { PaginaMostrada } from '../useApresentacao';
 import { GraficosNoCanvas } from './graficosNoCanvas';
 import { SomDoPrograma } from './somDoPrograma';
 import { FOLGA_DA_ETIQUETA, alturaDaEtiqueta, etiquetaDoNome, nomeParaOAr } from './nomes';
+import { VigiaDosQuadros, type TotaisDosQuadros } from './vigiaDosQuadros';
 import {
   ALTURA_DO_PALCO,
   ESCALA_DE_PX_FIXO,
@@ -79,6 +80,9 @@ export class CompositorDoPrograma {
   private entrada: EntradaDoCompositor | null = null;
   private pedido = 0;
   private ultimoQuadro = 0;
+  /** Conta os quadros atrasados; não muda nada do que é desenhado. */
+  private vigia = new VigiaDosQuadros();
+  private avisarCarga: ((sobCarga: boolean) => void) | null = null;
   /** O relógio da aba escondida (relogio.worker.ts); criado na primeira vez que ela some. */
   private relogio: Worker | null = null;
   /** Um quadro que falhou já foi contado no console: não repete trinta vezes por segundo. */
@@ -143,6 +147,32 @@ export class CompositorDoPrograma {
     this.nomesDosConvidados.clear();
     this.imagens.clear();
     this.paginaEmCache = null;
+    const estavaSobCarga = this.vigia.sobCarga;
+    this.vigia.zerar();
+    if (estavaSobCarga) this.contarCarga();
+  }
+
+  /**
+   * Quem quer saber se o programa está perdendo quadros: um ouvinte só, chamado
+   * apenas quando a resposta muda; null o tira.
+   */
+  aoMudarCarga(avisar: ((sobCarga: boolean) => void) | null) {
+    this.avisarCarga = avisar;
+  }
+
+  /**
+   * Se o programa está perdendo quadros, agora. Quem lê é o material do estúdio
+   * (useMaterialDoEstudio), toda vez que o aplica: o aviso só sai quando a
+   * resposta muda, e quem estava sem ouvinte nessa hora não o recebe depois.
+   */
+  get sobCarga(): boolean {
+    return this.vigia.sobCarga;
+  }
+
+  /** O que o vigia contou até aqui, para medir. Os quadros da aba escondida e os do aquecimento ficam de fora. */
+  totaisDosQuadros(): TotaisDosQuadros {
+    const { quadros, atrasados, piorIntervaloMs, tempoMs } = this.vigia;
+    return { quadros, atrasados, piorIntervaloMs, tempoMs };
   }
 
   /** O estado que o próximo quadro desenha. Chamado a cada render do estúdio. */
@@ -230,6 +260,8 @@ export class CompositorDoPrograma {
   /** À vista, o rAF, no ritmo da tela; escondida, o relógio do worker, que o navegador não para. */
   private escolherRelogio = () => {
     if (!this.stream) return;
+    // O iniciar() também passa por aqui: ligar ou trocar de relógio não é atraso
+    this.vigia.ignorarProximo();
     if (!document.hidden) {
       this.relogio?.postMessage(0);
       if (!this.pedido) this.pedido = requestAnimationFrame(this.aCadaQuadro);
@@ -257,6 +289,11 @@ export class CompositorDoPrograma {
   /** O worker já bate no ritmo do palco; o rAF, no da tela, é segurado em 30 qps. */
   private quadro(agora: number, noRitmo: boolean) {
     if (!noRitmo && agora - this.ultimoQuadro < 1000 / QPS_DO_PALCO - 1) return;
+    // Escondida, a página não é pintada e o vidro não tem culpa. E um quadro do
+    // worker que ainda estava na fila pode sair com a aba já de volta
+    const estavaSobCarga = this.vigia.sobCarga;
+    if (noRitmo) this.vigia.ignorarProximo();
+    else this.vigia.medir(agora - this.ultimoQuadro, agora);
     this.ultimoQuadro = agora;
     try {
       this.desenhar(agora);
@@ -267,6 +304,16 @@ export class CompositorDoPrograma {
       this.canvas.width = LARGURA_DO_PALCO * this.fator;
       if (!this.quadroFalhou) console.error('Um quadro do programa falhou:', erro);
       this.quadroFalhou = true;
+    }
+    if (this.vigia.sobCarga !== estavaSobCarga) this.contarCarga();
+  }
+
+  /** Fora do try do desenho, e com o seu: um ouvinte que falha não para o laço nem passa por quadro perdido. */
+  private contarCarga() {
+    try {
+      this.avisarCarga?.(this.vigia.sobCarga);
+    } catch (erro) {
+      console.error('O aviso de quadros perdidos falhou:', erro);
     }
   }
 

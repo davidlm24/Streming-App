@@ -23,3 +23,7 @@ export const MONITOR_GRANDE = '(min-width: 100rem)';
 export const FORA_DO_CELULAR = '(min-width: 40rem)';
 /** Janelas baixas, como as de um notebook com zoom. */
 export const COMPACTO = '(min-width: 40rem) and (max-height: 920px)';
+/** O sistema pede menos transparência: o estúdio troca o vidro pelo sólido. */
+export const MENOS_TRANSPARENCIA = '(prefers-reduced-transparency: reduce)';
+/** O sistema pede mais contraste: idem. */
+export const MAIS_CONTRASTE = '(prefers-contrast: more)';

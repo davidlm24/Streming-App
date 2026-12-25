@@ -14,7 +14,7 @@ Its creative north star is **the launcher and the desk, soft-modern**. Outside t
 
 ## Colour
 
-Use roles (`var(--ink)`, `var(--raise)`), never primitives (`n-*`) or raw hex in a component. The roles switch with the theme; the ramp never does.
+Use roles (`var(--ink)`, `var(--raise)`), never primitives (`n-*`) or raw hex in a component. The roles switch with the theme; the ramp never does. The entries marked v6 are foundations of the next studio system and are on no screen yet: the rules in this document describe the system in use.
 
 - **Grounds.** Page in `bg`. Fields and sunken wells in `well`. Dialogs, the studio bar and tray in `surface`. One step up for what is chosen or hovered: `panel` for hover, `raise` for the chosen/active/pressed thing and for anything that floats (menu, toast).
 - **Ink.** `ink-hi` for titles, names, the current item and anything that needs attention (a pending destination, a field error, the meter near the limit). `ink` for body. `ink-lo` for descriptions, hints and the metadata line. `ink-dim` only for placeholders and the unchecked box border, never under 12px.

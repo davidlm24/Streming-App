@@ -42,6 +42,22 @@ colors:
   brand-grad-from: "#4683E0"
   brand-grad-mid: "#9669F2"
   brand-grad-to: "#EC407A"
+  poco: "#060607"
+  ilha-solida: "#1B1B1E"
+  vidro-solido: "#26262B"
+  tecla-topo: "#3B3C43"
+  tecla-base: "#2C2D32"
+  tecla-lado: "#0E0E11"
+  acao-topo: "#356FE6"
+  acao-base: "#2A62D6"
+  acao-lado: "#16346F"
+  perda-fundo: "#3A1319"
+  perda-fundo-2: "#2E0F14"
+  lancar-de: "#306CE1"
+  lancar-meio: "#8057E0"
+  lancar-para: "#CE327B"
+  lancar-lado: "#24195C"
+  ar-luz: "#FF7880"
 typography:
   display:
     fontFamily: "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif"
@@ -338,6 +354,8 @@ components:
 
 **Estúdio v5 (dezembro de 2026, sobre o sistema v4).** Quem opera reclamou de quatro coisas: informação demais na tela, uma aparência chapada e genérica, a imagem pequena e um painel da direita desajeitado. O v5 refez o estúdio, e só ele. **Imagem:** as cenas, o dock, a faixa da sala e a linha da situação disputavam a altura com o programa; ficou UMA barra sob ele, e a tira das pessoas saiu do pé da tela para uma coluna à esquerda, que abre e fecha (248 ou 72px). **Painel:** quatro grupos de tarefa, com abas dentro, e um cartão com interruptor para cada coisa que vai ao programa. **Relevo:** a página segue quase preta, e os controles moram em ilhas mais altas na rampa, com teclas cheias e sem contorno. **Menos coisas ao mesmo tempo:** o botão principal da barra é sempre o próximo passo, com o nome dele, e um recado de cada vez aparece na linha do rótulo do programa. **Cor:** azul é a ação principal e o que está escolhido; verde, a entrada viva e o pronto; âmbar, o que pede atenção; vermelho, só o ar (e o texto destrutivo). A gravação deixou de ser vermelha.
 
+**Sistema v6, "Luz de palco": fundações (25 de dezembro de 2026, ainda em nenhuma tela).** O próximo sistema do estúdio foi aprovado nos mockups "Sistema v6"; a proposta, com as regras que ele vai trocar, está em `audit/14-SISTEMA-V6-LUZ-DE-PALCO.md`. Só as fundações estão no código, e nenhuma tela as usa: o que o estúdio mostra segue o v5, e cada regra que o v6 troca só é reescrita aqui no passo que a aplicar. **O que existe:** os tokens do v6, no fim do bloco do console em `src/index.css` (a sala, `--poco`; a ilha e o vidro, cada um com o gêmeo sólido; as teclas; a perda; `--ar-luz`; o teto de luz da sala, `--luz-teto`, 1,9% do branco; e os raios de 3, 8, 12 e 18px); os materiais `.ilha`, `.vidro`, `.fumaca` e `.dialogo-solido`; e as peças `.tecla`, `.placa` e `.lampada`, com as primitivas `Ilha`, `Tecla`, `TeclaDeIcone`, `Placa` e `Lampada` em `src/components/ui/`. A amostra é `/especime.html`, só no servidor de desenvolvimento. **Sólido é o padrão.** O vidro só vale com `data-material="vidro"` no `<html>`, que o estúdio escreve enquanto está aberto (`useMaterialDoEstudio`): a janela tem 64rem ou mais, o sistema não pede menos transparência nem mais contraste, e o programa não está perdendo quadros. **O programa vem antes do vidro:** o laço conta os quadros atrasados (`src/lib/palco/vigiaDosQuadros.ts`: atrasado é o quadro que chega mais de 45ms depois do anterior; uma janela de 1s é ruim com um quinto dos quadros ou um terço do tempo em quadros atrasados; três ruins em seguida, passados os 5s da abertura, são sobrecarga) e, quando acusa, o estúdio fica no sólido até a pessoa sair. Numa tela de 31 a 44Hz ou de 62 a 66Hz o próprio laço desenha abaixo de 23 quadros por segundo, e ali o estúdio é sempre sólido. **Exceções que valem só nas classes do v6**, e em nenhuma tela ainda: a tecla tem relevo e lado, a de entrar ao vivo usa o degradê da marca aprofundado (`.tecla--lancar`), o anel de foco é branco e mantém o raio de cada peça, e o que flutua usa `--sombra-alta`.
+
 **Creative North Star: "O Lançador"**
 
 A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é "Entrar no estúdio". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Inter e em quatro tamanhos. A estrutura é feita de linhas de 1px nas seções; os controles são tonais, separados por luz.
@@ -486,7 +504,7 @@ Responsivo: abaixo de `md` (768px) a navegação principal vira um botão de men
 
 **Console do estúdio.** A tela inteira, sem rolar a página (`h-[100dvh]`), no escopo console: a barra de 56px em cima, sobre o fundo da página e sem linha, e, a partir de `lg`, três colunas (`lg:grid-cols-[var(--col-pessoas)_minmax(0,1fr)_var(--col-painel)]`), com 8px entre elas e nas bordas. Os dois lados são ilhas (16px de raio, linha `--line`, fundo `--surface`): à esquerda as pessoas (`ColunaDePessoas`), à direita as ferramentas (`PainelDoEstudio`). No meio, a mesa de monitores, com uma barra só sob a imagem. A imagem fica com o que sobra, e a barra não sai do lugar quando os lados abrem ou fecham. Abaixo de `lg`, vira uma coluna que rola, nesta ordem: o programa (na mesa de corte, também o preview), as cenas e as ferramentas, com os aparelhos e as abas presos no alto (`sticky`). O recado fica fora do que rola, numa faixa sob a barra. As pessoas viram uma ferramenta, e a Conversa tem `h-[30rem]`.
 
-**Os lados abrem e fecham (só a partir de `lg`).** Pessoas tem 248px aberta e 72px fechada. As ferramentas têm de 312 a 528px, ou 80px só com o trilho; quem nunca mexeu no divisor fica com a largura automática, 368px num notebook e 464px a partir de 1600px, com teto de 36% da janela (`COLUNAS`, `LARGURA_AUTOMATICA` e `tetoNaJanela`, em `Estudio.tsx`). A partir de 1600px os dois lados cabem abertos. Abaixo disso, só um de cada vez, para a imagem não pagar pelos dois: abrir as pessoas recolhe a ferramenta, e fechá-las a traz de volta; abrir uma ferramenta fecha as pessoas, que começam fechadas a cada visita. A largura, o recolhimento e as pessoas são uma preferência deste navegador (`pw_colunas_do_estudio`), conferida ao ler: um valor fora dos limites volta para dentro deles. As consultas de janela do estúdio moram em `src/lib/useConsulta.ts`: `TELA_LARGA` (64rem, 1024px), `MONITOR_GRANDE` (100rem, 1600px) e `COMPACTO` (até 920px de altura, só para a imagem caber inteira abaixo de `lg`).
+**Os lados abrem e fecham (só a partir de `lg`).** Pessoas tem 248px aberta e 72px fechada. As ferramentas têm de 312 a 528px, ou 80px só com o trilho; quem nunca mexeu no divisor fica com a largura automática, 368px num notebook e 464px a partir de 1600px, com teto de 36% da janela (`COLUNAS`, `LARGURA_AUTOMATICA` e `tetoNaJanela`, em `Estudio.tsx`). A partir de 1600px os dois lados cabem abertos. Abaixo disso, só um de cada vez, para a imagem não pagar pelos dois: abrir as pessoas recolhe a ferramenta, e fechá-las a traz de volta; abrir uma ferramenta fecha as pessoas, que começam fechadas a cada visita. A largura, o recolhimento e as pessoas são uma preferência deste navegador (`pw_colunas_do_estudio`), conferida ao ler: um valor fora dos limites volta para dentro deles. As consultas de janela do estúdio moram em `src/lib/useConsulta.ts`: `TELA_LARGA` (64rem, 1024px), `MONITOR_GRANDE` (100rem, 1600px) e `COMPACTO` (até 920px de altura, só para a imagem caber inteira abaixo de `lg`). `MENOS_TRANSPARENCIA` e `MAIS_CONTRASTE` são as duas preferências do sistema que tiram o vidro do v6.
 
 Camadas de empilhamento em quatro degraus nomeados: `--z-sticky` 20, `--z-dropdown` 40, `--z-scrim` 60, `--z-modal` 70, `--z-toast` 80.
 
@@ -932,7 +950,7 @@ A frase de cada linha da lista de planos é montada desses campos por `limitesDo
 - **Do** dar a todo `radiogroup` de painel o teclado de `useSetasDoGrupo`: uma parada no Tab, setas entre as opções.
 - **Do** dizer o estado de uma cena, de um aparelho e do ar em sinal ou ícone mais palavra, com `aria-current` na cena; a cor só confirma.
 - **Do** fazer do botão principal do estúdio o próximo passo, com o nome dele, e mostrar um recado de cada vez, com o conserto ao lado.
-- **Do** checar todo par novo de texto/superfície nos três escopos: `npm run verify` roda tipos, stylelint, o portão de contraste (WCAG AA em escuro, claro e console), a catraca de dívida, os botões só-ícone e os rótulos de formulário. O mesmo roda no CI (`.github/workflows/design-system.yml`).
+- **Do** checar todo par novo de texto/superfície nos três escopos: `npm run verify` roda tipos, stylelint, o portão de contraste (WCAG AA em escuro, claro e console; uma superfície translúcida do v6 é medida sobre o fundo mais escuro e o mais claro que pode haver atrás dela, mais o gêmeo sólido, e um par que o portão não sabe ler reprova), a catraca de dívida, os botões só-ícone e os rótulos de formulário. O mesmo roda no CI (`.github/workflows/design-system.yml`).
 
 ### Don't:
 - **Don't** usar o azul da marca em estado, seleção, link, ícone ou destaque; ele é do botão da ação da tela. A exceção é o estúdio, onde ele também marca o que está escolhido (`--sel`).

@@ -14,69 +14,22 @@
  */
 import fs from 'fs';
 import path from 'path';
+import {
+  afirmarDeclaracaoUnica, afirmarLuzDePalco, afirmarVidro, lerEscopos, misturar, ratio, resolve, rgbaDe, valorCru, verificarManifesto,
+} from './lib/contraste.mjs';
 
 const CSS = path.join(process.cwd(), 'src', 'index.css');
 
-// ── colorimetria ──────────────────────────────────────────────────────────
-const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-const luminance = (hex) => {
-  const n = parseInt(hex.slice(1), 16);
-  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
-};
-const ratio = (a, b) => {
-  const [x, y] = [luminance(a), luminance(b)];
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-};
-
-// ── parsing ───────────────────────────────────────────────────────────────
 const css = fs.readFileSync(CSS, 'utf8');
 
-/** Extrai um bloco `selector { ... }` de nível superior pelo seu seletor. */
-function block(startPattern) {
-  const i = css.search(startPattern);
-  if (i === -1) return null;
-  const open = css.indexOf('{', i);
-  let depth = 0;
-  for (let j = open; j < css.length; j++) {
-    if (css[j] === '{') depth++;
-    else if (css[j] === '}' && --depth === 0) return css.slice(open + 1, j);
-  }
-  return null;
-}
-
-const decls = (text) => {
-  const out = {};
-  if (!text) return out;
-  // Sem os comentários: um comentário com "--surface: …" dentro do bloco
-  // sobrescrevia o valor real, e os pares dele eram pulados sem aviso.
-  text = text.replace(/\/\*[\s\S]*?\*\//g, '');
-  const re = /(--[\w-]+)\s*:\s*([^;]+);/g;
-  let m;
-  while ((m = re.exec(text))) out[m[1]] = m[2].trim();
-  return out;
+const RAIZ = 'escuro (:root)';
+const CONSOLE = 'console ([data-surface])';
+const DEFINICOES = {
+  [RAIZ]:                 { seletor: /^:root\s*\{/m },
+  'claro ([data-theme])': { seletor: /^:root\[data-theme="light"\]/m, herda: RAIZ },
+  [CONSOLE]:              { seletor: /^\[data-surface="console"\]\s*\{/m, herda: RAIZ },
 };
-
-const themeBlock = block(/@theme\s*\{/);
-const primitives = decls(themeBlock);
-
-const SCOPES = {
-  'escuro (:root)':        decls(block(/^:root\s*\{/m)),
-  'claro ([data-theme])':  decls(block(/^:root\[data-theme="light"\]/m)),
-  'console ([data-surface])': decls(block(/^\[data-surface="console"\]\s*\{/m)),
-};
-
-/** Resolve um valor de token até um hexadecimal, seguindo var() por escopo. */
-function resolve(value, scope, depth = 0) {
-  if (!value || depth > 10) return null;
-  const v = value.trim();
-  if (/^#[0-9A-Fa-f]{6}$/.test(v)) return v.toUpperCase();
-  const m = v.match(/^var\(\s*(--[\w-]+)\s*\)$/);
-  if (!m) return null;
-  const name = m[1];
-  const next = scope[name] ?? primitives[name] ?? SCOPES['escuro (:root)'][name];
-  return resolve(next, scope, depth + 1);
-}
+const { tokens: ESCOPOS, ausentes } = lerEscopos(css, DEFINICOES);
 
 // ── o manifesto de pares ──────────────────────────────────────────────────
 // Todo passo de texto contra toda superfície em que ele pode pousar.
@@ -88,18 +41,28 @@ const MIN_UI = 3.0;     // AA, componentes de interface e texto grande
 let failures = 0, checked = 0;
 const rows = [];
 
-for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
-  if (!Object.keys(scopeDecls).length) {
-    console.error(`  ! escopo não encontrado em index.css: ${scopeName}`);
-    failures++;
-    continue;
-  }
-  const merged = { ...SCOPES['escuro (:root)'], ...scopeDecls };
+for (const scopeName of ausentes) {
+  console.error(`  ! escopo não encontrado em index.css: ${scopeName}`);
+  failures++;
+}
+
+/**
+ * Um par cujo valor o portão não sabe ler REPROVA. Até o v6 cinco laços o
+ * pulavam em silêncio: um --surface translúcido tirava 15 pares da conta e o
+ * portão seguia sem dizer nada sobre eles.
+ */
+const semValor = (scopeName, ink, surf, tokens, ...suspeitos) => {
+  const crus = suspeitos.filter(([, cor]) => !cor).map(([nome]) => valorCru(nome, tokens));
+  console.error(`  ! par sem valor: ${ink} × ${surf} (${scopeName})  ${crus.join(' · ')}`);
+  failures++;
+};
+
+for (const [scopeName, merged] of Object.entries(ESCOPOS)) {
   for (const ink of INKS) {
     for (const surf of SURFACES) {
       const fg = resolve(merged[ink], merged);
       const bg = resolve(merged[surf], merged);
-      if (!fg || !bg) continue;
+      if (!fg || !bg) { semValor(scopeName, ink, surf, merged, [ink, fg], [surf, bg]); continue; }
       checked++;
       const r = ratio(fg, bg);
       const ok = r >= MIN_TEXT;
@@ -116,14 +79,12 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
 // O contorno do escolhido (--sel-line, direção D) também carrega o estado
 // sozinho: a cena no programa se distingue das outras por ele.
 const BORDAS_DE_ESTADO = ['--ink-dim', '--sel-line'];
-for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
-  if (!Object.keys(scopeDecls).length) continue;
-  const merged = { ...SCOPES['escuro (:root)'], ...scopeDecls };
+for (const [scopeName, merged] of Object.entries(ESCOPOS)) {
   for (const ink of BORDAS_DE_ESTADO) {
     for (const surf of SURFACES) {
       const fg = resolve(merged[ink], merged);
       const bg = resolve(merged[surf], merged);
-      if (!fg || !bg) continue;
+      if (!fg || !bg) { semValor(scopeName, ink, surf, merged, [ink, fg], [surf, bg]); continue; }
       checked++;
       const r = ratio(fg, bg);
       const ok = r >= MIN_UI;
@@ -141,23 +102,6 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
 // ── Sistema v4: a ação, os contornos de controle e os estados em tom.
 // Um tom translúcido (`rgb(r g b / a)`) é misturado sobre cada superfície
 // antes de medir: é assim que ele aparece na tela.
-const rgbaDe = (value, scope, depth = 0) => {
-  if (!value || depth > 10) return null;
-  const v = value.trim();
-  const m = v.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[/,]\s*([\d.]+))?\s*\)$/);
-  if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
-  // Um tom cheio (o console v5 usa um hex no lugar do translúcido) cobre a superfície
-  const hex = v.match(/^#([0-9a-f]{6})$/i);
-  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1);
-  const ref = v.match(/^var\(\s*(--[\w-]+)\s*\)$/);
-  if (ref) return rgbaDe(scope[ref[1]] ?? primitives[ref[1]], scope, depth + 1);
-  return null;
-};
-const misturar = ([r, g, b, a], fundo) => {
-  const n = parseInt(fundo.slice(1), 16);
-  const base = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return '#' + [r, g, b].map((c, i) => Math.round(c * a + base[i] * (1 - a)).toString(16).padStart(2, '0')).join('').toUpperCase();
-};
 const PARES_V4_TEXTO = [
   ['--color-n-100', '--acao'],           // texto do botão primário
 ];
@@ -169,13 +113,11 @@ const PARES_V4_TOM = [
   ['--ink-hi', '--fill-2'],              // botão secundário em hover
   ['--ink-lo', '--fill'],                // segmento não escolhido
 ];
-for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
-  if (!Object.keys(scopeDecls).length) continue;
-  const merged = { ...SCOPES['escuro (:root)'], ...scopeDecls };
+for (const [scopeName, merged] of Object.entries(ESCOPOS)) {
   for (const [ink, surf] of PARES_V4_TEXTO) {
-    const fg = resolve(merged[ink] ?? primitives[ink] ?? `var(${ink})`, merged);
+    const fg = resolve(merged[ink], merged);
     const bg = resolve(merged[surf], merged);
-    if (!fg || !bg) { console.error(`  ! par sem valor: ${ink} × ${surf} (${scopeName})`); failures++; continue; }
+    if (!fg || !bg) { semValor(scopeName, ink, surf, merged, [ink, fg], [surf, bg]); continue; }
     checked++;
     const r = ratio(fg, bg);
     const ok = r >= MIN_TEXT;
@@ -185,11 +127,11 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
   for (const [ink, tom] of PARES_V4_TOM) {
     const fg = resolve(merged[ink], merged);
     const t = rgbaDe(merged[tom], merged);
-    if (!fg || !t) { console.error(`  ! par sem valor: ${ink} × ${tom} (${scopeName})`); failures++; continue; }
+    if (!fg || !t) { semValor(scopeName, ink, tom, merged, [ink, fg], [tom, t]); continue; }
     // --raise: o dock do estúdio, onde os controles em tom pousam (sistema v4)
     for (const surf of ['--bg', '--surface', '--panel', '--raise']) {
       const base = resolve(merged[surf], merged);
-      if (!base) continue;
+      if (!base) { semValor(scopeName, ink, `${tom} sobre ${surf}`, merged, [surf, base]); continue; }
       const bg = misturar(t, base);
       checked++;
       const r = ratio(fg, bg);
@@ -202,7 +144,7 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
   for (const surf of ['--bg', '--surface', '--panel']) {
     const fg = resolve(merged['--line-ctl'], merged);
     const bg = resolve(merged[surf], merged);
-    if (!fg || !bg) continue;
+    if (!fg || !bg) { semValor(scopeName, '--line-ctl', surf, merged, ['--line-ctl', fg], [surf, bg]); continue; }
     checked++;
     const r = ratio(fg, bg);
     const ok = r >= MIN_UI;
@@ -224,13 +166,11 @@ const PARES_DA_SELECAO = [
   ['--acento', '--panel'],
   ['--acento', '--raise'],
 ];
-for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
-  if (!Object.keys(scopeDecls).length) continue;
-  const merged = { ...SCOPES['escuro (:root)'], ...scopeDecls };
+for (const [scopeName, merged] of Object.entries(ESCOPOS)) {
   for (const [ink, surf] of PARES_DA_SELECAO) {
     const fg = resolve(merged[ink], merged);
     const bg = resolve(merged[surf], merged);
-    if (!fg || !bg) continue;
+    if (!fg || !bg) { semValor(scopeName, ink, surf, merged, [ink, fg], [surf, bg]); continue; }
     checked++;
     const r = ratio(fg, bg);
     const ok = r >= MIN_TEXT;
@@ -252,13 +192,11 @@ const PARES_DO_DOCK = [
   // Webinars (sistema v4): o estado da plataforma no diálogo de agendar, sobre o diálogo
   ['--aviso', '--raise', MIN_TEXT],
 ];
-for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
-  if (!Object.keys(scopeDecls).length) continue;
-  const merged = { ...SCOPES['escuro (:root)'], ...scopeDecls };
+for (const [scopeName, merged] of Object.entries(ESCOPOS)) {
   for (const [ink, surf, min] of PARES_DO_DOCK) {
-    const fg = resolve(`var(${ink})`, merged);
-    const bg = resolve(`var(${surf})`, merged);
-    if (!fg || !bg) { console.error(`  ! par sem valor: ${ink} × ${surf} (${scopeName})`); failures++; continue; }
+    const fg = resolve(merged[ink], merged);
+    const bg = resolve(merged[surf], merged);
+    if (!fg || !bg) { semValor(scopeName, ink, surf, merged, [ink, fg], [surf, bg]); continue; }
     checked++;
     const r = ratio(fg, bg);
     const ok = r >= min;
@@ -266,6 +204,107 @@ for (const [scopeName, scopeDecls] of Object.entries(SCOPES)) {
     rows.push({ scopeName, ink, surf, fg, bg, r, ok, min });
   }
 }
+
+// ── Sistema v6, luz de palco ──────────────────────────────────────────────
+// Os pares acima medem superfícies de uma cor só. A ilha e o vidro do v6 são
+// translúcidos: cada um é declarado como uma pilha sobre um fundo nomeado, e
+// cada par é medido na composição mais escura, na mais clara e no gêmeo sólido
+// que toma o lugar dela quando não há vidro.
+//
+// Os pares são declarados POR USO, com o motivo, e não todos contra todos.
+// Três combinações reprovam e ficam de fora porque não podem ser usadas:
+//   · --ink-dim como texto (3,4:1 no vidro): ele só desenha marcas;
+//   · --sig-texto como texto no vidro ou numa tecla neutra (3,8:1 e 3,6:1);
+//   · --ink-lo como texto num item aceso de menu (4,3:1) ou numa tecla apertada
+//     (4,3:1; sob o ponteiro o filtro clareia o texto junto, e ela passa).
+//
+// Os filtros do ponteiro e do aperto, brightness(1.14) e brightness(0.92), não
+// são tokens e não são medidos aqui. Sob brightness(0.92) a beira de cima da
+// tecla de ação cai para 4,41:1; na área que o rótulo cobre o branco segue em
+// 4,6:1 ou mais.
+//
+// O que este portão NÃO prova: que a luz respeita --luz-teto na tela. Ele prova
+// que, até esse teto, tudo se lê.
+const MANIFESTO_V6 = {
+  fundos: {
+    // A sala apagada e a sala no teto da luz, um cinza dessa luminância
+    sala:   { min: '--poco', teto: '--luz-teto' },
+    // Um quadro preto e um quadro branco atrás do vidro, depois do brightness()
+    imagem: { min: '--color-n-0', max: '--color-n-100', brilho: '--vidro-brilho' },
+  },
+  superficies: {
+    'sala':               { paradas: [[]], sobre: 'sala', gemeo: ['--poco'] },
+    'ilha':               { paradas: [['--ilha-fina'], ['--ilha-densa']], sobre: 'sala', gemeo: ['--ilha-solida'] },
+    'vidro':              { paradas: [['--vidro-tom']], sobre: 'imagem', gemeo: ['--vidro-solido'] },
+    // O realce de uma tecla discreta (sob o ponteiro ou apertada) ou de uma linha sob o ponteiro
+    'sala, realce':       { paradas: [['--realce']], sobre: 'sala', gemeo: ['--poco', '--realce'] },
+    'ilha, realce':       { paradas: [['--ilha-fina', '--realce'], ['--ilha-densa', '--realce']], sobre: 'sala', gemeo: ['--ilha-solida', '--realce'] },
+    'ilha, realce 2':     { paradas: [['--ilha-fina', '--realce-2'], ['--ilha-densa', '--realce-2']], sobre: 'sala', gemeo: ['--ilha-solida', '--realce-2'] },
+    'vidro, realce':      { paradas: [['--vidro-tom', '--realce']], sobre: 'imagem', gemeo: ['--vidro-solido', '--realce'] },
+    // Daqui para baixo tudo é opaco: uma cor por parada do degradê
+    'diálogo':            { paradas: [['--ilha-solida']] },
+    'diálogo, realce':    { paradas: [['--ilha-solida', '--realce']] },
+    'tecla':              { paradas: [['--tecla-topo'], ['--tecla-base']] },
+    'tecla de ação':      { paradas: [['--acao-topo'], ['--acao-base']] },
+    'tecla de lançar':    { paradas: [['--lancar-de'], ['--lancar-meio'], ['--lancar-para']] },
+    'tecla de perigo':    { paradas: [['--perda-fundo'], ['--perda-fundo-2']] },
+    'tecla armada, apertada': { paradas: [['--acento']] },
+    'placa no ar':        { paradas: [['--color-sig']] },
+    'placa da queda':     { paradas: [['--perda-fundo']] },
+    'placa de aviso':     { paradas: [['--aviso-fill']] },
+  },
+  pares: [
+    // Texto
+    ['--ink-hi', ['sala', 'ilha', 'vidro', 'diálogo'], MIN_TEXT, 'título, nome e item de menu'],
+    ['--ink', ['sala', 'ilha', 'vidro', 'diálogo'], MIN_TEXT, 'texto corrido, palavra da lâmpada e cabeçalho de menu'],
+    ['--ink-lo', ['sala', 'ilha', 'vidro', 'diálogo'], MIN_TEXT, 'nota, rótulo de campo, leitura e aba fechada'],
+    ['--sig-texto', ['ilha'], MIN_TEXT, 'a palavra da perda: "sem sinal" no caminho do sinal'],
+    ['--ink', ['sala, realce', 'ilha, realce', 'vidro, realce', 'diálogo, realce'], MIN_TEXT, 'tecla discreta sob o ponteiro, e apertada, que guarda o mesmo realce'],
+    ['--ink-hi', ['ilha, realce', 'ilha, realce 2'], MIN_TEXT, 'nome da linha e tecla de três pontos sob o ponteiro'],
+    ['--ink-lo', ['ilha, realce'], MIN_TEXT, 'o valor à direita de uma linha sob o ponteiro'],
+    ['--ink-hi', ['tecla'], MIN_TEXT, 'rótulo da tecla, da tecla armada e da trava'],
+    ['--ink', ['tecla'], MIN_TEXT, 'a palavra de um instrumento'],
+    ['--aviso', ['tecla'], MIN_TEXT, 'a palavra de um instrumento que pede atenção: "Mudo", "Sem vídeo"'],
+    ['--color-n-100', ['tecla de ação'], MIN_TEXT, 'rótulo da ação principal'],
+    ['--color-n-100', ['tecla de lançar'], MIN_TEXT, 'rótulo de "Entrar ao vivo", nas três paradas'],
+    ['--sig-texto', ['tecla de perigo'], MIN_TEXT, 'rótulo da tecla que encerra, dentro da confirmação'],
+    ['--color-n-3', ['tecla armada, apertada'], MIN_TEXT, 'rótulo de "Corte" enquanto o dedo está na tecla'],
+    ['--color-n-100', ['placa no ar'], MIN_TEXT, '"No ar" e o relógio'],
+    ['--ink-hi', ['placa da queda', 'placa de aviso'], MIN_TEXT, 'a frase da placa'],
+
+    // Marcas de estado, sem texto: lâmpadas, barras, fios e sinais desenhados
+    ['--ok', ['sala', 'ilha', 'vidro', 'tecla'], MIN_UI, 'lâmpada de pronto'],
+    ['--aviso', ['sala', 'ilha', 'vidro', 'placa de aviso'], MIN_UI, 'lâmpada e sinal de atenção'],
+    ['--ink-lo', ['sala', 'ilha', 'tecla'], MIN_UI, 'lâmpada desligada: o anel vazio'],
+    ['--ink', ['sala', 'ilha'], MIN_UI, 'lâmpada em andamento e a barra da ferramenta aberta'],
+    ['--sig-texto', ['sala', 'ilha', 'vidro', 'tecla', 'placa da queda'], MIN_UI, 'o sinal da perda, os cantos do quadro na queda e o quadrado de "Encerrar…"'],
+    ['--ink-dim', ['ilha'], MIN_UI, 'símbolo pequeno ao fim de uma linha'],
+    ['--color-n-100', ['ilha', 'tecla'], MIN_UI, 'a barra e a lâmpada do que está no programa'],
+    ['--ar-luz', ['ilha', 'tecla'], MIN_UI, 'as mesmas marcas, com o público vendo'],
+    ['--acento', ['sala', 'ilha', 'tecla'], MIN_UI, 'a moldura do preview, a cena que espera e as pontas da tecla armada'],
+    ['--color-n-100', ['sala', 'vidro', 'diálogo'], MIN_UI, 'o anel de foco'],
+  ],
+};
+// Os tokens que só o v6 tem, dos que o manifesto lê: cada um é declarado uma
+// vez só em index.css, no bloco do console. Um token novo no manifesto entra
+// aqui também. As tintas e as cores de estado ficam de fora, porque cada tema
+// declara a sua.
+const TOKENS_SO_DO_V6 = [
+  '--poco', '--luz-teto', '--vidro-tom', '--vidro-solido', '--vidro-brilho',
+  '--ilha-fina', '--ilha-densa', '--ilha-solida', '--realce', '--realce-2',
+  '--tecla-topo', '--tecla-base', '--acao-topo', '--acao-base',
+  '--lancar-de', '--lancar-meio', '--lancar-para',
+  '--perda-fundo', '--perda-fundo-2', '--ar-luz',
+];
+const v6 = verificarManifesto(ESCOPOS[CONSOLE] ?? {}, MANIFESTO_V6);
+const errosV6 = [
+  ...v6.erros,
+  ...afirmarLuzDePalco(css, ESCOPOS[CONSOLE] ?? {}),
+  ...afirmarVidro(css),
+  ...afirmarDeclaracaoUnica(css, TOKENS_SO_DO_V6),
+];
+const paresV6 = new Set(v6.rows.map((row) => `${row.ink} × ${row.surf} × ${row.min}`)).size;
+const reprovadosV6 = v6.rows.filter((row) => !row.ok);
 
 // ── guarda extra: comentário afirmando luminâncias casadas ────────────────
 // O defeito do tally foi despachado com o comentário "casado com o tally".
@@ -303,6 +342,17 @@ if (suspicious.length) {
 }
 
 console.log(`\n  ${checked} pares verificados · ${failures} falha(s)\n`);
+
+console.log(`  Sistema v6, luz de palco (${CONSOLE})`);
+for (const row of reprovadosV6.sort((a, b) => a.r - b.r)) {
+  console.log(
+    `    FALHA  ${row.ink.padEnd(9)} on ${row.surf} (${row.caso})  ` +
+    `${row.fg} / ${row.bg}  ${row.r.toFixed(2)}:1  (mínimo ${row.min}: ${row.porque})`
+  );
+}
+for (const erro of errosV6) console.log(`    FALHA  ${erro}`);
+console.log(`\n  ${paresV6} pares por uso, ${v6.rows.length} medidas · ${reprovadosV6.length + errosV6.length} falha(s)\n`);
+failures += reprovadosV6.length + errosV6.length;
 
 if (failures) {
   console.error('Portão de contraste REPROVADO. Corrija o token, não o comentário.\n');

@@ -5,6 +5,10 @@
    As fontes vêm por <link> no index.html: um @import aqui só começava a
    baixar depois deste arquivo, e atrasava o primeiro texto. */
 @import "tailwindcss";
+/* O espécime do v6 só existe em desenvolvimento: fora da varredura, nenhuma
+   palavra dele vira utilitário no CSS que vai ao ar. */
+@source not "./dev";
+@source not "../especime.html";
 
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -404,6 +408,52 @@
   --chart-3:     var(--color-n-58);
   --chart-4:     var(--color-n-36);
   --chart-5:     var(--color-n-22);
+
+  /* ── Sistema v6 · Luz de palco: fundações ────────────────────────────────
+     Tokens novos, que nenhuma tela do estúdio usa ainda: o que o estúdio
+     mostra segue as regras do v5, acima. Os materiais e as teclas que os
+     consomem ficam mais abaixo, em @layer base.
+
+     O sólido é o padrão. O vidro só vale com data-material="vidro" na raiz
+     do documento, e o estúdio só o põe ali quando a tela é larga, o sistema
+     não pede menos transparência nem mais contraste, e o programa não está
+     perdendo quadros (src/lib/materialDoEstudio.ts). ────────────────────── */
+  /* stylelint-disable color-no-hex -- bloco de tokens: o unico lugar sancionado para hexadecimal cru */
+  --poco:          #060607;  /* a sala: o entorno do quadro, sem tinta nenhuma */
+  --ilha-solida:   #1B1B1E;  /* a ilha sem vidro: o gêmeo sólido */
+  --vidro-solido:  #26262B;  /* o que flutua, sem vidro */
+  --tecla-topo:    #3B3C43;  /* a tecla é sólida e iluminada de cima... */
+  --tecla-base:    #2C2D32;
+  --tecla-lado:    #0E0E11;  /* ...e tem um lado, que some quando ela afunda */
+  --acao-topo:     #356FE6;
+  --acao-base:     #2A62D6;
+  --acao-lado:     #16346F;
+  --perda-fundo:   #3A1319;  /* a placa da queda e a tecla de perigo: escuras, com a cor da perda na palavra */
+  --perda-fundo-2: #2E0F14;
+  --lancar-de:     #306CE1;  /* o degradê do logo, aprofundado para o branco passar de 4,5:1 em cada parada */
+  --lancar-meio:   #8057E0;
+  --lancar-para:   #CE327B;
+  --lancar-lado:   #24195C;
+  --ar-luz:        #FF7880;  /* as marcas finas do que o público vê agora; o carmim cheio segue só na moldura e na placa */
+  /* stylelint-enable color-no-hex */
+  --ilha-fina:     rgb(44 44 52 / 0.38);    /* o lado da ilha que encara o palco: é por ali que a luz aparece */
+  --ilha-densa:    rgb(21 21 25 / 0.74);
+  --vidro-tom:     rgb(30 30 36 / 0.66);
+  --fumaca:        rgb(0 0 0 / 0.6);        /* o escuro sob um diálogo, sem desfoque */
+  --realce:        rgb(255 255 255 / 0.05);
+  --realce-2:      rgb(255 255 255 / 0.085);
+  --fio:           rgb(255 255 255 / 0.085);
+  --borda-de-luz:  rgb(255 255 255 / 0.3);  /* o filete da ilha do lado do palco */
+  --sombra-alta:   0 24px 60px -18px rgb(0 0 0 / 0.85), 0 2px 6px rgb(0 0 0 / 0.4);  /* o vidro e o diálogo: o que está solto acima da mesa */
+  /* Dois números que o portão de contraste lê junto com as cores: o teto de
+     luminância da sala ao lado do quadro, e o último passo do filtro do vidro,
+     que limita o branco que pode haver atrás dele. */
+  --luz-teto:      0.019;
+  --vidro-brilho:  0.42;
+  --raio-foto:     3px;   /* uma imagem é quadrada: programa, miniaturas e placas */
+  --raio-tecla-p:  8px;
+  --raio-tecla-g:  12px;
+  --raio-ilha:     18px;
 
   color-scheme: dark;
 }
@@ -985,3 +1035,244 @@ html:has([data-surface="console"]) { scrollbar-gutter: auto; }
 /* Números que correm (tempo, contagem, preço) na mono, com algarismos de
    largura fixa: o tempo no ar não treme a cada segundo. */
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SISTEMA V6 · LUZ DE PALCO: materiais, teclas, placas e lâmpadas
+   ──────────────────────────────────────────────────────────────────────────
+   Só dentro do estúdio, e nenhuma tela usa isto ainda: a página de amostra é
+   /especime.html, no servidor de desenvolvimento.
+
+   Só a tecla é sólida e tem lado, porque só ela se aperta. A placa é chapada
+   e se lê. A ilha e o vidro são o que segura as duas.
+
+   Em @layer base, pelo motivo escrito no BOTÃO: um utilitário na tela tem de
+   poder vencer (a ilha é `relative`, e um menu precisa ser `absolute`). O foco
+   é a exceção, e fica solto, no fim.
+   ══════════════════════════════════════════════════════════════════════════ */
+@layer base {
+  /* ── Materiais. O sólido é o padrão; o vidro vem logo abaixo, e só com
+        data-material="vidro" na raiz do documento. ── */
+  [data-surface="console"] .ilha {
+    --da-luz: 180deg;
+    position: relative; border-radius: var(--raio-ilha);
+    background: var(--ilha-solida);
+  }
+  [data-surface="console"] .vidro {
+    position: relative; border-radius: var(--radius-2xl);
+    background: var(--vidro-solido); box-shadow: var(--sombra-alta);
+  }
+  /* O escuro sob um diálogo. Sem desfoque, e a imagem fica descoberta. */
+  [data-surface="console"] .fumaca { background: var(--fumaca); }
+  /* O diálogo segura uma decisão: é sólido sempre. */
+  [data-surface="console"] .dialogo-solido {
+    --beira: rgb(255 255 255 / 0.1);
+    padding: 20px; border-radius: var(--radius-2xl);
+    background: var(--ilha-solida);
+    box-shadow: var(--sombra-alta), inset 0 0 0 1px var(--beira);
+  }
+
+  /* De que lado está o palco: é ali que a ilha é mais fina e o filete, mais claro. */
+  [data-surface="console"] .ilha--luz-direita { --da-luz: 270deg; }
+  [data-surface="console"] .ilha--luz-esquerda { --da-luz: 90deg; }
+  [data-surface="console"] .ilha--luz-cima { --da-luz: 180deg; }
+
+  /* O filete de 1px em degradê. Uma borda não aceita degradê com canto redondo:
+     pinta-se a caixa inteira e a máscara tira o miolo, deixando o 1px do
+     padding. O preto da máscara é recorte, não cor.
+     A ilha e o vidro não rolam: o filete é posicionado dentro deles, e subiria
+     junto com o conteúdo. A rolagem vai num elemento filho. */
+  [data-surface="console"] :is(.ilha, .vidro)::after {
+    content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+    mask: linear-gradient(rgb(0 0 0) 0 0) content-box exclude, linear-gradient(rgb(0 0 0) 0 0);
+  }
+  [data-surface="console"] .ilha::after {
+    background: linear-gradient(var(--da-luz), var(--borda-de-luz), rgb(255 255 255 / 0.07) 30%, rgb(255 255 255 / 0.035) 62%);
+  }
+  [data-surface="console"] .vidro::after {
+    background: linear-gradient(180deg, var(--borda-de-luz), rgb(255 255 255 / 0.06) 40%, rgb(255 255 255 / 0.1));
+  }
+
+  /* A ilha de vidro fumê não desfoca nada: a luz atrás dela já vem desfocada. */
+  :root[data-material="vidro"] .ilha {
+    background: linear-gradient(var(--da-luz), var(--ilha-fina), var(--ilha-densa) 150px);
+  }
+  /* O brilho vem por último: é ele que limita o branco que pode passar por trás. */
+  :root[data-material="vidro"] .vidro {
+    background: var(--vidro-tom);
+    backdrop-filter: blur(22px) saturate(1.5) brightness(var(--vidro-brilho));
+  }
+
+  /* Sem desfoque no navegador, só o que flutua fica sólido. A ilha não precisa dele. */
+  @supports not (backdrop-filter: blur(1px)) {
+    :root[data-material="vidro"] .vidro { background: var(--vidro-solido); }
+  }
+
+  /* ── Teclas. --fundura é o lado da tecla e também o quanto ela desce: apertada,
+        ela ocupa o lugar do lado, que some. ── */
+  [data-surface="console"] .tecla {
+    --fundura: 2px;
+    --lado: var(--tecla-lado);
+    --filete: inset 0 1px 0 rgb(255 255 255 / 0.1);
+    position: relative; flex: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-xl);
+    font-size: 14px; font-weight: 500; line-height: 1.4; white-space: nowrap;
+    background: linear-gradient(180deg, var(--tecla-topo), var(--tecla-base)); color: var(--ink-hi);
+    box-shadow: var(--filete), 0 var(--fundura) 0 var(--lado), 0 calc(var(--fundura) + 1px) 0 rgb(0 0 0 / 0.45);
+    cursor: pointer;
+    transition: transform 120ms var(--ease-saida), filter 120ms linear;
+  }
+  [data-surface="console"] .tecla svg { flex: none; width: 18px; height: 18px; stroke-width: 2.1; }
+
+  [data-surface="console"] .tecla--p { height: 30px; padding: 0 12px; border-radius: var(--raio-tecla-p); }
+  [data-surface="console"] .tecla--g { height: 40px; padding: 0 18px; border-radius: var(--raio-tecla-g); }
+
+  /* Discreta: sem corpo e sem lado. Por isso quase não desce. */
+  [data-surface="console"] .tecla--discreta { --fundura: 1px; padding: 0 10px; background: transparent; box-shadow: none; color: var(--ink); }
+  [data-surface="console"] .tecla--acao {
+    --lado: var(--acao-lado);
+    --filete: inset 0 1px 0 rgb(255 255 255 / 0.22);
+    font-weight: 600; background: linear-gradient(180deg, var(--acao-topo), var(--acao-base)); color: var(--color-n-100);
+  }
+  /* Perigo é uma tecla escura com a cor da perda na palavra: o carmim só enche o que está no ar. */
+  [data-surface="console"] .tecla--perigo { font-weight: 600; background: linear-gradient(180deg, var(--perda-fundo), var(--perda-fundo-2)); color: var(--sig-texto); }
+
+  /* Lançar: o logo virado tecla. Só ela, entre os controles, usa o degradê da
+     marca, e tem um tamanho só. O colar passa 3px da tecla: deixe esse respiro. */
+  [data-surface="console"] .tecla--lancar {
+    --lado: var(--lancar-lado);
+    --filete: inset 0 1px 0 rgb(255 255 255 / 0.3);
+    height: 40px; padding: 0 18px 0 13px; border-radius: var(--raio-tecla-g); font-weight: 600; color: var(--color-n-100);
+    background: linear-gradient(135deg, var(--lancar-de), var(--lancar-meio) 52%, var(--lancar-para));
+  }
+  [data-surface="console"] .tecla--lancar::after {
+    content: ""; position: absolute; inset: -3px -3px -5px; border-radius: calc(var(--raio-tecla-g) + 3px);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); pointer-events: none;
+  }
+  [data-surface="console"] .tecla--lancar svg { width: 20px; height: 20px; }
+
+  /* Armada: a capa escura com as duas pontas do preview embaixo, e o lado mais
+     fundo. Azul, só enquanto o dedo está nela. */
+  [data-surface="console"] .tecla--armada { --fundura: 4px; --marca: var(--acento); }
+  [data-surface="console"] .tecla--armada::after {
+    content: ""; position: absolute; inset: auto 14px 16%; height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, var(--marca) 0 14px, transparent 14px calc(100% - 14px), var(--marca) calc(100% - 14px));
+  }
+
+  /* Só o glifo, tão larga quanto alta. O nome dela é obrigatório (ver TeclaDeIcone). */
+  [data-surface="console"] .tecla--quadrada { aspect-ratio: 1; padding: 0; }
+
+  /* Sob o ponteiro, a tecla escura clareia e a colorida escurece: clareada, a
+     palavra branca perdia contraste. Apertada ou indisponível, nenhuma muda. */
+  @media (hover: hover) {
+    [data-surface="console"] .tecla:hover:where(:not(:active, :disabled, [aria-disabled="true"])) { filter: brightness(1.14); }
+    [data-surface="console"] :is(.tecla--acao, .tecla--lancar):hover:where(:not(:active, :disabled, [aria-disabled="true"])) { filter: brightness(0.92); }
+    [data-surface="console"] .tecla--discreta:hover:where(:not(:active, :disabled, [aria-disabled="true"])) { background: var(--realce); filter: none; }
+  }
+
+  [data-surface="console"] .tecla:active:where(:not(:disabled, [aria-disabled="true"])) {
+    transform: translateY(var(--fundura)); filter: brightness(0.92);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
+  }
+  /* O realce fica enquanto o dedo está nela: apagado, a discreta parecia solta
+     bem na hora do aperto. */
+  [data-surface="console"] .tecla--discreta:active:where(:not(:disabled, [aria-disabled="true"])) {
+    transform: translateY(var(--fundura)) scale(0.98); box-shadow: none;
+    background: var(--realce); filter: none;
+  }
+  [data-surface="console"] .tecla--armada:active:where(:not(:disabled, [aria-disabled="true"])) { background: var(--acento); color: var(--color-n-3); filter: none; }
+  /* O colar não desce com a tecla. */
+  [data-surface="console"] .tecla--lancar:active:where(:not(:disabled, [aria-disabled="true"]))::after { transform: translateY(calc(-1 * var(--fundura))); }
+  /* Quem aperta no fio de cima solta fora da tecla, que desceu, e o clique se
+     perdia. Enquanto desce, ela continua valendo no lugar de onde saiu. Só na
+     tecla que desce: a indisponível não sai do lugar, e o alvo a mais só fazia
+     um painel que rola ganhar uma barra. Dos lados ele não passa da tecla. */
+  [data-surface="console"] .tecla:active:where(:not(:disabled, [aria-disabled="true"]))::before { content: ""; position: absolute; inset: calc(-1 * var(--fundura)) 0 -1px; }
+  /* A discreta também encolhe, e numa larga os lados perdem mais do que 1px.
+     Isto desfaz o scale(0.98) e só. Mesmo assim o alvo chega antes de a tecla
+     encolher: quem rola e guarda teclas dá 4px de respiro em volta delas, que
+     o anel de foco já pede, e nenhuma barra aparece no aperto. */
+  [data-surface="console"] .tecla--discreta:active:where(:not(:disabled, [aria-disabled="true"]))::before { inset-inline: -1.03%; }
+
+  /* `aria-disabled` é a indisponível que ainda recebe foco, para dizer por quê. */
+  [data-surface="console"] .tecla:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Placas: sinais. Cantos de imagem e chapadas, num engaste escuro que passa
+        3px da placa (daí a margem). Lê-se, não se aperta. ── */
+  [data-surface="console"] .placa {
+    --engaste: rgb(255 255 255 / 0.2);
+    display: inline-flex; align-items: center; gap: 8px; flex: none;
+    height: 34px; margin: 0 3px; padding: 0 12px 0 10px; border-radius: var(--raio-foto);
+    font-size: 14px; font-weight: 500; line-height: 1.4; white-space: nowrap; color: var(--ink-hi);
+    box-shadow: 0 0 0 2px var(--color-n-3), 0 0 0 3px var(--engaste);
+  }
+  [data-surface="console"] .placa svg { flex: none; width: 13px; height: 13px; }
+
+  [data-surface="console"] .placa--no-ar { gap: 10px; padding-left: 11px; font-weight: 600; background: var(--color-sig); color: var(--color-n-100); }
+  /* O relógio do ar é o maior número da tela. */
+  [data-surface="console"] .placa--no-ar .num { font-size: 20px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+
+  [data-surface="console"] .placa--perda { --engaste: color-mix(in srgb, var(--sig-texto) 50%, transparent); background: var(--perda-fundo); }
+  [data-surface="console"] .placa--perda svg { color: var(--sig-texto); }
+
+  /* O aviso é mais baixo e não tem engaste: a linha âmbar fica por dentro. */
+  [data-surface="console"] .placa--aviso { height: 28px; margin: 0; padding: 0 10px; font-weight: 400; background: var(--aviso-fill); box-shadow: inset 0 0 0 1px var(--aviso-line); }
+  [data-surface="console"] .placa--aviso svg { color: var(--aviso); }
+
+  /* ── Lâmpadas. Cada situação tem a sua forma, e nenhuma aparece sem a palavra
+        ao lado. Sem variante, é o disco da cor do texto (o da placa "No ar"). ── */
+  [data-surface="console"] .lampada { --tinta: currentcolor; display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tinta); }
+  [data-surface="console"] .lampada--ok { --tinta: var(--ok); }
+  [data-surface="console"] .lampada--aviso { --tinta: var(--aviso); width: 9px; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  [data-surface="console"] .lampada--desligada { --tinta: var(--ink-lo); background: transparent; box-shadow: inset 0 0 0 1.5px var(--tinta); }
+  /* Em andamento é meia lua em tinta: o âmbar fica para o que pede cuidado. */
+  [data-surface="console"] .lampada--andamento { --tinta: var(--ink); background: linear-gradient(90deg, var(--tinta) 50%, transparent 0); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+
+  /* ── O que o sistema da pessoa pede ─────────────────────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    [data-surface="console"] .tecla { transition: none; }
+  }
+
+  /* Mais contraste: o material já é o sólido (materialDoEstudio.ts não liga o
+     vidro aqui), e a beira do que se separa do fundo passa de 3:1. A discreta
+     segue sem beira, porque não tem corpo. */
+  @media (prefers-contrast: more) {
+    [data-surface="console"] :is(.ilha, .vidro)::after { background: rgb(255 255 255 / 0.4); }
+    [data-surface="console"] .dialogo-solido { --beira: rgb(255 255 255 / 0.4); }
+    [data-surface="console"] .tecla { --filete: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
+  }
+
+  /* Cores forçadas: sem degradê e sem sombra, que é do que tudo isto é feito. O
+     material e a tecla ganham borda, e as marcas são pintadas na paleta da
+     pessoa. A desabilitada troca de cor em vez de apagar: com as duas coisas,
+     ela sumia. */
+  @media (forced-colors: active) {
+    [data-surface="console"] :is(.ilha, .vidro, .dialogo-solido, .placa),
+    :root[data-material="vidro"] :is(.ilha, .vidro) { border: 1px solid CanvasText; background: Canvas; backdrop-filter: none; box-shadow: none; }
+    [data-surface="console"] :is(.ilha, .vidro)::after { display: none; }
+
+    [data-surface="console"] .tecla { border: 1px solid ButtonText; background: ButtonFace; color: ButtonText; box-shadow: none; }
+    [data-surface="console"] .tecla:is(:disabled, [aria-disabled="true"]) { border-color: GrayText; color: GrayText; opacity: 1; --marca: GrayText; }
+    [data-surface="console"] .tecla--armada { --marca: Highlight; }
+    [data-surface="console"] .tecla--armada::after { forced-color-adjust: none; }
+
+    [data-surface="console"] .placa.placa--no-ar { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+    /* O sistema não troca a cor de um svg: âmbar sobre branco sumia. */
+    [data-surface="console"] :is(.placa--perda, .placa--aviso) svg { color: CanvasText; }
+    [data-surface="console"] .lampada { forced-color-adjust: none; }
+    [data-surface="console"] :is(.lampada--ok, .lampada--aviso, .lampada--desligada, .lampada--andamento) { --tinta: CanvasText; }
+  }
+}
+
+/* O foco das peças do v6: anel branco com 2px de respiro, e o raio de cada uma.
+   Solto, fora da camada, porque o `:focus-visible` global lá de cima também é
+   solto e venceria qualquer regra em @layer base: a tecla de 12px virava um
+   retângulo de 4px ao receber o foco. Aqui os dois empatam na camada, e este
+   ganha por ser mais específico, sem !important.
+   `revert-layer` desfaz os 4px devolvendo o raio que as camadas já davam: o da
+   peça, ou o do utilitário que a tela tiver posto por cima. */
+[data-surface="console"] :is(.tecla, .placa, .lampada, .ilha, .vidro, .dialogo-solido):focus-visible {
+  outline: 2px solid var(--color-n-100);
+  outline-offset: 2px;
+  border-radius: revert-layer;
+}

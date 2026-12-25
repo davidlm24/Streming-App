@@ -60,6 +60,7 @@ import {
 } from './Teleprompter';
 import { useToast } from './ui/Toast';
 import { useFocoSeguro } from '../lib/useFocoSeguro';
+import { useMaterialDoEstudio } from '../lib/useMaterialDoEstudio';
 import { COMPACTO, FORA_DO_CELULAR, MONITOR_GRANDE, TELA_LARGA, useConsulta } from '../lib/useConsulta';
 import { acaoDaTecla, tecladoOcupado } from '../lib/atalhosDoEstudio';
 import { fraseDoUltimo, guardarUltimo, lerUltimo, retratoDoPrograma, type UltimoEstudio } from '../lib/ultimoEstudio';
@@ -1255,6 +1256,17 @@ export function Estudio({
       delete document.documentElement.dataset.surface;
     };
   }, []);
+  useMaterialDoEstudio(compositor);
+  // Só em desenvolvimento: `__pwQuadros()` no console dá os quadros atrasados, para medir.
+  // Conta só o laço: o que a gravação perde depois do desenho se conta no arquivo
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const janela = window as unknown as { __pwQuadros?: () => ReturnType<CompositorDoPrograma['totaisDosQuadros']> };
+    janela.__pwQuadros = () => compositor.totaisDosQuadros();
+    return () => {
+      delete janela.__pwQuadros;
+    };
+  }, [compositor]);
   // O carmim do ar nos monitores (`[data-air="on"]` no index.css) e a aba que pergunta antes de fechar
   useEffect(() => {
     document.body.dataset.air = aoVivo ? 'on' : 'off';
