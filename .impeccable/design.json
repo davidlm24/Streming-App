@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T11:52:42.394Z",
+  "generatedAt": "2026-12-25T22:07:19.000Z",
   "title": "Design System: PwStreamer",
   "extensions": {
     "colorMeta": {
@@ -328,6 +328,11 @@
         "name": "veu-do-contorno",
         "value": "0 0 0 100vmax rgb(0 0 0 / 0.55)",
         "purpose": "Não é profundidade: escurece a captura do Painel em volta do contorno, só enquanto o mouse aponta um item de \"Já funciona\"; em repouso, opacidade 0."
+      },
+      {
+        "name": "sombra-alta",
+        "value": "0 24px 60px -18px rgb(0 0 0 / 0.85), 0 2px 6px rgb(0 0 0 / 0.4)",
+        "purpose": "Sistema v6, ainda em nenhuma tela: o vidro e o diálogo sólido, o que está solto acima da mesa."
       }
     ],
     "motion": [
@@ -426,7 +431,7 @@
     },
     "enforcement": [
       "npm run verify",
-      "scripts/contrast-gate.mjs (texto WCAG AA 4.5:1 e bordas de estado 3:1, WCAG 1.4.11: --ink-dim contra as cinco superfícies; escuro/claro/console)",
+      "scripts/contrast-gate.mjs (texto WCAG AA 4.5:1 e bordas de estado 3:1, WCAG 1.4.11: --ink-dim contra as cinco superfícies; escuro/claro/console); sistema v6: cada superfície translúcida medida sobre o fundo mais escuro e o mais claro que pode haver atrás dela, mais o gêmeo sólido, e um par que o portão não sabe ler reprova (as contas ficam em scripts/lib/contraste.mjs)",
       "scripts/design-debt.mjs + scripts/design-debt-baseline.json (catraca: só desce)",
       "scripts/icon-buttons.cjs",
       "scripts/form-labels.cjs",
@@ -596,7 +601,7 @@
     "debtBaseline": {
       "hex-arbitrario-em-classe": 0,
       "hex-em-atributo-jsx": 9,
-      "botao-cru-fora-da-primitiva": 17,
+      "botao-cru-fora-da-primitiva": 13,
       "paleta-slate-gray-estrutural": 0,
       "tamanho-de-fonte-avulso": 1,
       "dialogo-nativo-bloqueante": 0,
@@ -639,7 +644,7 @@
         "relevo": "A rampa própria (nv-*) saiu com a direção D. Página e poço navy-3, ilha navy-10, cartão e ladrilho navy-14, linha navy-18, tecla navy-22 (--tecla, cheia e sem contorno) e hover navy-28 (--tecla-2). --stage em navy-0. Seleção --sel (sel-vivo) com contorno --sel-line (brand-lift); atenção --aviso-fill (aviso-escuro) com contorno --aviso-line (aviso-linha)."
       },
       "source": "src/components/Estudio.tsx (dono do estado do estúdio; o App só o renderiza), BarraDoEstudio.tsx, PessoasNaChamada.tsx, MonitoresDoEstudio.tsx, CenasETransicao.tsx, AparelhosDoEstudio.tsx, MedidorDeAudio.tsx, PainelDoEstudio.tsx, DivisorDeColuna.tsx, SalaDoConvidado.tsx, VirtualizedChat.tsx, StudioPreview.tsx (o palco), GraficosDoPalco.tsx, src/context/ModoDaMesa.tsx, src/lib/sala, src/lib/useConsulta.ts, src/lib/cenas.ts, src/lib/graficos.ts, src/lib/camera.ts, src/lib/playerDoClipe.ts, src/lib/captura.ts, src/lib/apresentacao.ts, src/lib/useApresentacao.ts",
-      "scope": "data-surface=\"console\" na tela inteira do estúdio e, enquanto ele está aberto, no <html>, para diálogos, menus e avisos saírem escuros; escuro sempre, também no tema claro. Cor com papel: azul = ação principal e escolhido; verde = entrada viva e pronto; âmbar = pede atenção; vermelho = só o ar e o texto destrutivo. A gravação não é vermelha. data-air=\"on\" só com um canal de fato recebendo a live.",
+      "scope": "data-surface=\"console\" na tela inteira do estúdio e, enquanto ele está aberto, no <html>, para diálogos, menus e avisos saírem escuros; escuro sempre, também no tema claro. Cor com papel: azul = ação principal e escolhido; verde = entrada viva e pronto; âmbar = pede atenção; vermelho = só o ar e o texto destrutivo. A gravação não é vermelha. data-air=\"on\" só com um canal de fato recebendo a live. Enquanto o estúdio está aberto o <html> leva também data-material (\"vidro\" ou \"solido\"), que só as classes do v6 leem (sistemaV6).",
       "recado": "Recado (MonitoresDoEstudio.tsx), um de cada vez na linha do rótulo do programa (28px, raio 10px; abaixo de lg, uma faixa presa sob a barra, fora do que rola, com a frase inteira e alvos de 44px; com o programa abaixo de 480px, na mesa de corte, a faixa vai sob ele). Ordem: a live que caiu, conexão instável, canal com problema (quem chegou passa na frente, enquanto outro canal recebe), a tentativa que não entrou, quem chegou, o que dá para repor. Frase curta, a inteira na dica, e as teclas do conserto (\"Ver\", \"Ver canais\", \"Repor\", \"Dispensar\"). Queda de canal ou da live não gera toast: o recado, a barra e o Preparar dizem, e uma região role=\"status\" sr-only anuncia.",
       "grade": "h-[100dvh], sem rolar a página; barra de 56px em cima; lg:grid-cols-[var(--col-pessoas)_minmax(0,1fr)_var(--col-painel)], com 8px entre as colunas e nas bordas. Os lados são ilhas (raio 16px, --surface, linha --line): pessoas à esquerda, ferramentas à direita. No meio, os monitores e UMA barra sob a imagem. Abaixo de lg, uma coluna que rola: programa (e preview, na mesa de corte), cenas e ferramentas, com os aparelhos e as abas em sticky, e o recado numa faixa sob a barra, fora do que rola; a Conversa em h-[30rem].",
       "barra": "h-14 sobre o fundo da página, sem linha. Esquerda: \"Sair\" (quiet, só o ícone no celular), fio, símbolo da marca (24px, sem link), h1 da sessão text-base 600. Direita, da menos para a mais importante: menu da saída (só parada, sm+), pílula do ar de 32px (○ Ensaio, ◐ Conectando…/Religando…/Encerrando…, ✕ Nenhum canal no ar, ✕ A transmissão caiu às…, ou cheia no carmim com o ponto e o tempo mono text-base), tecla dos canais (sinal e nomes; sob md, a conta) e UM botão principal, ProximoPasso: \"Ligar um canal\", \"Completar o canal\", \"Ver planos\", \"Entrar ao vivo\" ou \"Entrar de novo\" (os dois últimos com .efeito-brilho). No ar, \"Encerrar…\" (fantasma, quadrado 12px --sig-texto; \"Cancelar\" antes de algum canal receber). O foco vai junto quando a fase troca o botão; no resto do estúdio, useFocoSeguro o leva ao controle mais próximo quando o que o tinha some. role=\"status\" sr-only só com a fase.",
@@ -776,7 +781,69 @@
     "ajustesECanaisV4": "Sistema v4 em Ajustes e Canais: SecaoDePagina cartao (16px, --line, --surface, título dentro). Ajustes: Aparência, Conta (pílula do plano ao lado de Plano e cobrança), Integrações (○ Indisponível); Avançado só para admin. Canais: lista num cartão, cada canal com ícone em --fill, nome e plataforma, Pilula da situação (● Pronto, ▲ Sem chave, ○ Desligado, ◐ Salvando…), interruptor e ⋯; no celular a pílula desce para baixo do nome. Diálogo de canais: aberta em --fill-2, Pronto em --ok, pendências em --aviso.",
     "webinarsV4": "Sistema v4 em Webinars: a lista num cartão só (o ul segue pai direto das linhas, por causa de useFocoNaLista), com o título de cada grupo como uma linha em --fill com a contagem em mono. A próxima live com horário leva a contagem numa Pilula escolhido; sem pílula nas outras linhas. Carregando, falha e vazio, cada um num cartão. Diálogo de agendar: estado da plataforma em --ok (pronto), --aviso (falta algo) ou --ink-lo.",
     "planoEContaV4": "Sistema v4 em Plano e conta: Plano e cobrança em três cartões (Seu plano com o nome e a Pilula da situação do plano; Planos com o seletor Mensal/Anual; Perguntas). ListaDePlanos marca o plano atual com a Pilula '● Seu plano' e os ✓ em --ok; dentro do cartão não leva linhas de abertura e fechamento. LinhaDeAcao aceita um nó no título. Dados de cadastro: Nome e E-mail num cartão. ContatoDosPlanos: \"Falar com a gente\" (mailto) e o endereço à vista; fantasma com plano, primário para quem está sem, na página e no modal que barra a live.",
-    "adminEEntradaV4": "Sistema v4 em Administração e entrada: Clientes num SecaoDePagina cartao; o plano de cada cliente numa Pilula (pago ok, teste em curso neutro, teste encerrado aviso) com a data do teste embaixo. Entrar e Criar conta: título solto e o que se faz num cartão de 16px (aviso de falha, botão do Google, termos, formulário de desenvolvimento); só a pele mudou."
+    "adminEEntradaV4": "Sistema v4 em Administração e entrada: Clientes num SecaoDePagina cartao; o plano de cada cliente numa Pilula (pago ok, teste em curso neutro, teste encerrado aviso) com a data do teste embaixo. Entrar e Criar conta: título solto e o que se faz num cartão de 16px (aviso de falha, botão do Google, termos, formulário de desenvolvimento); só a pele mudou.",
+    "sistemaV6": {
+      "estado": "Fundações no código desde 25 de dezembro de 2026; nenhuma tela as usa. O que o estúdio mostra segue o v5 (estudioV5 e console). Cada regra que o v6 troca só é reescrita no passo que a aplicar.",
+      "proposta": "audit/14-SISTEMA-V6-LUZ-DE-PALCO.md",
+      "escopo": "Só dentro de [data-surface=\"console\"]; a amostra é /especime.html, só no servidor de desenvolvimento.",
+      "tokens": {
+        "onde": "src/index.css, no fim do primeiro bloco do console",
+        "cores": {
+          "poco": "#060607",
+          "ilha-solida": "#1B1B1E",
+          "vidro-solido": "#26262B",
+          "tecla-topo": "#3B3C43",
+          "tecla-base": "#2C2D32",
+          "tecla-lado": "#0E0E11",
+          "acao-topo": "#356FE6",
+          "acao-base": "#2A62D6",
+          "acao-lado": "#16346F",
+          "perda-fundo": "#3A1319",
+          "perda-fundo-2": "#2E0F14",
+          "lancar-de": "#306CE1",
+          "lancar-meio": "#8057E0",
+          "lancar-para": "#CE327B",
+          "lancar-lado": "#24195C",
+          "ar-luz": "#FF7880"
+        },
+        "translucidos": {
+          "ilha-fina": "rgb(44 44 52 / 0.38)",
+          "ilha-densa": "rgb(21 21 25 / 0.74)",
+          "vidro-tom": "rgb(30 30 36 / 0.66)",
+          "fumaca": "rgb(0 0 0 / 0.6)",
+          "realce": "rgb(255 255 255 / 0.05)",
+          "realce-2": "rgb(255 255 255 / 0.085)",
+          "fio": "rgb(255 255 255 / 0.085)",
+          "borda-de-luz": "rgb(255 255 255 / 0.3)"
+        },
+        "numeros": {
+          "luz-teto": "0.019 (a luminância mais alta da sala ao lado do quadro)",
+          "vidro-brilho": "0.42 (o último passo do filtro do vidro)"
+        },
+        "raios": {
+          "raio-foto": "3px",
+          "raio-tecla-p": "8px",
+          "raio-tecla-g": "12px",
+          "raio-ilha": "18px"
+        }
+      },
+      "materiais": ".ilha (painel fixo, com o lado do palco em --luz-direita, --luz-esquerda ou --luz-cima), .vidro (o que flutua: menus e avisos), .fumaca (o escuro sob um diálogo, sem desfoque) e .dialogo-solido (sólido sempre). A ilha e o vidro não rolam: a rolagem vai num elemento filho, com 4px de respiro em volta das teclas.",
+      "pecas": ".tecla (normal, --discreta, --acao, --perigo, --lancar, --armada; --p 30px, 36px, --g 40px; --quadrada), .placa (--no-ar, --perda, --aviso) e .lampada (--ok, --aviso, --desligada, --andamento). Primitivas em src/components/ui/: Ilha, Tecla (a palavra é obrigatória), TeclaDeIcone (o rótulo é obrigatório), Placa e Lampada (sempre aria-hidden).",
+      "material": {
+        "regra": "Sólido é o padrão, escrito na regra comum. O vidro só vale com data-material=\"vidro\" no <html>, que o estúdio escreve enquanto está aberto (src/lib/useMaterialDoEstudio.ts, decisão em src/lib/materialDoEstudio.ts).",
+        "vidroQuando": "janela de 64rem ou mais (TELA_LARGA); sem prefers-reduced-transparency: reduce; sem prefers-contrast: more; e o programa sem perder quadros.",
+        "semDesfoque": "Onde o navegador não tem backdrop-filter, o vidro fica sólido pelo CSS (@supports not)."
+      },
+      "vigiaDosQuadros": {
+        "onde": "src/lib/palco/vigiaDosQuadros.ts, chamado pelo laço em src/lib/palco/compositor.ts",
+        "atrasado": "mais de 45 ms entre dois quadros desenhados",
+        "janelaRuim": "janela de 1 s com um quinto dos quadros, ou um terço do tempo, em quadros atrasados; uma parada de 1 a 5 s vale uma janela ruim; acima de 5 s (o computador dormiu) a conta recomeça",
+        "sobrecarga": "três janelas ruins em seguida, passados os 5 s da abertura; daí em diante o estúdio fica no sólido até a pessoa sair",
+        "limite": "Em telas de 31 a 44 Hz e de 62 a 66 Hz o próprio laço desenha abaixo de 23 quadros por segundo, e o estúdio é sempre sólido.",
+        "medir": "Em desenvolvimento, window.__pwQuadros() dá quadros, atrasados, piorIntervaloMs e tempoMs; conta só o laço, não o que a gravação perde depois do desenho."
+      },
+      "excecoes": "Valem só nas classes do v6, e em nenhuma tela ainda: a tecla tem relevo e lado; .tecla--lancar usa o degradê da marca aprofundado; o anel de foco é branco, 2px, afastado 2px, e mantém o raio de cada peça; o que flutua usa --sombra-alta."
+    }
   },
   "components": [
     {
@@ -1026,7 +1093,7 @@
   ],
   "narrative": {
     "northStar": "O Lançador",
-    "overview": "Sistema v4 (dezembro de 2026, sobre a direção D): teclas planas na linguagem da Magic UI (primário azul cheio em --acao, secundário em tom --fill com linha fina, discreto só texto), cantos de 10/14/16/20px, IBM Plex Sans e Mono, e cor de função: azul para a ação e o escolhido (--sel em tom azul com contorno --sel-line), verde para o pronto (--ok), âmbar para a pendência (--aviso), vermelho para o ar, o destrutivo e o erro de campo, sempre com forma e palavra. Contornos de controle a 3:1. A casca troca o brilho de canto por uma trama de pontos; três efeitos com função (uma volta de luz no palco ao entrar no ar, brilho em \"Entrar ao vivo\", luz sob o ponteiro nos cartões) param com movimento reduzido. Estúdio v5 (dezembro de 2026): o estúdio, e só ele, foi refeito para mostrar menos de cada vez, com a imagem maior, as pessoas numa coluna à esquerda, uma barra só sob o programa e ilhas com teclas cheias. Direção D, \"Preto limpo\" (dezembro de 2026): a rampa azul-marinho virou um preto neutro na mesma luminância, os papéis desceram um degrau, a seleção é branca e neutra, a marca como tinta mora em --acento, os raios ficaram mais retos (controles 10px, campos e menus 12px, diálogos 16px) e a casca ganhou o brilho de canto; o estúdio usa os mesmos papéis da casca escura. A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é \"Entrar no estúdio\". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Poppins e em quatro tamanhos. A estrutura é feita de linhas de 1px.\n\nA cor é escassa de propósito. O azul da marca preenche só o botão da ação da tela, e o vermelho do tally pertence ao ar (e, como texto, às ações que apagam algo). Todo o resto, inclusive os estados \"ligado\", \"selecionado\" e \"atual\", sobe ou desce na rampa neutra. O estado é dito por ícone e palavra, e não por matiz. A rampa foi gerada com luminância casada contra o cinza neutro, e por isso o marinho não custa contraste.\n\nO site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é \"Começar grátis\" (criar a conta), e o produto aparece funcionando, em demonstrações da interface com dados de exemplo que dizem ser demonstração (Vitrine do início).\n\nA densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo ([data-surface=\"console\"]), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies são da mesma rampa da casca, em degraus que se veem: a página quase preta, as ilhas dos controles acima dela e os cartões acima das ilhas; o palco continua preto.\n\nO estúdio corta DIRETO por padrão: um monitor só, o programa, e clicar numa cena já o troca. A mesa de corte (preview, Corte, Fusão e a lista do próximo corte) é preferência de quem produz. São três colunas: as pessoas da chamada à esquerda, o programa grande com uma barra só embaixo (cenas de um lado, aparelhos do outro) no meio, e as ferramentas à direita; os lados abrem e fecham, e a imagem fica com o que sobra. O botão principal da barra é sempre o próximo passo. Convidados entram por um link de sala, como numa chamada, e no palco aparecem em todas as cenas, ao lado de quem opera. O ar existe: \"Entrar ao vivo\" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o carmim acende, no anel do programa e na pílula \"No ar\" (Regra do Ar). Não há relatório nem telemetria; a gravação é local, um arquivo baixado neste computador.",
+    "overview": "Sistema v4 (dezembro de 2026, sobre a direção D): teclas planas na linguagem da Magic UI (primário azul cheio em --acao, secundário em tom --fill com linha fina, discreto só texto), cantos de 10/14/16/20px, IBM Plex Sans e Mono, e cor de função: azul para a ação e o escolhido (--sel em tom azul com contorno --sel-line), verde para o pronto (--ok), âmbar para a pendência (--aviso), vermelho para o ar, o destrutivo e o erro de campo, sempre com forma e palavra. Contornos de controle a 3:1. A casca troca o brilho de canto por uma trama de pontos; três efeitos com função (uma volta de luz no palco ao entrar no ar, brilho em \"Entrar ao vivo\", luz sob o ponteiro nos cartões) param com movimento reduzido. Estúdio v5 (dezembro de 2026): o estúdio, e só ele, foi refeito para mostrar menos de cada vez, com a imagem maior, as pessoas numa coluna à esquerda, uma barra só sob o programa e ilhas com teclas cheias. Direção D, \"Preto limpo\" (dezembro de 2026): a rampa azul-marinho virou um preto neutro na mesma luminância, os papéis desceram um degrau, a seleção é branca e neutra, a marca como tinta mora em --acento, os raios ficaram mais retos (controles 10px, campos e menus 12px, diálogos 16px) e a casca ganhou o brilho de canto; o estúdio usa os mesmos papéis da casca escura. A casca do PwStreamer (tudo fora do estúdio) existe para levar o anfitrião ao ar. Cada tela tem uma ação, e o resto é estado. No Painel, essa ação é \"Entrar no estúdio\". A tela diz o que vem a seguir, para onde a live vai e o que falta consertar. Não mostra indicadores, cartões nem nada do que o produto sabe fazer sem que a tarefa do momento peça. É uma coluna estreita sobre uma rampa azul-marinho de 18 degraus, em Poppins e em quatro tamanhos. A estrutura é feita de linhas de 1px.\n\nA cor é escassa de propósito. O azul da marca preenche só o botão da ação da tela, e o vermelho do tally pertence ao ar (e, como texto, às ações que apagam algo). Todo o resto, inclusive os estados \"ligado\", \"selecionado\" e \"atual\", sobe ou desce na rampa neutra. O estado é dito por ícone e palavra, e não por matiz. A rampa foi gerada com luminância casada contra o cinza neutro, e por isso o marinho não custa contraste.\n\nO site público (início, Entrar e Criar conta) fala com a mesma voz. A ação da tela é \"Começar grátis\" (criar a conta), e o produto aparece funcionando, em demonstrações da interface com dados de exemplo que dizem ser demonstração (Vitrine do início).\n\nA densidade é baixa na casca e alta no estúdio. O estúdio é outro escopo ([data-surface=\"console\"]), escuro sempre, mesmo no tema claro, porque o operador se adapta à luminância do entorno do vídeo e ela não pode mudar no meio de uma live. As superfícies são da mesma rampa da casca, em degraus que se veem: a página quase preta, as ilhas dos controles acima dela e os cartões acima das ilhas; o palco continua preto.\n\nO estúdio corta DIRETO por padrão: um monitor só, o programa, e clicar numa cena já o troca. A mesa de corte (preview, Corte, Fusão e a lista do próximo corte) é preferência de quem produz. São três colunas: as pessoas da chamada à esquerda, o programa grande com uma barra só embaixo (cenas de um lado, aparelhos do outro) no meio, e as ferramentas à direita; os lados abrem e fecham, e a imagem fica com o que sobra. O botão principal da barra é sempre o próximo passo. Convidados entram por um link de sala, como numa chamada, e no palco aparecem em todas as cenas, ao lado de quem opera. O ar existe: \"Entrar ao vivo\" leva o programa aos canais prontos pelo motor de transmissão (`motor/`), e só então o carmim acende, no anel do programa e na pílula \"No ar\" (Regra do Ar). Não há relatório nem telemetria; a gravação é local, um arquivo baixado neste computador.\n\nSistema v6, \"Luz de palco\": fundações (25 de dezembro de 2026, ainda em nenhuma tela). Os tokens, os materiais (.ilha, .vidro, .fumaca, .dialogo-solido) e as peças (.tecla, .placa, .lampada) do próximo sistema do estúdio estão no código, e nenhuma tela os usa: o que o estúdio mostra segue o v5. Sólido é o padrão; o vidro só vale com data-material=\"vidro\" no <html>, com a janela de 64rem ou mais, sem pedido do sistema por menos transparência ou mais contraste, e com o programa sem perder quadros. Os detalhes estão em extensions.sistemaV6.",
     "keyCharacteristics": [
       "Uma ação colorida por tela; o resto em tinta neutra.",
       "Vermelho = ar. Não entra em gráfico, em alerta, em erro de campo nem em decoração.",
