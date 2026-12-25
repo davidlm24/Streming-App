@@ -125,7 +125,7 @@ Nineteen glyphs for the studio's nouns and signs (microphone, muted, camera, cam
 
 ### Motion
 
-Three moments, each with an end. Pressing a key: it travels 2px and comes back in 120 ms. Going live: the frame carries the brand gradient while connecting, then turns red once. A Fusão: the mix between preview and program for exactly its length. Nothing decorative loops; the microphone's meter and the clock move because they are readings. Under a pointer a dark key brightens and a coloured key darkens, so its label never loses contrast. With reduced motion, every state arrives at once and light A is switched off.
+Three moments, each with an end. Pressing a key: it travels 2px and comes back in 120 ms. Going live: the frame carries the brand gradient while connecting, then turns red once. A Fusão: the mix between preview and program for exactly its length. Nothing decorative loops; the microphone's meter and the clock move because they are readings. Under a pointer a dark key brightens and a coloured key darkens, so its label loses little contrast: the filter darkens the label with the key, and the very top edge of the action key falls to 4.41:1 while the area the label covers stays at 4.6:1 or more. With reduced motion, every state arrives at once and light A is switched off.
 
 ## The four shapes
 
@@ -164,7 +164,7 @@ These need the owner's yes, because they rewrite rules in `DESIGN.md`:
 ## Accessibility and fallbacks
 
 - Contrast is measured on the composite, at the brightest the light can be, not on token pairs. In the nine studio artboards no text is under 4.5:1 (the weakest are white on the launch key at 4.80:1 and the "No ar" plate at 5.02:1) and no state mark is under 3:1 (the weakest is the grey wire of rehearsal at 3.3:1). The on-air frame holds 3:1 against the room under all three lights (3.0 to 3.2:1 at its weakest point) and 4.18:1 against the black line inside it. The rehearsal frame holds 4:1 or more against the room, and 3:1 where a menu's shadow falls on it.
-- A solid twin replaces every translucent surface on phones and under `prefers-reduced-transparency` and `prefers-contrast: more`; the phone mockup is drawn in it. Where the browser lacks backdrop filters the glass turns solid. Falling to the twin when the program starts losing frames belongs to the build, not to the mockups.
+- A solid twin replaces every translucent surface on phones and under `prefers-reduced-transparency` and `prefers-contrast: more`; the phone mockup is drawn in it. In the build the cut is 1024 px of window width, so tablets get the solid twin too. Where the browser lacks backdrop filters the glass turns solid. Falling to the twin when the program starts losing frames belongs to the build, not to the mockups.
 - Under forced colours the frame in every state, the bars, the lamps, the wires and the meter take a system colour, a disabled key looks disabled, and every state keeps its word. With more contrast, islands, keys and miniatures gain an edge of 3:1 or more, and pictures that are out of the program are no longer dimmed.
 - The focus ring is white with a dark gap on glass, on a key and on a red plate (dark with a light gap on paper), and it is whole on every control that was checked. Where a control sits against an edge, the ring is drawn inside it.
 - **Focus follows the key.** A key that changes state is the same element before and after. When a key's own action removes it, focus goes to the control that takes its place: a person moved between stage and backstage keeps focus on their key; "Entrar ao vivo" hands it to "Cancelar" and then to "Encerrar…"; "Encerrar…" hands it to the launch key; a "Ligar" key in the signal path hands it to the row that replaces it; opening or closing Pessoas, or closing a tool, hands it to the key that undoes that. "Dispensar" hands it to a harmless neighbour, not to the launch key. On the phone, which has no launch key, focus goes to the title after "Encerrar…".
@@ -229,4 +229,4 @@ The audit's technical section has the detail. In order:
 5. **The phone twin, then the documents**: `DESIGN.md`, its sidecar and the design-system page.
 6. **The dashboard and the rest of the app**, as a separate decision.
 
-Each step ends with a live run with a guest and a recording, and a measured frame count with the light on and off.
+Each step ends with a live run with a guest and a recording, and a measured frame count with the light on and off. Steps 1 and 2 are built in pull request #91, which changes nothing a screen shows; the visible change starts with step 3.
