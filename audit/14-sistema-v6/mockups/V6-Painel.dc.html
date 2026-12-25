@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel · Luz de palco</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.s{--poco:#060607;--ilha-a:rgba(44,44,52,.38);--ilha-b:rgba(21,21,25,.74);--ilha-s:#1B1B1E;--lift:rgba(255,255,255,.05);--lift2:rgba(255,255,255,.085);--fio:rgba(255,255,255,.085);
+--tecla-a:#3B3C43;--tecla-b:#2C2D32;--lado:#0E0E11;--tela:#0B0B0D;
+--hi:#F4F4F8;--ink:#E0E0E2;--lo:#AAAAAD;--dim:#8A8B8D;
+--azul2:#7FAAEC;
+--verde:#3DDC84;--ambar:#F5B83D;--ar:#D91F2D;--ar-luz:#FF7880;--art:#F4666A;
+--lanc:linear-gradient(135deg,#306CE1 0%,#8057E0 52%,#CE327B 100%);
+--borda:rgba(255,255,255,.3);--chapa:#0B0B0D;
+--r-foto:3px;--r-tecla-p:8px;--r-tecla:10px;--r-tecla-g:12px;--r-vidro:14px;--r-ilha:18px;
+font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.4;color:var(--ink);background:var(--poco);box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate}
+.s *{box-sizing:border-box}
+:where(.s) button,:where(.s) input{font:inherit;color:inherit;margin:0}
+:where(.s) button{cursor:pointer}
+:where(.s) h1,:where(.s) h2,:where(.s) h3,:where(.s) p{margin:0}
+:where(.s) :focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.s ::selection{background:rgba(255,255,255,.24);color:#FFFFFF}
+.s input{caret-color:var(--hi)}
+.s :is(button,input):disabled,.s .inerte{opacity:.5;filter:none;cursor:default;pointer-events:none}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sg{display:inline-flex;align-items:center;gap:6px}
+.s .t16{font-size:16px;font-weight:600;color:var(--hi);line-height:1.3}
+.s .p12{font-size:12px;line-height:16px;color:var(--lo)}
+.hi{color:var(--hi)}.ve{color:var(--verde)}.am{color:var(--ambar)}.ve2{color:var(--art)}.lo{color:var(--lo)}
+
+/* MATERIALS. The island is smoked glass: thinner on the side that faces the stage, so the light shows through there */
+.ilha{position:relative;background:linear-gradient(var(--de,180deg),var(--ilha-a),var(--ilha-b) 150px);border-radius:var(--r-ilha);flex:none;display:flex}
+.ilha::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(var(--de,180deg),var(--borda),rgba(255,255,255,.07) 30%,rgba(255,255,255,.035) 62%);-webkit-mask:linear-gradient(#000000 0 0) content-box,linear-gradient(#000000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000000 0 0) content-box exclude,linear-gradient(#000000 0 0)}
+.ilha.lz-d{--de:270deg}.ilha.lz-e{--de:90deg}.ilha.lz-c{--de:180deg}
+.s.no .ilha,[data-ar] .ilha{--borda:rgba(255,128,134,.34)}
+.s.no .ilha.neutra,[data-ar] .ilha.neutra{--borda:rgba(255,255,255,.3)}
+.s.caiu .ilha{--borda:rgba(255,255,255,.08)}
+.s.solido .ilha{background:var(--ilha-s)}
+/* glass: only what floats over the picture or over moving content. Brightness comes last, so white behind it has a ceiling */
+.vidro{background:rgba(30,30,36,.66);backdrop-filter:blur(22px) saturate(1.5) brightness(.42);-webkit-backdrop-filter:blur(22px) saturate(1.5) brightness(.42);border-radius:var(--r-vidro);position:relative;box-shadow:0 24px 60px -18px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.4)}
+.vidro::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.06) 40%,rgba(255,255,255,.1));-webkit-mask:linear-gradient(#000000 0 0) content-box,linear-gradient(#000000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000000 0 0) content-box exclude,linear-gradient(#000000 0 0)}
+.s.solido .vidro{background:#26262B;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* smoke: the dim under a dialog. No blur, and the picture stays uncovered */
+.fumaca{background:rgba(0,0,0,.6)}
+/* a dialog is solid: it holds a decision */
+.dlg{background:var(--ilha-s);border-radius:var(--r-vidro);box-shadow:0 24px 60px -18px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.1);padding:20px}
+
+/* THE LIGHT behind the frame. One field, in the frame's own shape, falling off with distance.
+   One ceiling whatever the source: beside the frame the room never passes 1.9% of white, so the on-air frame keeps 3:1 against it */
+.luz{position:absolute;z-index:-1;pointer-events:none;inset:-32% -42% -44%;opacity:var(--luz-f,.72);transition:opacity .6s ease;-webkit-mask:linear-gradient(90deg,transparent,#000000 27%,#000000 73%,transparent),linear-gradient(transparent,#000000 22%,#000000 74%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000000 27%,#000000 73%,transparent),linear-gradient(transparent,#000000 22%,#000000 74%,transparent);mask-composite:intersect}
+@property --ganho{syntax:"<number>";inherits:false;initial-value:1}
+/* the level falls at once when the picture changes and rises slowly once it has settled (.sobe), so a cut never swells the room */
+.luz.prog{filter:url(#f-luz) blur(var(--borrao,58px)) brightness(var(--ganho,1));--luz-f:1}
+.luz.prog.sobe{transition:opacity .6s ease,--ganho 1.2s ease}
+.luz .gente{transition:left 1.2s linear,top 1.2s linear,width 1.2s linear,height 1.2s linear,opacity 1.2s linear}
+/* in the light's copy nothing is black: a tile adds only its picture, and a camera that is off adds nothing */
+.luz .gente{background:transparent}.luz .gente:has(.semv){visibility:hidden}
+/* the show's colour has its own cap: no lighter than .46 and no more vivid than .15, whatever colour the show picks */
+.luz.cor{filter:blur(46px);background:var(--l1);background:oklch(from var(--l1) min(l,.46) min(c,.15) h);--luz-f:.36}
+.luz.marca{filter:blur(46px);background:radial-gradient(closest-side,#6A46C8 55%,transparent),linear-gradient(100deg,#2A5FC9,#B82E69);--luz-f:.37}
+.s.caiu .luz{opacity:0}
+.s.solido .luz{display:none}
+
+/* KEYS: the only solid things. A key has a side, and it travels when pressed */
+.b{height:36px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--r-tecla);background:linear-gradient(180deg,var(--tecla-a),var(--tecla-b));color:var(--hi);font-size:14px;font-weight:500;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 var(--lado),0 3px 0 rgba(0,0,0,.45);transition:transform .12s cubic-bezier(.2,.7,.2,1),filter .12s}
+.b:active{transform:translateY(2px);filter:brightness(.92);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.b.gh{background:transparent;box-shadow:none;color:var(--ink);padding:0 10px}
+.b.gh:active{transform:translateY(1px) scale(.98);box-shadow:none}
+.b.sm{height:30px;padding:0 12px;border-radius:var(--r-tecla-p)}
+.b.q{width:32px;padding:0}
+.b .i{width:18px;height:18px;stroke-width:2.1}
+.b.acao{background:linear-gradient(180deg,#356FE6,#2A62D6);color:#FFFFFF;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 #16346F,0 3px 0 rgba(0,0,0,.45)}
+/* danger is a dark key with the colour of loss in its words. Carmine fills only what is on air */
+.b.perigo{background:linear-gradient(180deg,#3A1319,#2E0F14);color:var(--art);font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 var(--lado),0 3px 0 rgba(0,0,0,.45)}
+/* the launch key: the logo turned into a key. The brand gradient has this one job among controls */
+.b.lanc{position:relative;height:40px;padding:0 18px 0 13px;border-radius:var(--r-tecla-g);background:var(--lanc);color:#FFFFFF;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #24195C,0 3px 0 rgba(0,0,0,.5)}
+.b.lanc::after{content:'';position:absolute;inset:-3px -3px -5px;border-radius:calc(var(--r-tecla-g) + 3px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);pointer-events:none}
+.b.lanc .i{width:20px;height:20px}
+/* armed: a dark cap that carries the preview's own mark, with a deeper side. It turns blue only under the finger */
+.b.arm{position:relative;background:linear-gradient(180deg,var(--tecla-a),var(--tecla-b));color:var(--hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 var(--lado),0 5px 0 rgba(0,0,0,.45)}
+.b.arm::after{content:'';position:absolute;left:14px;right:14px;bottom:9px;height:2px;background:linear-gradient(90deg,var(--azul2) 0 14px,transparent 14px calc(100% - 14px),var(--azul2) calc(100% - 14px))}
+/* a pressed key loses its side, whatever its colour; the launch key's collar stays where it is */
+.b.acao:active,.b.perigo:active,.b.lanc:active,.b.arm:active{box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.b.lanc:active::after{transform:translateY(-2px)}
+.b.arm:active{background:var(--azul2);color:#0B0B0D;filter:none;transform:translateY(4px)}
+
+/* SIGNS are plates, not keys: square corners, flat, in a bezel. A lamp never stands without its word */
+.lamp{width:8px;height:8px;border-radius:50%;flex:none;background:rgba(255,255,255,.22)}
+.lamp.ve{background:var(--verde)}
+.lamp.am{background:var(--ambar);border-radius:0;width:9px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.lamp.oc{background:transparent;box-shadow:inset 0 0 0 1.5px var(--lo)}
+/* a step in progress: half a disc, in ink. Amber is kept for what needs attention */
+.lamp.co{background:linear-gradient(90deg,var(--ink) 50%,transparent 0);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.est{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 6px;color:var(--ink);font-weight:500;white-space:nowrap}
+.noar{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 12px 0 11px;margin:0 3px;border-radius:var(--r-foto);background:var(--ar);color:#FFFFFF;font-weight:600;white-space:nowrap;box-shadow:0 0 0 2px #0B0B0D,0 0 0 3px rgba(255,255,255,.2)}
+.noar .lamp{background:#FFFFFF}
+.noar .bl{display:inline-flex;align-items:baseline;gap:10px}
+.noar .m{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1}
+.perda{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 10px;margin:0 3px;border-radius:var(--r-foto);background:#3A1319;color:var(--hi);font-weight:500;white-space:nowrap;box-shadow:0 0 0 2px #0B0B0D,0 0 0 3px rgba(244,102,106,.5)}
+.perda .i{color:var(--art)}
+
+/* the top */
+.topo{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 8px;position:relative;z-index:2}
+.topo .b:not(.gh){height:40px;border-radius:var(--r-tecla-g)}
+.v{width:1px;height:20px;background:var(--fio);flex:none}
+.corpo{flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px;position:relative}
+.corpo>.ilha{z-index:2}
+.palco{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+/* the frame: a black keyline sits between the picture and the state colour */
+.quadro{position:relative;background:#000000;overflow:hidden;flex:none;outline:1px solid #000000}
+.moldura{position:relative;padding:3px;background:rgba(255,255,255,.5);flex:none}
+.moldura.no{background:var(--ar)}
+.moldura.con{background:var(--lanc)}
+/* dropped: four brackets and nothing between them. A picture held by its corners, with no edge */
+.moldura.caiu{--t:var(--art);--c:linear-gradient(var(--t),var(--t));background:var(--c) left top/32px 3px no-repeat,var(--c) left top/3px 32px no-repeat,var(--c) right top/32px 3px no-repeat,var(--c) right top/3px 32px no-repeat,var(--c) left bottom/32px 3px no-repeat,var(--c) left bottom/3px 32px no-repeat,var(--c) right bottom/32px 3px no-repeat,var(--c) right bottom/3px 32px no-repeat}
+.gente{position:absolute;overflow:hidden;background:#101012;transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease,opacity .3s ease}
+.nome{position:absolute;left:0;bottom:0;padding:.35cqw .9cqw;background:rgba(0,0,0,.72);color:#FFFFFF;font-size:1.25cqw;font-weight:500;line-height:1.3;white-space:nowrap}
+/* a person whose camera is off, as the program draws it: a silhouette and the reason */
+.semv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8cqw;background:#000000;color:#A2ACB7;font-size:1.5cqw;line-height:1.2;text-align:center;white-space:nowrap}
+.semv svg{height:40%;max-height:10cqw;aspect-ratio:1;flex:none}
+.th .semv{font-size:12px;font-weight:500;line-height:14px;background:#101012}
+.regua{height:32px;flex:none;display:flex;align-items:center;gap:10px}
+.regua .b.q{margin-right:-7px}.regua .b.q:focus-visible{outline-offset:-2px}
+.recado{position:relative;top:-3px;height:28px;display:inline-flex;align-items:center;gap:8px;padding:0 3px 0 10px;border-radius:var(--r-foto);background:#2C2414;box-shadow:inset 0 0 0 1px rgba(245,184,61,.4);color:var(--hi);font-size:14px;white-space:nowrap}
+.recado.pe{background:#3A1319;box-shadow:inset 0 0 0 1px rgba(244,102,106,.5)}
+.recado .i{width:13px;height:13px}
+/* a key inside a notice is still a key: a cap with a side. Its target is 24px, a little taller than the cap */
+.recado button{position:relative;height:22px;padding:0 10px;border:0;border-radius:var(--r-tecla-p);background:linear-gradient(180deg,var(--tecla-a),var(--tecla-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 var(--lado);color:var(--hi);font-weight:500;transition:transform .12s cubic-bezier(.2,.7,.2,1),filter .12s}
+.recado button::before{content:'';position:absolute;inset:-1px 0}
+.recado button:active{transform:translateY(1px);filter:brightness(.92);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+
+/* THE DESK under the program: scene keys on the left, instruments on the right */
+.mesa{flex:none;align-items:stretch;justify-content:space-between;padding:7px 7px 9px;gap:10px;container:mesa/inline-size}
+.grupo{display:flex;gap:4px}
+/* a scene key is a small monitor with a tally bar. State is colour, ring and tally, never weight */
+.ck{position:relative;width:68px;height:66px;padding:1px 0 0;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:calc(var(--r-ilha) - 7px);background:transparent;color:var(--lo);font-size:12px;line-height:14px;font-weight:500;text-align:center;text-wrap:balance;transition:transform .12s cubic-bezier(.2,.7,.2,1)}
+.ck .tl{width:52px;height:30px;flex:none;border-radius:var(--r-foto);background:var(--tela);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:var(--dim);--chapa:#0B0B0D}
+.ck .tl svg{width:40px;height:24px}
+.ck .ta{width:52px;height:3px;flex:none;background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) top/100% 2px no-repeat}
+.ck:active{transform:translateY(1px) scale(.975)}
+.ck.on{color:var(--hi)}
+.ck.on .tl{background:#202026;--chapa:#202026;color:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(255,255,255,.62)}
+.ck.on .ta{background:linear-gradient(#FFFFFF,#FFFFFF) top/100% 2px no-repeat}
+.s.no .ck.on .tl,[data-ar] .ck.on .tl{box-shadow:inset 0 0 0 1px var(--ar-luz)}
+.s.no .ck.on .ta,[data-ar] .ck.on .ta{background:var(--ar-luz)}
+.ck.pv{color:var(--hi)}
+.ck.pv .tl{box-shadow:inset 0 0 0 1px var(--azul2);color:var(--azul2)}
+.ck.pv .ta{background:linear-gradient(90deg,var(--azul2) 0 14px,transparent 14px calc(100% - 14px),var(--azul2) calc(100% - 14px)) top/100% 2px no-repeat}
+/* the scene keys take what the desk has: closer on a narrow desk, wider on a long one. The sizes are the desk's content box */
+@container mesa (max-width:895px){.ck{width:64px}.ck:focus-visible{outline-offset:1px}}
+@container mesa (min-width:1080px){.ck{width:98px}}
+/* an instrument is a solid key that leads with its reading, and says its state with a lamp and a word, the lamp before the word */
+.ik{position:relative;width:60px;height:66px;padding:9px 2px 0;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;border-radius:var(--r-tecla);background:linear-gradient(180deg,var(--tecla-a),var(--tecla-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 var(--lado);color:var(--ink);font-size:12px;line-height:14px;font-weight:500;white-space:nowrap;transition:transform .12s cubic-bezier(.2,.7,.2,1),filter .12s}
+.ik:active{transform:translateY(2px);filter:brightness(.92);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.ik .ic{position:relative;height:25px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--hi)}
+.ik .i{width:22px;height:22px}
+.ik .lt2{position:relative;width:44px;height:25px;flex:none;border-radius:var(--r-foto);overflow:hidden;background:#101012;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.ik .sg{gap:5px}
+.ik .lamp{width:6px;height:6px}
+.ik .lamp.am{width:7px;height:7px}
+.ik .ta{position:absolute;left:0;right:0;bottom:-5px;height:3px;background:linear-gradient(#FFFFFF,#FFFFFF) top/100% 2px no-repeat}
+.s.no .ik .ta,[data-ar] .ik .ta{background:var(--ar-luz)}
+.ik.mal{color:var(--ambar)}.ik.mal .ic{color:var(--ambar)}
+.ik.on{color:var(--hi)}
+.ik.cam{width:76px;padding:9px 0 0}
+.ik.rec{width:78px}
+.ik.mic{width:114px;padding:9px 8px 0}
+.ik.mic .ic{justify-content:flex-start}
+/* the level: twelve whole segments, eight green, two amber, two peak */
+.vu{flex:none;width:70px;height:10px;background:rgba(0,0,0,.5);overflow:hidden;-webkit-mask:repeating-linear-gradient(90deg,#000000 0 4px,transparent 4px 6px);mask:repeating-linear-gradient(90deg,#000000 0 4px,transparent 4px 6px);position:relative}
+.vu::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.16)}
+.vu span{position:absolute;inset:0 auto 0 0;width:40px;background:linear-gradient(90deg,#3DDC84 0 48px,#F5B83D 48px 60px,#FFFFFF 60px);animation:vu 1.9s steps(1) infinite}
+@keyframes vu{0%{width:40px}12%{width:52px}24%{width:28px}36%{width:46px}50%{width:58px}62%{width:34px}74%{width:52px}86%{width:22px}}
+.par{position:relative;display:flex;gap:1px}
+.par .ik{border-radius:var(--r-tecla) 0 0 var(--r-tecla);transform-origin:100% 50%}
+.par .sv{width:26px;border:0;padding:0;border-radius:0 var(--r-tecla) var(--r-tecla) 0;background:linear-gradient(180deg,var(--tecla-a),var(--tecla-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 var(--lado);color:var(--lo);display:flex;align-items:center;justify-content:center;transform-origin:0 50%;transition:transform .12s cubic-bezier(.2,.7,.2,1),filter .12s}
+.par .sv:active{transform:translateY(2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.par .sv:focus-visible{position:relative;z-index:1}
+.par .sv .i{width:14px;height:14px;stroke-width:2.7}
+/* a picture that is out of the program is dimmed: a face in the backstage, a graphic that is not on, the offer at rest */
+.pf.fora .th,.pp.fora .th{opacity:.6;filter:saturate(.6)}
+.ik .lt2.fora,.fila:not(.on) .mn:not(.amostra){opacity:.6}
+
+/* THE RAIL of tools: a name with a live reading over it and a marker, a 3px bar of ink that spans both. Names lead. Navigation is ink, never light */
+.trilho{width:80px;flex:none;display:flex;flex-direction:column;gap:2px;padding:8px 0}
+.ti{position:relative;width:80px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 0 1px;border:0;background:transparent;color:var(--ink);font-size:12px;line-height:14px;font-weight:500;transition:color .12s,transform .12s cubic-bezier(.2,.7,.2,1)}
+.ti:active{transform:translateY(1px) scale(.98)}
+.ti .rd{height:14px;display:flex;align-items:center;justify-content:center;gap:3px;word-spacing:-.3em;font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:12px;line-height:14px;color:var(--lo)}
+.ti .rd .lamp{width:6px;height:6px}.ti .rd .lamp.am{width:7px;height:7px}
+.ti .rd .i{color:var(--art)}
+/* the Programa node the signal path teaches, with a count: a square, never a minus */
+.ti .rd .tb{width:6px;height:6px;flex:none;margin-right:1px;border-radius:1px;background:#FFFFFF}
+.s.no .ti .rd .tb:not(.oc),[data-ar] .ti .rd .tb:not(.oc){background:var(--ar-luz)}
+.ti .rd .tb.oc{background:transparent;box-shadow:inset 0 0 0 1.5px var(--lo)}
+.ti .i{width:20px;height:20px}
+.ti.on{color:var(--hi)}
+.ti.on .rd{color:var(--ink)}
+.ti.on::before{content:'';position:absolute;left:0;top:16px;width:3px;height:24px;border-radius:0 3px 3px 0;background:var(--ink)}
+.trilho .ti.on::before{left:-2px;border-radius:2px}.trilho .ti.on:focus-visible::before{left:0}
+.painel{flex:1;min-width:0;display:flex;flex-direction:column;box-shadow:1px 0 0 var(--fio)}
+.pc{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:4px 3px 0 16px}
+.pb{flex:1;min-height:0;padding:6px 14px 14px;display:flex;flex-direction:column;gap:14px;overflow:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.abas{display:flex;gap:20px;padding:0 2px;box-shadow:inset 0 -1px 0 var(--fio);flex:none}
+.abas button{height:36px;border:0;background:transparent;padding:0;color:var(--lo);font-weight:500;position:relative;transition:transform .12s cubic-bezier(.2,.7,.2,1)}
+.abas button:active{transform:translateY(1px)}
+.abas button.on{color:var(--hi)}
+/* the open tab lights the hairline under it. One pixel: a bar is kept for what the public sees */
+.abas button.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink)}
+/* WHAT GOES ON AIR: a row led by a picture of the thing, with a tally bar and a latching key */
+.fila{display:flex;align-items:center;gap:10px;padding:9px 0}
+.fila+.fila{box-shadow:inset 0 1px 0 var(--fio)}
+.fila .mw{display:flex;flex-direction:column;gap:3px;flex:none}
+.fila .mn{position:relative;width:52px;height:30px;flex:none;border-radius:var(--r-foto);background:#0B0B0D;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);overflow:hidden}
+.fila .ta{height:3px}
+.fila.on .ta{background:linear-gradient(#FFFFFF,#FFFFFF) top/100% 2px no-repeat}
+.s.no .fila.on .ta,[data-ar] .fila.on .ta{background:var(--ar-luz)}
+.fila .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.fila .l1{display:flex;align-items:center;gap:6px;min-height:20px}.fila .l1 .hi{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .l2{display:flex;align-items:center;gap:8px}.fila .l2 .p12{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt3{width:24px;height:24px;margin-right:-6px;border:0;border-radius:var(--r-tecla-p);background:transparent;color:var(--lo);display:flex;align-items:center;justify-content:center;flex:none;padding:0;transition:transform .12s cubic-bezier(.2,.7,.2,1)}
+.pt3:active{transform:scale(.94)}
+/* the latch: a solid key with its lamp at the far end of the cap. One width, so it latches in place */
+.lt{width:122px;height:28px;padding:0 7px 0 6px;border:0;border-radius:var(--r-tecla-p);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;justify-content:space-between;gap:7px;flex:none;background:linear-gradient(180deg,var(--tecla-a),var(--tecla-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 var(--lado);color:var(--hi);transition:transform .12s cubic-bezier(.2,.7,.2,1),filter .12s}
+.lt:active{transform:translateY(2px);filter:brightness(.92);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.lt .lamp{order:2;width:7px;height:7px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--lo)}
+.lt.on .lamp{background:#FFFFFF;box-shadow:none}
+.s.no .lt.on .lamp,[data-ar] .lt.on .lamp{background:var(--ar-luz)}
+.lt.g{height:30px;font-size:14px;line-height:20px}
+/* THE PATH OF THE SIGNAL, in Preparar: sources join a bus, the bus feeds the program, the program feeds each channel.
+   A wire has the colour of what flows in it: green from a live source, amber from a muted one, grey to the channels in rehearsal, the on-air red when live */
+.rota{display:flex;flex-direction:column}
+.rt{position:relative;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 0 0 56px;width:100%;border:0;background:transparent;text-align:left;border-radius:var(--r-tecla-p);transition:transform .12s cubic-bezier(.2,.7,.2,1)}
+div.rt{padding-right:24px}
+div.rt.k{padding-right:0}
+button.rt:active{transform:translateY(1px)}
+.rt .d{margin-left:auto;color:var(--lo);font-size:12px;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt .i{width:16px;height:16px;color:var(--dim);stroke-width:2.4}
+.rt .fz{position:absolute;left:0;top:0;bottom:0;width:56px;pointer-events:none;--f:rgba(61,220,132,.62)}
+.rt .fz .saida{--f:rgba(255,255,255,.36)}
+.rt .fz .saida.vai{--f:var(--ar-luz)}
+.rt .fz i{position:absolute;display:block;background:var(--f)}
+.rt .fz .bus{left:19px;width:2px}
+.rt .fz .stub{top:50%;height:2px;margin-top:-1px}
+.rt .fz .stub.mu{--f:var(--ambar)}
+.rt .fz .lamp{position:absolute;top:50%;margin-top:-4px;width:8px;height:8px}
+.rt .fz .lamp.am{margin-top:-4.500px;width:9px;height:9px}
+.rt .fz .i{position:absolute;left:35px;top:50%;margin-top:-4.500px;color:var(--art)}
+.rt .fz .prog{position:absolute;left:14px;top:50%;margin-top:-6px;width:12px;height:12px;background:#FFFFFF;border-radius:1px}
+.s.no .rt .fz .prog,[data-ar] .rt .fz .prog{background:var(--ar-luz)}
+/* broken: the bus is cut into dashes and the wire stops short of the cross */
+.rt .fz.q .bus.saida{background:repeating-linear-gradient(180deg,var(--art) 0 5px,transparent 5px 9px)}
+.rt .fz.q .stub{--f:var(--art)}
+.li{min-height:44px;display:flex;align-items:center;gap:10px;padding:0 4px;width:100%;border:0;background:transparent;text-align:left;border-radius:var(--r-tecla-p)}
+div.li{border-radius:0}
+.li .d{margin-left:auto;color:var(--lo);font-size:12px;line-height:16px}
+.li .i{width:16px;height:16px;color:var(--dim);stroke-width:2.4}
+.s .inp::placeholder{color:var(--lo);opacity:1}
+.inp{height:40px;width:100%;padding:0 12px;border:0;border-radius:var(--r-tecla);background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.46);color:var(--hi);font-size:14px}
+.rot{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--lo)}
+.th{position:relative;overflow:hidden;flex:none;border-radius:var(--r-foto);background:#101012}
+.th.fora{opacity:.6}
+.s button:focus-visible>.th.fora{opacity:.9}
+/* people: the tally bar under a face says who is in the program */
+.pf{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;line-height:14px;font-weight:500;color:var(--ink);width:100%}
+.pf .ta,.pp .ta{height:3px;background:linear-gradient(#FFFFFF,#FFFFFF) top/100% 2px no-repeat}
+.pf .ta+span{margin-top:2px}
+.s.no .pf .ta,[data-ar] .pf .ta,.s.no .pp .ta,[data-ar] .pp .ta{background:var(--ar-luz)}
+.pf.fora .ta{visibility:hidden}
+.pp{display:flex;gap:8px;padding:6px 0}
+.pp .tw{display:flex;flex-direction:column;gap:3px;flex:none}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px}
+.sec h2{font-size:12px;line-height:16px;font-weight:600;color:var(--lo)}
+.menu{position:absolute;z-index:6;padding:6px;min-width:216px}
+.menu .mi{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;border:0;border-radius:var(--r-tecla-p);background:transparent;color:var(--hi);text-align:left;white-space:nowrap;font-size:14px;transition:transform .12s cubic-bezier(.2,.7,.2,1)}
+.menu .mi:active{transform:scale(.985)}
+.menu .mi.at{background:rgba(255,255,255,.12)}
+.menu .mt{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--ink);font-weight:500}
+.tal{display:block;height:3px;background:linear-gradient(#FFFFFF,#FFFFFF) top/100% 2px no-repeat}
+.s.no .tal,[data-ar] .tal{background:var(--ar-luz)}
+/* hover lifts a dark key and darkens a coloured one, so white on colour never loses contrast */
+@media (hover:hover){.b:hover:where(:not(:active)),.ik:hover:where(:not(:active)),.lt:hover:where(:not(:active)),.par .sv:hover:where(:not(:active)),.recado button:hover:where(:not(:active)){filter:brightness(1.14)}.b.gh:hover{background:var(--lift);filter:none}.b.lanc:hover,.b.acao:hover{filter:brightness(.92)}.ck:hover{color:var(--hi)}.ck:not(.on):not(.pv):hover .tl{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.ti:hover{color:var(--hi)}.abas button:hover{color:var(--hi)}.pt3:hover{background:var(--lift2);color:var(--hi)}button.rt:hover,button.li:hover{background:var(--lift)}button:hover>.th.fora{opacity:.9}.menu .mi:hover{background:rgba(255,255,255,.12)}}
+/* the solid twin answers the system, not only a build flag (the phone artboard still sets it with .solido) */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.s .ilha{background:var(--ilha-s)}.s .vidro{background:#26262B;backdrop-filter:none;-webkit-backdrop-filter:none}.s .luz{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.s .vidro{background:#26262B}}
+/* more contrast: besides the solid materials, every edge that tells one thing from another reaches 3:1 */
+@media (prefers-contrast:more){.s{--lo:#C6C6CA;--dim:#AAAAAD;--fio:rgba(255,255,255,.3)}.s .ilha::after{background:rgba(255,255,255,.4)}.s .moldura:not(.no):not(.con):not(.caiu){background:#8A8B8D}.s .ck:not(.on):not(.pv) .tl,.s .fila .mn{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}.s :where(.b:not(.gh,.acao,.lanc,.arm),.ik,.lt,.par .sv):not(:active){box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 2px 0 var(--lado)}.s .recado button:not(:active){box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 1px 0 var(--lado)}.s .b.arm:not(:active){box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 4px 0 var(--lado)}.s .th.fora,.s .fila:not(.on) .mn,.s .pf.fora .th,.s .pp.fora .th,.s .ik .lt2.fora,.s button:focus-visible>.th.fora,.s button:hover>.th.fora{opacity:1;filter:none}}
+/* forced colours: the state tokens are re-pointed to the palette, so every authored mark follows it */
+@media (forced-colors:active){.s{--verde:CanvasText;--ambar:CanvasText;--art:CanvasText;--lo:CanvasText;--dim:CanvasText;--ink:CanvasText;--ar-luz:Highlight;--azul2:Highlight}
+.ilha,.vidro,.dlg,.recado,.perda{border:1px solid CanvasText}.ilha::after,.vidro::after,.luz{display:none}
+.b,.ik,.lt,.inp,.par .sv,.ck .tl,.recado button{border:1px solid ButtonText}
+.noar{forced-color-adjust:none;background:Highlight;color:HighlightText}.s .noar .lamp{background:HighlightText}
+.lamp,.ta,.tal,.ti .rd .tb,.rt .fz i,.rt .fz .prog,.b.arm::after,.ti.on::before,.abas button.on::after,.vu span,.moldura,.quadro,.th,.mn,.lt2{forced-color-adjust:none}
+.lamp{background:CanvasText}
+.ck.on .ta,.pf .ta,.pp .ta,.fila.on .ta,.ik .ta,.tal,.ti .rd .tb,.ti.on::before,.abas button.on::after,.vu span,.lt.on .lamp{background:Highlight}
+.s .rt .fz,.s .rt .fz .saida:not(.vai){--f:CanvasText}.s .rt .fz .prog{background:CanvasText}
+.s .ck .tl{--chapa:Canvas}.s .ck.pv .tl{border:2px dashed ButtonText}
+.moldura,.moldura.con{background:CanvasText}.moldura.no{background:Highlight}.s :is(button,input):disabled{opacity:1;--hi:GrayText;--ink:GrayText;--lo:GrayText;--dim:GrayText}}
+/* reduced motion: states arrive at once and the light stops following cuts. The meter is a reading, so it keeps running */
+@media (prefers-reduced-motion:reduce){.gente{transition:none}.s .luz.prog{display:none}.b,.ik,.ck,.lt,.ti,.recado button,.abas button,.pt3,.rt,.menu .mi,.par .sv{transition:none}}
+/* THE LIGHT. Nothing is on air here, so the one emitter is the brand's light: the system's .luz.marca as it is, hung so
+   that its violet core sits on the top right corner, and falling off with distance. This rule gives it only its place,
+   its reach and its strength. A page without a frame keeps the limit that protects text: the bare page stays under 4% luminance (the studio's 1.9% ceiling
+   belongs to the room beside the frame). Nothing in it is red */
+.s .luz.canto{inset:-780px -1500px auto auto;width:3000px;height:1560px;--luz-f:.46;-webkit-mask:radial-gradient(closest-side,#000000 0,rgba(0,0,0,.7) 28%,rgba(0,0,0,.3) 60%,rgba(0,0,0,0) 100%);mask:radial-gradient(closest-side,#000000 0,rgba(0,0,0,.7) 28%,rgba(0,0,0,.3) 60%,rgba(0,0,0,0) 100%)}
+/* grain hides the 8-bit steps of a dark gradient; as an overlay it leaves the black of the room alone */
+.s .grao{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:overlay;opacity:.22}
+/* each island's thin side and its rim face that corner (--de); the rim weakens with the island's distance from it (--borda) */
+.s .rl{--de:252deg;--borda:rgba(255,255,255,.2)}
+.s .pr{--de:250deg;--borda:rgba(255,255,255,.32)}
+.s .ld{--de:217deg;--borda:rgba(255,255,255,.42)}
+.s .ag.ilha{--de:236deg;--borda:rgba(255,255,255,.18)}
+/* the page. Text of 14px and titles of 16px sit on 20px lines here, so every row lands on a whole pixel */
+.s .pn{flex:1;min-height:0;display:flex;gap:8px;padding:8px;line-height:20px}
+.s .pn .m{word-spacing:-.3em}
+.s .pn .t16{line-height:20px}
+/* THE RAIL: places, so each keeps its glyph. It is as wide as the studio's two rails and reads like the tools rail:
+   the name leads, and the glyph stands where a tool has its reading: in the reading's ink at rest, and as lit as its name
+   in the place you are in. The marker is the system's 3px bar of ink at the tab's edge, on the side of the page it opens */
+.s .rl{width:80px;flex-direction:column;align-items:center;padding:14px 0 12px}
+.s .rl .mc{height:28px;display:flex;align-items:center;margin-bottom:14px}
+.s .rl .mc svg{width:28px;height:28px}
+.s .rl .ti+.ti{margin-top:2px}
+.s .rl .ti .i{color:var(--lo);transition:color .12s}
+.s .rl .ti.on .i{color:inherit}
+.s .rl .ti.on::before{left:auto;right:0;border-radius:2px 0 0 2px;z-index:1}
+.s .rl .ct{margin-top:auto;width:40px;height:40px;padding:0;border-radius:var(--r-tecla-g);font-size:12px;font-weight:600}
+.s .pg{flex:1;min-width:0;display:flex;flex-direction:column}
+.s .tp{padding:0 0 0 8px}
+.s .cn{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 0 44px}
+.s .bo{width:1056px;display:flex;gap:8px;align-items:stretch}
+.s .bo .ilha{flex-direction:column}
+.s .cl{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.s .ld{width:416px}
+/* the next live leads: the one large heading of the screen */
+.s .he{padding:36px}
+.s .l0{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:28px}
+.s .cd{font-size:20px;line-height:28px;font-weight:500;color:var(--lo);white-space:nowrap}
+.s .cd b{font-weight:600;color:var(--hi)}
+.s .tt{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.012em;color:var(--hi);text-wrap:balance;margin-top:14px}
+.s .qd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;min-height:24px;margin-top:16px;color:var(--lo)}
+.s .qd .m{font-size:16px;font-weight:500;color:var(--hi)}
+.s .ac{display:flex;align-items:center;gap:8px;margin-top:32px}
+.s .ac .b{height:40px;border-radius:var(--r-tecla-g);padding:0 16px}
+.s .ac .b.acao{padding:0 18px}
+/* a section inside an island: a title, its state in words under it, then rows on one sign column and one text column */
+.s .se{padding:26px 24px 12px}
+.s .se+.se{box-shadow:inset 0 1px 0 var(--fio)}
+.s .ag{padding:28px 36px 0}
+.s .ag.ilha{padding:26px 36px 12px}
+.s .sh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+/* a state is a sign plus a word (.sg). The signs of a list share one column, so the words line up down it */
+.s .st{display:flex;align-items:center;gap:12px;font-weight:500;margin-top:2px;color:var(--ink)}
+.s .st.am{color:var(--ambar)}
+.s .sn{width:10px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.s .st .sn,.s .cf .sn{width:18px}
+/* a checklist: its checks do not depend on each other, so nothing joins them. Each is the system's plain row
+   (a name and its value) led by a lamp, with one hairline between rows.
+   Both lists start the same distance under their state line: 20px and a 44px row, 16px and a 70px row, leave 32 and 31px to the first name */
+.s .cf{margin-top:20px}
+.s .lc{margin-top:16px}
+.s .cf .li{gap:12px;padding:0}
+.s .cf .li+.li{box-shadow:inset 0 1px 0 var(--fio)}
+.s .pn .fila{gap:12px;padding:0;min-height:70px}
+.s .ag .fila{min-height:62px}
+.s .pn .fila .tx{gap:4px}
+.s .nm{font-weight:500;color:var(--hi)}
+.s .pl{width:22px;margin:0 -2px;flex:none;display:flex;justify-content:center;color:var(--hi)}
+.s .pl.fo{color:var(--lo)}
+.s .e2{display:flex;align-items:center;gap:7px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink)}
+.s .e2.am{color:var(--ambar)}.s .e2.lo{color:var(--lo)}
+.s .e2 .lo{font-weight:400}
+.s .dt{width:148px;flex:none;color:var(--hi)}
+.s .dt.lo{color:var(--lo)}
+@media (hover:hover){.s .rl .ti:hover .i{color:var(--ink)}}
+@media (prefers-reduced-motion:reduce){.s .rl .ti .i{transition:none}}
+
+/* THE SAME SCREEN ON PAPER. The tokens point to ink. The glass turns white and is still thinner on its lit side,
+   keys keep their side in a light grey, lamps are flat ink, the light turns pale. Nothing glows.
+   In forced colours there is one theme, the user's: these tokens stand down and the system's re-pointed ones are the only ones */
+@media not (forced-colors:active){
+.s.claro{--poco:#F5F5F7;--ilha-a:rgba(255,255,255,.44);--ilha-b:rgba(255,255,255,.84);--ilha-s:#FFFFFF;
+--lift:rgba(19,19,21,.05);--lift2:rgba(19,19,21,.08);--fio:rgba(0,0,0,.09);
+--tecla-a:#FFFFFF;--tecla-b:#ECECF0;--lado:#BABBC4;
+--hi:#131315;--ink:#3C3D42;--lo:#5C5D63;--dim:#6E6F76;
+--verde:#0A6B39;--ambar:#8F5A00;--borda:#FFFFFF}
+:where(.s.claro) .lamp{background:rgba(19,19,21,.22)}
+}
+.s.claro .luz.canto{--luz-f:.115}
+.s.claro .grao{opacity:.14}
+/* the edge of a sheet of glass on paper: the hairline (--fio) all round and, inside it, a white rim where the light lands.
+   No shadow under an island: on paper too, the keys are the only things with a body */
+.s.claro .ilha{--borda:inherit;box-shadow:inset 0 0 0 1px var(--fio)}
+.s.claro .ilha::after{inset:1px;border-radius:calc(var(--r-ilha) - 1px);background:linear-gradient(var(--de,180deg),var(--borda),rgba(255,255,255,.6) 30%,rgba(255,255,255,0) 62%)}
+/* a key on paper: a white cap with an edge, the 2px side, and a soft line where it meets the sheet. These rules weigh
+   what the system's weigh and come after them, so its own rules for a pressed key and for hover still decide:
+   a pressed key loses its side, hover darkens the coloured key */
+:where(.s.claro) .b{box-shadow:inset 0 0 0 1px rgba(19,19,21,.12),0 2px 0 var(--lado),0 3px 0 rgba(19,19,21,.1)}
+:where(.s.claro) .b:active{box-shadow:inset 0 0 0 1px rgba(19,19,21,.16),inset 0 1px 2px rgba(19,19,21,.22)}
+:where(.s.claro) .b.acao{background:linear-gradient(180deg,#3165B8,#2C5FB0);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 #1B3E7A,0 3px 0 rgba(19,19,21,.14)}
+@media (hover:hover){:where(.s.claro) .b:hover{filter:brightness(.965)}}
+.s.claro :focus-visible{outline-color:#131315}
+.s.claro ::selection{background:rgba(19,19,21,.14);color:#131315}
+/* the system's answers, for what this screen adds: no grain without the light; and on paper, for more contrast,
+   darker ink and hairlines and a 3:1 edge on each island and each key, as the system gives the dark room */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.s .grao{display:none}}
+@media (prefers-contrast:more) and (not (forced-colors:active)){.s.claro{--lo:#45464B;--dim:#55565C;--fio:rgba(19,19,21,.42)}
+.s.claro .ilha{box-shadow:inset 0 0 0 1px rgba(19,19,21,.52)}
+.s.claro :where(.b:not(.gh,.acao)):not(:active){box-shadow:inset 0 0 0 1px rgba(19,19,21,.52),0 2px 0 var(--lado)}}
+/* forced colours drop every shadow, and this screen's hairlines are shadows: there they are borders, in the place of the shadow */
+@media (forced-colors:active){.s .grao{display:none}.s .se+.se,.s .pn .fila+.fila,.s .cf .li+.li{border-top:1px solid CanvasText}.s .se+.se{margin-top:-1px}}
+
+</style>
+</helmet>
+<div class="s {{cRaiz}}" style="width: 1440px; height: 900px">
+<svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs><filter id="f-luz" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix type="matrix" values="2.6557 -1.8309 -.1848 0 0  -.5443 1.3691 -.1848 0 0  -.5443 -1.8309 3.0152 0 0  -.1871 -.6294 -.0635 1 0"></feColorMatrix><feComponentTransfer><feFuncR type="gamma" amplitude=".397" exponent=".45"></feFuncR><feFuncG type="gamma" amplitude=".397" exponent=".45"></feFuncG><feFuncB type="gamma" amplitude=".397" exponent=".45"></feFuncB></feComponentTransfer></filter></defs><symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4.3 3v6.6M4.3 20.4v.6M12 13.2V21M19.7 3v3.6M19.7 17.4V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3 11.8h2.6a2 2 0 0 1 2 2v2.4a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.4a2 2 0 0 1 2 -2zM10.7 4.4h2.6a2 2 0 0 1 2 2v2.4a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.4a2 2 0 0 1 2 -2zM18.4 8.8h2.6a2 2 0 0 1 2 2v2.4a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.4a2 2 0 0 1 2 -2z" fill="currentColor" stroke="none" fill-rule="evenodd"></path></symbol><symbol id="i-canais" viewBox="0 0 24 24"><path d="M2 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z" fill="currentColor" stroke="none" fill-rule="evenodd"></path><path d="M16.7 2.6h3.4a1.7 1.7 0 0 1 1.7 1.7v1.4a1.7 1.7 0 0 1 -1.7 1.7h-3.4a1.7 1.7 0 0 1 -1.7 -1.7v-1.4a1.7 1.7 0 0 1 1.7 -1.7zM16.7 9.6h3.4a1.7 1.7 0 0 1 1.7 1.7v1.4a1.7 1.7 0 0 1 -1.7 1.7h-3.4a1.7 1.7 0 0 1 -1.7 -1.7v-1.4a1.7 1.7 0 0 1 1.7 -1.7zM16.7 16.6h3.4a1.7 1.7 0 0 1 1.7 1.7v1.4a1.7 1.7 0 0 1 -1.7 1.7h-3.4a1.7 1.7 0 0 1 -1.7 -1.7v-1.4a1.7 1.7 0 0 1 1.7 -1.7z" fill="currentColor" stroke="none" fill-rule="evenodd"></path><path d="M8.4 12H15M8.4 12c3.4 0 2.6-7 6.6-7M8.4 12c3.4 0 2.6 7 6.6 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol><symbol id="i-estudio" viewBox="0 0 24 24"><path d="M4.6 3h14.8a2.6 2.6 0 0 1 2.6 2.6v8.3a2.6 2.6 0 0 1 -2.6 2.6h-14.8a2.6 2.6 0 0 1 -2.6 -2.6v-8.3a2.6 2.6 0 0 1 2.6 -2.6zM9.7 8a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0zM7.4 16.5a4.6 4.3 0 0 1 9.2 0z" fill="currentColor" stroke="none" fill-rule="evenodd"></path><path d="M3 19h18a1 1 0 0 1 1 1v0a1 1 0 0 1 -1 1h-18a1 1 0 0 1 -1 -1v0a1 1 0 0 1 1 -1z" fill="currentColor" stroke="none" fill-rule="evenodd"></path></symbol><symbol id="i-facebook" viewBox="0 0 24 24"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM13.3 20.6v-6.9h2.3l.4-2.8h-2.7V9.3c0-.8.3-1.4 1.4-1.4h1.4V5.4c-.6-.1-1.3-.2-2-.2-2.2 0-3.6 1.3-3.6 3.7v2H8.2v2.8h2.3v6.9z" fill="currentColor" stroke="none" fill-rule="evenodd"></path></symbol><symbol id="i-instagram" viewBox="0 0 24 24"><path d="M8.1 2.5h7.8a5.6 5.6 0 0 1 5.6 5.6v7.8a5.6 5.6 0 0 1 -5.6 5.6h-7.8a5.6 5.6 0 0 1 -5.6 -5.6v-7.8a5.6 5.6 0 0 1 5.6 -5.6zM7.1 12a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0zM9.3 12a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0zM16.2 6.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z" fill="currentColor" stroke="none" fill-rule="evenodd"></path></symbol><symbol id="i-painel" viewBox="0 0 24 24"><path d="M5.1 3h5.8a2.6 2.6 0 0 1 2.6 2.6v12.8a2.6 2.6 0 0 1 -2.6 2.6h-5.8a2.6 2.6 0 0 1 -2.6 -2.6v-12.8a2.6 2.6 0 0 1 2.6 -2.6zM6 6.5h4a1 1 0 0 1 1 1v0a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v0a1 1 0 0 1 1 -1z" fill="currentColor" stroke="none" fill-rule="evenodd"></path><path d="M17.3 3h2.2a2 2 0 0 1 2 2v3.2a2 2 0 0 1 -2 2h-2.2a2 2 0 0 1 -2 -2v-3.2a2 2 0 0 1 2 -2zM17.3 12h2.2a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-2.2a2 2 0 0 1 -2 -2v-5a2 2 0 0 1 2 -2z" fill="currentColor" stroke="none" fill-rule="evenodd"></path></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol><symbol id="i-webinars" viewBox="0 0 24 24"><path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3zM10 9.5l5.6 3.5-5.6 3.5z" fill="currentColor" stroke="none" fill-rule="evenodd"></path><path d="M8.3 2h0a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1 -1.3 1.3h-0a1.3 1.3 0 0 1 -1.3 -1.3v-2.4a1.3 1.3 0 0 1 1.3 -1.3z" fill="currentColor" stroke="none" fill-rule="evenodd"></path><path d="M15.7 2h0a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1 -1.3 1.3h-0a1.3 1.3 0 0 1 -1.3 -1.3v-2.4a1.3 1.3 0 0 1 1.3 -1.3z" fill="currentColor" stroke="none" fill-rule="evenodd"></path></symbol><symbol id="i-youtube" viewBox="0 0 24 24"><path d="M5.7 5h12.6a4.2 4.2 0 0 1 4.2 4.2v5.6a4.2 4.2 0 0 1 -4.2 4.2h-12.6a4.2 4.2 0 0 1 -4.2 -4.2v-5.6a4.2 4.2 0 0 1 4.2 -4.2zM9.8 8.6l6.2 3.4-6.2 3.4z" fill="currentColor" stroke="none" fill-rule="evenodd"></path></symbol></svg>
+<div class="luz marca canto" aria-hidden="true"></div><svg class="grao" aria-hidden="true"><filter id="f-grao" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix><feComponentTransfer><feFuncA type="linear" slope="0" intercept="1"></feFuncA></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#f-grao)"></rect></svg>
+<div class="pn"><nav class="ilha rl" aria-label="Seções">
+<span class="mc"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" role="img" aria-label="PwStreamer" style="flex: none"><defs><linearGradient id="lg-marca" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4683E0"></stop><stop offset=".52" stop-color="#9669F2"></stop><stop offset="1" stop-color="#EC407A"></stop></linearGradient></defs><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#0E0E12" stroke="url(#lg-marca)" stroke-width="6" stroke-linejoin="round"></path><path d="M42 36v28l22-14z" fill="url(#lg-marca)"></path></svg></span>
+<button class="ti on" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-painel"></use></svg><span>Painel</span></button><button class="ti"><svg class="i" aria-hidden="true"><use href="#i-estudio"></use></svg><span>Estúdio</span></button><button class="ti"><svg class="i" aria-hidden="true"><use href="#i-webinars"></use></svg><span>Webinars</span></button><button class="ti"><svg class="i" aria-hidden="true"><use href="#i-canais"></use></svg><span>Canais</span></button><button class="ti"><svg class="i" aria-hidden="true"><use href="#i-ajustes"></use></svg><span>Ajustes</span></button>
+<button class="b ct" aria-label="MD: conta de Marina Duarte" aria-haspopup="menu">MD</button>
+</nav>
+<div class="pg"><header class="topo tp">
+<h1 class="t16">Painel</h1><span class="m lo">qua 16 dez · 21:40</span>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none">
+<span class="est"><span class="lamp ve" aria-hidden="true"></span>Teste grátis · 15 dias</span>
+<button class="b"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg>Agendar webinar</button>
+</div></header>
+<main class="cn"><div class="bo"><div class="cl"><section class="ilha pr" aria-labelledby="t-proxima">
+<div class="he">
+<div class="l0"><span class="p12" style="font-weight: 500">Próxima live</span><span class="m cd" role="timer" aria-label="Começa em 1 dia e 21 horas">em <b>1</b> d <b>21</b> h</span></div>
+<h2 class="tt" id="t-proxima">Aula aberta: precificação para confeitaria</h2>
+<p class="qd"><span class="m">sex 18 dez · 19:00</span><span>horário de Brasília · planejada para YouTube</span></p>
+<div class="ac"><button class="b acao">Preparar no estúdio</button><button class="b">Editar</button><button class="b">Reagendar</button></div>
+<p class="p12" style="margin-top: 16px">Abrir o estúdio não começa a transmissão.</p>
+</div>
+</section><section class="ag" aria-labelledby="t-agenda">
+<div class="sh" style="margin: 0 -12px 4px 0"><h2 class="t16" id="t-agenda">Agenda</h2><button class="b gh sm">Ver todos</button></div>
+<div class="fila"><span class="m dt">sex 18 dez · 19:00</span><div class="tx"><span class="nm">Aula aberta: precificação para confeitaria</span><span class="p12">YouTube</span></div></div><div class="fila"><span class="m dt lo">sem data</span><div class="tx"><span class="nm">Encontro com alunas</span><span class="p12">data a definir</span></div></div><div class="fila"><span class="m dt lo">ter 10 nov · 19:00</span><div class="tx"><span class="nm" style="color: var(--ink); font-weight: 400">Aula antiga: precificação básica</span><span class="p12">Anterior</span></div></div>
+</section></div><aside class="ilha ld" aria-label="Prontidão desta live">
+<div class="se" role="group" aria-labelledby="t-antes" style="padding-top: 40px; padding-bottom: 22px">
+<h2 class="t16" id="t-antes">Antes de entrar no ar</h2>
+<p class="st sg"><span class="sn" aria-hidden="true"><span class="lamp ve"></span></span>Tudo pronto</p>
+<div class="cf" role="list"><div class="li" role="listitem"><span class="sn" aria-hidden="true"><span class="lamp ve"></span></span><span class="hi">Câmera e microfone</span><span class="d">Encontrados neste navegador</span></div><div class="li" role="listitem"><span class="sn" aria-hidden="true"><span class="lamp ve"></span></span><span class="hi">Plano</span><span class="d">Teste grátis: faltam 15 dias</span></div><div class="li" role="listitem"><span class="sn" aria-hidden="true"><span class="lamp ve"></span></span><span class="hi">Transmissão</span><span class="d">Pronta para 2 canais</span></div></div>
+</div>
+<div class="se" role="group" aria-labelledby="t-recebe">
+<h2 class="t16" id="t-recebe">Quem recebe esta live</h2>
+<p class="st am sg"><span class="sn" aria-hidden="true"><span class="lamp am"></span></span>Facebook não estava no plano</p>
+<div class="lc">
+<div class="fila"><span class="pl"><svg class="i" aria-hidden="true" style="width: 22px; height: 22px; stroke-width: 1.73"><use href="#i-youtube"></use></svg></span>
+<div class="tx"><span><span class="nm">YouTube</span><span class="lo"> · Doces da Marina</span></span><span class="e2 sg"><span class="sn" aria-hidden="true"><span class="lamp ve"></span></span><span>Pronto<span class="lo"> · no plano desta live</span></span></span></div></div><div class="fila"><span class="pl"><svg class="i" aria-hidden="true" style="width: 22px; height: 22px; stroke-width: 1.73"><use href="#i-facebook"></use></svg></span>
+<div class="tx"><span><span class="nm">Facebook</span><span class="lo"> · Doces da Marina</span></span><span class="e2 am sg"><span class="sn" aria-hidden="true"><span class="lamp am"></span></span>Fora do plano</span></div><button class="b sm" aria-label="Desligar o Facebook nesta live">Desligar</button></div><div class="fila"><span class="pl fo"><svg class="i" aria-hidden="true" style="width: 22px; height: 22px; stroke-width: 1.73"><use href="#i-instagram"></use></svg></span>
+<div class="tx"><span><span class="nm">Instagram</span></span><span class="e2 lo sg"><span class="sn" aria-hidden="true"><span class="lamp oc"></span></span>Não conectado</span></div><button class="b sm" aria-label="Conectar o Instagram">Conectar</button></div>
+</div></div>
+</aside></div></main>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = Object.assign({ esq: false, tool: 'prep', ultimo: 'prep', ar: 'fora', seg: 0, gseg: 0, cena: 'lado', prox: 'camg', mudo: false, cam: true, gravando: false, ra: 'palco', br: 'bastidor', chegou: false, oferta: false, banner: true, nomes: true, canal: true, sub: 'graf', guias: false, copiado: false }, {});
+}
+componentDidMount() {
+// a held key does not repeat a press, and a key that has just received focus by script waits before it answers
+this.guarda = (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.closest && ev.target.closest('button') && (ev.repeat || (document.activeElement === this.eFoco && Date.now() - (this.tFoco || 0) < 600))) { ev.preventDefault(); ev.stopPropagation(); } };
+document.addEventListener('keydown', this.guarda, true); document.addEventListener('keyup', this.guarda, true);
+this.duplo = (ev) => { const k = ev.target && ev.target.closest && ev.target.closest('button'); if (ev.detail <= 1) { this.k1 = k; return; } if (k && k !== this.k1) { ev.preventDefault(); ev.stopPropagation(); } };
+document.addEventListener('click', this.duplo, true);
+if (!false) return;
+this.rel = setInterval(() => { const s = this.state; const n = {}; if (s.ar === 'no-ar') n.seg = s.seg + 1; if (s.gravando) n.gseg = s.gseg + 1; if (Object.keys(n).length) this.setState(n); }, 1000);
+}
+componentWillUnmount() { document.removeEventListener('keydown', this.guarda, true); document.removeEventListener('keyup', this.guarda, true); document.removeEventListener('click', this.duplo, true); clearInterval(this.rel); clearTimeout(this.con); clearTimeout(this.cop); clearTimeout(this.fo); clearTimeout(this.tl); }
+foca(q) { clearTimeout(this.fo); this.fo = setTimeout(() => { const r = document.querySelector('.s'); const e = r && ([...r.querySelectorAll('button')].find(q) || r.querySelector('[data-foco]')); if (e) { e.focus(); this.eFoco = e; this.tFoco = Date.now(); } }, 80); }
+quadro(cena, s) {
+const c = (l, t, w, o) => ({ l: l, t: t, w: w, h: w, o: o === undefined ? 1 : o });
+const quem = ['ma']; if (s.ra === 'palco') quem.push('ra'); if (s.br === 'palco') quem.push('br');
+const n = quem.length; const r = { ma: c(76, 4, 21, 0), ra: c(76, 36, 21, 0), br: c(76, 68, 21, 0) };
+let sl = c(0, 0, 100, 0);
+let casas = [];
+if (cena === 'cam') casas = n === 1 ? [c(0, 0, 100)] : n === 2 ? [c(1.5, 26, 48), c(50.5, 26, 48)] : [c(3, 2, 46), c(51, 2, 46), c(27, 52, 46)];
+if (cena === 'telacam') { sl = c(0, 0, 100); casas = [0, 1, 2].slice(0, n).map((i) => c(77 - i * 22, 75, 20.5)); }
+if (cena === 'lado') { sl = c(2.4, 4.3, 70); casas = [0, 1, 2].slice(0, n).map((i) => c(73.8, 4.3 + i * 27.6, 24)); }
+if (cena === 'iguais') { sl = c(1.5, 26, 48); casas = n === 1 ? [c(50.5, 26, 48)] : n === 2 ? [c(50.5, 1.5, 48), c(50.5, 50.5, 48)] : [c(59, 1.5, 31.5), c(59, 34.3, 31.5), c(59, 67, 31.5)]; }
+if (cena === 'camg') { sl = c(71, 38, 27); casas = n === 1 ? [c(2, 15.500, 67)] : n === 2 ? [c(11, 1.5, 48), c(11, 50.5, 48)] : [c(19, 1.5, 31.5), c(19, 34.3, 31.5), c(19, 67, 31.5)]; }
+if (cena === 'tela') sl = c(0, 0, 100);
+quem.forEach((k, i) => { if (casas[i]) r[k] = casas[i]; });
+const baixo = cena === 'lado' ? 78.5 : 78;
+const bn = cena === 'lado' ? { l: 2.4, t: baixo } : { l: 3, t: baixo };
+const of = cena === 'lado' ? { l: 41.400, t: baixo - .6 } : cena === 'telacam' ? { l: 66, t: 5 } : { l: 66, t: 76 };
+const bruta = Object.assign({ sl: sl, bn: bn, of: of, banner: s.banner && cena !== 'telacam', oferta: s.oferta, nomes: n > 1 && s.nomes, guias: s.guias }, r);
+return bruta;
+}
+abre(k) {
+const s = this.state;
+if (s.tool === k) { this.setState({ tool: null, ultimo: k }); return; }
+this.setState({ tool: k, ultimo: k, esq: false ? s.esq : false });
+}
+gente() {
+const s = this.state;
+if (s.esq) this.setState({ esq: false, tool: s.tool || (s.guardada || null), guardada: null });
+else this.setState({ esq: true, chegou: false, tool: false ? s.tool : null, guardada: false ? null : s.tool });
+this.foca((b) => b.classList.contains('abre'));
+}
+renderVals() {
+const s = this.state;
+const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+const nomesCena = { cam: 'Só câmeras', telacam: 'Tela com câmera', lado: 'Lado a lado', iguais: 'Iguais', camg: 'Câmera grande', tela: 'Só a tela' };
+const mapa = (ks, f) => ks.reduce((o, k) => { o[k] = f(k); return o; }, {});
+const CS = Object.keys(nomesCena), TS = ['prep', 'apres', 'pers', 'conv', 'gente'], SS = ['graf', 'oferta', 'marca'];
+const esqW = s.esq ? 246 : 80, dirW = (s.tool ? 288 : 0) + 80;
+const livre = 1440 - 16 - esqW - dirW - 16;
+const altura = 900 - 56 - 8 - 32 - 10 - 82;
+const cab = false ? livre - 280 : livre;
+let progW = Math.floor(Math.min(cab, (altura - 6) * 16 / 9 + 6)); progW -= (cab - progW) % 2;
+const quadroW = progW - 6; let quadroH = Math.round(quadroW * 9 / 16); quadroH -= (altura - 6 - quadroH) % 2;
+let barW = Math.min(livre, Math.max(false ? progW + 280 : progW, 910)); barW += (livre - barW) % 2;
+const noAr = s.ar === 'no-ar', caiu = s.ar === 'caiu';
+const nPalco = 1 + (s.ra === 'palco') + (s.br === 'palco');
+const nProg = (s.banner ? 1 : 0) + (s.oferta ? 1 : 0);
+// light A's level, as the app would hold it: while the picture moves, the lowest level of the pictures involved, less a margin;
+// once it has settled, the picture's own level, reached slowly
+const kLuz = s.cena + '|' + (s.ra === 'palco' ? 'r' : '') + (s.br === 'palco' ? 'b' : '') + '|' + (s.banner ? 1 : 0) + '|' + (s.cam ? 1 : 0);
+const alvoLuz = {"cam||1|1": 1.108, "cam||1|0": 1.61, "cam||0|1": 1.087, "cam||0|0": 1.61, "cam|r|1|1": 1.297, "cam|r|1|0": 1.297, "cam|r|0|1": 1.297, "cam|r|0|0": 1.297, "cam|b|1|1": 1.327, "cam|b|1|0": 1.345, "cam|b|0|1": 1.327, "cam|b|0|0": 1.345, "cam|rb|1|1": 1.076, "cam|rb|1|0": 1.076, "cam|rb|0|1": 1.023, "cam|rb|0|0": 1.023, "telacam||1|1": 1.312, "telacam||1|0": 1.312, "telacam||0|1": 1.312, "telacam||0|0": 1.312, "telacam|r|1|1": 1.215, "telacam|r|1|0": 1.215, "telacam|r|0|1": 1.215, "telacam|r|0|0": 1.215, "telacam|b|1|1": 1.195, "telacam|b|1|0": 1.195, "telacam|b|0|1": 1.195, "telacam|b|0|0": 1.195, "telacam|rb|1|1": 1.142, "telacam|rb|1|0": 1.142, "telacam|rb|0|1": 1.142, "telacam|rb|0|0": 1.142, "lado||1|1": 1.561, "lado||1|0": 1.61, "lado||0|1": 1.561, "lado||0|0": 1.61, "lado|r|1|1": 1.323, "lado|r|1|0": 1.354, "lado|r|0|1": 1.323, "lado|r|0|0": 1.354, "lado|b|1|1": 1.362, "lado|b|1|0": 1.366, "lado|b|0|1": 1.362, "lado|b|0|0": 1.366, "lado|rb|1|1": 1.321, "lado|rb|1|0": 1.323, "lado|rb|0|1": 1.321, "lado|rb|0|0": 1.323, "iguais||1|1": 1.335, "iguais||1|0": 1.61, "iguais||0|1": 1.335, "iguais||0|0": 1.61, "iguais|r|1|1": 1.023, "iguais|r|1|0": 1.023, "iguais|r|0|1": 1.023, "iguais|r|0|0": 1.023, "iguais|b|1|1": 1.023, "iguais|b|1|0": 1.023, "iguais|b|0|1": 1.023, "iguais|b|0|0": 1.023, "iguais|rb|1|1": 1.101, "iguais|rb|1|0": 1.095, "iguais|rb|0|1": 1.101, "iguais|rb|0|0": 1.095, "camg||1|1": 1.118, "camg||1|0": 1.61, "camg||0|1": 1.118, "camg||0|0": 1.61, "camg|r|1|1": 1.14, "camg|r|1|0": 1.141, "camg|r|0|1": 1.04, "camg|r|0|0": 1.04, "camg|b|1|1": 1.086, "camg|b|1|0": 1.086, "camg|b|0|1": 1.086, "camg|b|0|0": 1.086, "camg|rb|1|1": 1.141, "camg|rb|1|0": 1.141, "camg|rb|0|1": 1.124, "camg|rb|0|0": 1.124, "tela||1|1": 1.207, "tela||1|0": 1.207, "tela||0|1": 1.312, "tela||0|0": 1.312, "tela|r|1|1": 1.207, "tela|r|1|0": 1.207, "tela|r|0|1": 1.312, "tela|r|0|0": 1.312, "tela|b|1|1": 1.207, "tela|b|1|0": 1.207, "tela|b|0|1": 1.312, "tela|b|0|0": 1.312, "tela|rb|1|1": 1.207, "tela|rb|1|0": 1.207, "tela|rb|0|1": 1.312, "tela|rb|0|0": 1.312, "cam": 1.297, "telacam": 1.215, "lado": 1.323, "iguais": 1.023, "camg": 1.14, "tela": 1.207}[kLuz] || {"cam||1|1": 1.108, "cam||1|0": 1.61, "cam||0|1": 1.087, "cam||0|0": 1.61, "cam|r|1|1": 1.297, "cam|r|1|0": 1.297, "cam|r|0|1": 1.297, "cam|r|0|0": 1.297, "cam|b|1|1": 1.327, "cam|b|1|0": 1.345, "cam|b|0|1": 1.327, "cam|b|0|0": 1.345, "cam|rb|1|1": 1.076, "cam|rb|1|0": 1.076, "cam|rb|0|1": 1.023, "cam|rb|0|0": 1.023, "telacam||1|1": 1.312, "telacam||1|0": 1.312, "telacam||0|1": 1.312, "telacam||0|0": 1.312, "telacam|r|1|1": 1.215, "telacam|r|1|0": 1.215, "telacam|r|0|1": 1.215, "telacam|r|0|0": 1.215, "telacam|b|1|1": 1.195, "telacam|b|1|0": 1.195, "telacam|b|0|1": 1.195, "telacam|b|0|0": 1.195, "telacam|rb|1|1": 1.142, "telacam|rb|1|0": 1.142, "telacam|rb|0|1": 1.142, "telacam|rb|0|0": 1.142, "lado||1|1": 1.561, "lado||1|0": 1.61, "lado||0|1": 1.561, "lado||0|0": 1.61, "lado|r|1|1": 1.323, "lado|r|1|0": 1.354, "lado|r|0|1": 1.323, "lado|r|0|0": 1.354, "lado|b|1|1": 1.362, "lado|b|1|0": 1.366, "lado|b|0|1": 1.362, "lado|b|0|0": 1.366, "lado|rb|1|1": 1.321, "lado|rb|1|0": 1.323, "lado|rb|0|1": 1.321, "lado|rb|0|0": 1.323, "iguais||1|1": 1.335, "iguais||1|0": 1.61, "iguais||0|1": 1.335, "iguais||0|0": 1.61, "iguais|r|1|1": 1.023, "iguais|r|1|0": 1.023, "iguais|r|0|1": 1.023, "iguais|r|0|0": 1.023, "iguais|b|1|1": 1.023, "iguais|b|1|0": 1.023, "iguais|b|0|1": 1.023, "iguais|b|0|0": 1.023, "iguais|rb|1|1": 1.101, "iguais|rb|1|0": 1.095, "iguais|rb|0|1": 1.101, "iguais|rb|0|0": 1.095, "camg||1|1": 1.118, "camg||1|0": 1.61, "camg||0|1": 1.118, "camg||0|0": 1.61, "camg|r|1|1": 1.14, "camg|r|1|0": 1.141, "camg|r|0|1": 1.04, "camg|r|0|0": 1.04, "camg|b|1|1": 1.086, "camg|b|1|0": 1.086, "camg|b|0|1": 1.086, "camg|b|0|0": 1.086, "camg|rb|1|1": 1.141, "camg|rb|1|0": 1.141, "camg|rb|0|1": 1.124, "camg|rb|0|0": 1.124, "tela||1|1": 1.207, "tela||1|0": 1.207, "tela||0|1": 1.312, "tela||0|0": 1.312, "tela|r|1|1": 1.207, "tela|r|1|0": 1.207, "tela|r|0|1": 1.312, "tela|r|0|0": 1.312, "tela|b|1|1": 1.207, "tela|b|1|0": 1.207, "tela|b|0|1": 1.312, "tela|b|0|0": 1.312, "tela|rb|1|1": 1.207, "tela|rb|1|0": 1.207, "tela|rb|0|1": 1.312, "tela|rb|0|0": 1.312, "cam": 1.297, "telacam": 1.215, "lado": 1.323, "iguais": 1.023, "camg": 1.14, "tela": 1.207}[s.cena] || 1; const vLuz = kLuz + '|' + (s.oferta ? 1 : 0);
+const mLuz = s.cena + '|' + (s.ra === 'palco' ? 'r' : '') + (s.br === 'palco' ? 'b' : '');   // what travels: the scene and who is on stage
+if (this.vLuz === undefined) { this.vLuz = vLuz; this.mLuz = mLuz; this.gFirme = alvoLuz; this.gLuz = alvoLuz; this.sobe = false; }
+else if (this.vLuz !== vLuz) {
+if (this.mLuz !== mLuz) this.movendo = true; this.vLuz = vLuz; this.mLuz = mLuz;
+const el = document.querySelector('.s .luz.prog'); const lido = el ? parseFloat(getComputedStyle(el).getPropertyValue('--ganho')) : NaN; const agora = lido > 0 ? lido : this.gLuz;   // the level the light has at this moment
+this.gMin = Math.min(this.gMin === undefined ? this.gFirme : this.gMin, alvoLuz);
+// never above what the light has now; the margin only while something travels (a graphic that appears or leaves moves nothing)
+this.gLuz = Math.min(this.gMin * (this.movendo ? .85 : 1), agora); this.sobe = false; clearTimeout(this.tl);
+this.tl = setTimeout(() => { this.gFirme = alvoLuz; this.gMin = undefined; this.movendo = false; this.gLuz = alvoLuz; this.sobe = true; this.setState({ luzT: (this.state.luzT || 0) + 1 }); }, this.movendo ? 1250 : 60); }
+const lit = (v) => (v ? 'on' : '');
+const trava = (nome) => (b) => b.classList.contains('lt') && (b.getAttribute('aria-label') || '').endsWith(': ' + nome);
+const linha = (rot) => (b) => b.classList.contains('rt') && b.textContent.trim().startsWith(rot);
+const lancar = (b) => !!b.closest('.topo') && (b.classList.contains('lanc') || b.classList.contains('acao'));
+const noProg = (v) => (v ? (noAr ? 'No ar' : 'No programa') : 'Pôr no programa');
+const difere = s.prox !== s.cena;
+const e = mapa(CS, (k) => (s.cena === k ? (noAr ? ', no ar' : ', no programa') : (false && s.prox === k ? ', no preview' : '')));
+e.oferta = s.oferta ? (noAr ? ', no ar' : ', no programa') : '';
+const faltas = [s.cam ? '' : 'câmera desligada', s.mudo ? 'microfone mudo' : '', !s.canal ? 'nenhum canal ligado' : caiu ? 'canais sem sinal' : ''].filter(Boolean);
+const r = { prep: ', ' + (faltas.length ? faltas.join(', ') : noAr ? 'sinal no ar' : 'tudo pronto'), apres: ', slide 4 de 18', pers: ', ' + (nProg || 'nada') + (noAr ? ' no ar' : ' no programa'), conv: '', gente: ', ' + nPalco + ' de 3 no palco' };
+return {
+cRaiz: (noAr ? 'no ' : '') + (caiu ? 'caiu ' : '') + (false ? 'solido' : ''),
+pg: this.quadro(s.cena, s), pv: this.quadro(s.prox, Object.assign({}, s, { guias: false })),
+progW: progW, quadroW: quadroW, quadroH: quadroH, barW: barW, vao: 10,
+ganho: this.gLuz.toFixed(3), cLuz: this.sobe ? 'sobe' : '', borrao: Math.round(progW * .0604),
+ensaio: s.ar === 'fora', conectando: s.ar === 'con', noAr: noAr, caiu: caiu, semAr: s.ar === 'fora', relogio: mmss(s.seg),
+temCanal: s.canal, ligarCanal: () => { this.setState({ canal: true }); this.foca(lancar); }, ligarCanalRota: () => { this.setState({ canal: true }); this.foca((b) => b.classList.contains('rt') && b.textContent.trim().startsWith('YouTube')); }, faltaCanal: !s.canal, podeEntrar: s.canal && (s.ar === 'fora' || caiu), rotuloEntrar: caiu ? 'Entrar de novo' : 'Entrar ao vivo',
+canalVivo: s.canal && !caiu, estadoCanal: caiu ? 'sem sinal' : noAr ? 'no ar' : 'prontos', estadoRota: noAr ? 'no ar' : 'pronto', cRota: noAr ? 'vai' : '',
+progOk: !caiu, canalOk: s.canal && !caiu,
+entrar: () => { this.setState({ ar: 'con', seg: 0 }); this.foca((b) => b.textContent.trim() === 'Cancelar'); this.con = setTimeout(() => { const a = document.activeElement; const era = !!a && a.textContent.trim() === 'Cancelar'; this.setState({ ar: 'no-ar' }); if (era) this.foca((b) => b.textContent.trim().startsWith('Encerrar')); }, 1500); },
+encerrar: () => { clearTimeout(this.con); this.setState({ ar: 'fora', seg: 0 }); this.foca(lancar); }, dispensar: () => { this.setState({ ar: 'fora' }); this.foca((b) => b.getAttribute('aria-label') === 'Guias'); },
+esq: s.esq, fechada: !s.esq, alternarGente: () => this.gente(),
+raPalco: s.ra === 'palco', raBast: s.ra === 'bastidor', brPalco: s.br === 'palco', brBast: s.br === 'bastidor',
+temBastidor: s.ra === 'bastidor' || s.br === 'bastidor', bastVazio: s.ra !== 'bastidor' && s.br !== 'bastidor', temGente: !!(s.ra || s.br),
+chegou: s.chegou, chegouA: s.chegou, avisoChegou: s.chegou && !s.esq && !caiu,
+porRafael: () => { this.setState({ ra: 'palco' }); this.foca(trava('Rafael Lima')); }, tirarRafael: () => { this.setState({ ra: 'bastidor' }); this.foca(trava('Rafael Lima')); }, porBruna: () => { this.setState({ br: 'palco', chegou: false }); this.foca(trava('Bruna Alves')); }, tirarBruna: () => { this.setState({ br: 'bastidor' }); this.foca(trava('Bruna Alves')); },
+tituloPalco: noAr ? 'Palco · no ar' : 'Palco', tituloBastidor: noAr ? 'Bastidor · fora do ar' : 'Bastidor', vagas: nPalco + ' de 3', vagasCurto: nPalco + ' de 3',
+resumoGente: nPalco + ' no palco' + (s.br === 'bastidor' ? ', Bruna Alves no bastidor' : ''),
+nomes: s.nomes, cNomes: lit(s.nomes), rotNomes: noProg(s.nomes), alternarNomes: () => this.setState({ nomes: !s.nomes }),
+convidar: () => { this.setState({ copiado: true }); clearTimeout(this.cop); this.cop = setTimeout(() => this.setState({ copiado: false }), 2000); },
+rotuloConvidar: s.copiado ? 'Copiado' : 'Convidar', rotuloConvidarLongo: s.copiado ? 'Link copiado' : 'Convidar',
+c: mapa(CS, (k) => (false ? (s.cena === k ? 'on' : s.prox === k ? 'pv' : '') : (s.cena === k ? 'on' : ''))), a: mapa(CS, (k) => (false ? s.prox : s.cena) === k), ir: mapa(CS, (k) => () => this.setState(false ? { prox: k } : { cena: k })), e: e,
+nomeCena: nomesCena[s.cena], nomeProx: nomesCena[s.prox], cortar: () => { if (difere) this.setState({ cena: s.prox, prox: s.cena }); }, cCorte: difere ? 'arm' : '', semCorte: !difere, mudaCena: difere ? nomesCena[s.prox] : 'não muda',
+micOn: !s.mudo, micOff: s.mudo, alternarMic: () => this.setState({ mudo: !s.mudo }), lMic: s.mudo ? 'am' : 've', cMic: s.mudo ? 'mal' : 'on', nomeMic: s.mudo ? 'Microfone mudo' : 'Microfone ligado', rotMic: s.mudo ? 'Mudo' : 'Microfone', lCanal: s.canal ? 've' : 'am', canalLamp: !caiu,
+camOn: s.cam, camOff: !s.cam, alternarCam: () => this.setState({ cam: !s.cam }), ligarCam: () => { this.setState({ cam: true }); this.foca(linha('Câmera')); }, ligarMic: () => { this.setState({ mudo: false }); this.foca(linha('Microfone')); }, lCam: s.cam ? 've' : 'am', cCam: s.cam ? 'on' : 'mal', nomeCam: s.cam ? 'Câmera ligada' : 'Sem vídeo: câmera desligada', rotCam: s.cam ? 'Câmera' : 'Sem vídeo',
+telaOn: false, telaOff: !false, lTela: false ? 've' : 'oc', cTela: false ? 'on' : '',
+gravando: s.gravando, naoGrava: !s.gravando, relogioGrav: mmss(s.gseg), cGravar: s.gravando ? 'on' : '', alternarGravar: () => this.setState({ gravando: !s.gravando, gseg: 0 }),
+abrirOferta: () => this.setState({ tool: 'pers', ultimo: 'pers', sub: 'oferta', esq: false ? s.esq : false }),
+guias: s.guias, alternarGuias: () => this.setState({ guias: !s.guias }), cMoldura: noAr ? 'no' : caiu ? 'caiu' : s.ar === 'con' ? 'con' : '',
+aberto: !!s.tool, fecharTool: () => { const nome = { prep: 'Preparar', apres: 'Apresentar', pers: 'Personalizar', conv: 'Conversa' }[s.tool]; this.setState({ tool: null }); this.foca((b) => b.classList.contains('ti') && b.textContent.includes(nome)); },
+t: mapa(TS, (k) => (s.tool === k ? 'on' : '')), ta: mapa(TS, (k) => s.tool === k), tv: mapa(TS, (k) => s.tool === k), abrir: mapa(TS, (k) => () => this.abre(k)), trocar: mapa(TS, (k) => () => this.setState({ tool: k })),
+s: mapa(SS, (k) => (s.sub === k ? 'on' : '')), sa: mapa(SS, (k) => s.sub === k), sv: mapa(SS, (k) => s.sub === k), sub: mapa(SS, (k) => () => this.setState({ sub: k })),
+nPrograma: nProg, cNo: nProg > 0 ? '' : 'oc', r: r, eSlide: noAr ? ', no ar' : ', no programa',
+banner: s.banner, cBanner: lit(s.banner), rotBanner: noProg(s.banner), alternarBanner: () => this.setState({ banner: !s.banner }),
+oferta: s.oferta, cOferta: lit(s.oferta), cOfertaMn: s.oferta ? '' : 'fora', rotOferta: noProg(s.oferta), alternarOferta: () => this.setState({ oferta: !s.oferta })
+};
+}
+}
+</script>
+</body>
+</html>
