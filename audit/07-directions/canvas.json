@@ -7,12 +7,24 @@
  "title": "PwStreamer redesign: three visual directions",
  "launch": {
   "view": "canvas",
-  "page": "direcoes"
+  "page": "v4"
  },
  "pages": [
   {
    "id": "direcoes",
    "name": "Direções"
+  },
+  {
+   "id": "v4",
+   "name": "Sistema v4"
+  },
+  {
+   "id": "v3",
+   "name": "Sistema v3"
+  },
+  {
+   "id": "estudio2",
+   "name": "Estúdio v2"
   },
   {
    "id": "pecas",
@@ -245,6 +257,182 @@
    "h": 720,
    "title": "Palco de exemplo, neutro (direção D)",
    "page": "pecas"
+  },
+  "E-Papeis.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 740,
+   "title": "Papéis de cor e níveis de botão",
+   "page": "estudio2"
+  },
+  "E-Estudio.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · ensaio",
+   "page": "estudio2"
+  },
+  "E-Estudio-no-ar.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · ao vivo",
+   "page": "estudio2"
+  },
+  "E-Estudio-celular.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Estúdio · celular, ao vivo",
+   "page": "estudio2"
+  },
+  "V3-Componentes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1560,
+   "title": "Componentes e estados",
+   "page": "v3"
+  },
+  "V3-Estudio-ensaio.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · ensaio",
+   "page": "v3"
+  },
+  "V3-Estudio-no-ar.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · no ar",
+   "page": "v3"
+  },
+  "V3-Estudio-celular.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 375,
+   "h": 812,
+   "title": "Estúdio · celular, no ar",
+   "page": "v3"
+  },
+  "V3-Painel.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 780,
+   "title": "Painel",
+   "page": "v3"
+  },
+  "V3-Painel-claro.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 780,
+   "title": "Painel · tema claro",
+   "page": "v3"
+  },
+  "V3-Painel-celular.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 375,
+   "h": 812,
+   "title": "Painel · celular",
+   "page": "v3"
+  },
+  "V3-Ajustes.dc.html": {
+   "x": 1520,
+   "y": 1952,
+   "w": 1440,
+   "h": 1060,
+   "title": "Ajustes",
+   "page": "v3"
+  },
+  "V3-Ajustes-celular.dc.html": {
+   "x": 3040,
+   "y": 1952,
+   "w": 375,
+   "h": 812,
+   "title": "Ajustes · celular",
+   "page": "v3"
+  },
+  "V4-Componentes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "title": "Componentes e estados",
+   "page": "v4"
+  },
+  "V4-Estudio-ensaio.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · ensaio",
+   "page": "v4"
+  },
+  "V4-Estudio-no-ar.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Estúdio · no ar",
+   "page": "v4"
+  },
+  "V4-Estudio-celular.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 375,
+   "h": 812,
+   "title": "Estúdio · celular, no ar",
+   "page": "v4"
+  },
+  "V4-Painel.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 760,
+   "title": "Painel",
+   "page": "v4"
+  },
+  "V4-Painel-claro.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 760,
+   "title": "Painel · tema claro",
+   "page": "v4"
+  },
+  "V4-Painel-celular.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 375,
+   "h": 812,
+   "title": "Painel · celular",
+   "page": "v4"
+  },
+  "V4-Ajustes.dc.html": {
+   "x": 1520,
+   "y": 1952,
+   "w": 1440,
+   "h": 1000,
+   "title": "Ajustes",
+   "page": "v4"
+  },
+  "V4-Ajustes-celular.dc.html": {
+   "x": 3040,
+   "y": 1952,
+   "w": 375,
+   "h": 812,
+   "title": "Ajustes · celular",
+   "page": "v4"
   }
  },
  "order": [
@@ -274,7 +462,29 @@
   "D-Estudio-celular.dc.html",
   "D-Demo.dc.html",
   "Palco.dc.html",
-  "Palco2.dc.html"
+  "Palco2.dc.html",
+  "E-Papeis.dc.html",
+  "E-Estudio.dc.html",
+  "E-Estudio-no-ar.dc.html",
+  "E-Estudio-celular.dc.html",
+  "V3-Componentes.dc.html",
+  "V3-Estudio-ensaio.dc.html",
+  "V3-Estudio-no-ar.dc.html",
+  "V3-Estudio-celular.dc.html",
+  "V3-Painel.dc.html",
+  "V3-Painel-claro.dc.html",
+  "V3-Painel-celular.dc.html",
+  "V3-Ajustes.dc.html",
+  "V3-Ajustes-celular.dc.html",
+  "V4-Componentes.dc.html",
+  "V4-Estudio-ensaio.dc.html",
+  "V4-Estudio-no-ar.dc.html",
+  "V4-Estudio-celular.dc.html",
+  "V4-Painel.dc.html",
+  "V4-Painel-claro.dc.html",
+  "V4-Painel-celular.dc.html",
+  "V4-Ajustes.dc.html",
+  "V4-Ajustes-celular.dc.html"
  ],
  "notes": {
   "titulo-a": {
@@ -308,6 +518,30 @@
    "kind": "title1",
    "maxW": 5890,
    "page": "direcoes"
+  },
+  "titulo-e": {
+   "x": 0,
+   "y": -320,
+   "text": "Estúdio v2 · cada estado com a sua cor",
+   "kind": "title1",
+   "maxW": 4950,
+   "page": "estudio2"
+  },
+  "titulo-v3": {
+   "x": 0,
+   "y": -320,
+   "text": "Sistema v3 · Sala de controle",
+   "kind": "title1",
+   "maxW": 4935,
+   "page": "v3"
+  },
+  "titulo-v4": {
+   "x": 0,
+   "y": -320,
+   "text": "Sistema v4 · plano, macio, com luz onde ela diz algo",
+   "kind": "title1",
+   "maxW": 4935,
+   "page": "v4"
   }
  },
  "designSystems": [

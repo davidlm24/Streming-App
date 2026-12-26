@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel · tema claro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#0E0F11;--surface:#15171A;--panel:#1C1F23;--key:#272B31;--keyhi:#30353C;--line:#2C3036;--edge:#6B737D;--lip:#0A0B0D;
+--hi:#F2F4F5;--ink:#D5D9DD;--lo:#A3ABB3;--dim:#868F98;
+--blue:#2E6BE6;--blueedge:#6FA0FF;--lampb:#6FA0FF;--sel:#1B3566;
+--green:#3DDC84;--amber:#F5B83D;--red:#D92B22;--lampr:#FF6B63;--ring:#8FB4FF;--off:#3A3F46;
+font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45;color:var(--ink);background:var(--bg);box-sizing:border-box;overflow:hidden}
+.t.claro{--bg:#F4F3EF;--surface:#FFFFFF;--panel:#FAFAF8;--key:#FFFFFF;--keyhi:#F0F1F3;--line:#DADDE1;--edge:#7C858F;--lip:#B9BEC4;
+--hi:#121417;--ink:#2A2F35;--lo:#4D555E;--dim:#636C76;
+--blue:#1F5BD1;--blueedge:#123F99;--lampb:#1F5BD1;--sel:#E3ECFC;
+--green:#11834A;--amber:#9A6100;--red:#C8261D;--lampr:#C8261D;--ring:#1F5BD1;--off:#C9CED3}
+.t *{box-sizing:border-box}
+.t button,.t input{font:inherit;color:inherit}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.leg{font-family:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--lo)}
+.h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.01em;color:var(--hi)}
+.h2{margin:0;font-size:20px;font-weight:600;color:var(--hi)}
+.k{height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--edge);border-bottom:3px solid var(--lip);border-radius:4px;background:var(--key);color:var(--hi);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.k.pri{background:var(--blue);border-color:var(--blueedge);border-bottom-color:#0B2A66;color:#FFFFFF}
+.t.claro .k.pri{border-bottom-color:#0B2A66}
+.k.gh{background:transparent;border-color:transparent;color:var(--lampb);padding:0 8px}
+.k.des{background:transparent;border-color:var(--lampr);border-bottom-color:var(--lampr);color:var(--lampr)}
+.k.des.cheio{background:var(--red);border-color:var(--lampr);border-bottom-color:#5E0E0A;color:#FFFFFF}
+.k.sm{height:36px;padding:0 12px;font-size:13px;border-bottom-width:2px}
+.k.hov{background:var(--keyhi)}
+.k.pri.hov{background:#3B78F0}
+.k.foc{outline:2px solid var(--ring);outline-offset:2px}
+.k.act{transform:translateY(2px);border-bottom-width:1px}
+.k.dis{opacity:.4;cursor:not-allowed}
+.tg{width:76px;height:64px;position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--edge);border-bottom:3px solid var(--lip);border-radius:4px;background:var(--key);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;padding:6px 0 0}
+.tg::before{content:'';position:absolute;top:5px;left:50%;width:28px;height:4px;margin-left:-14px;border-radius:1px;background:var(--off)}
+.tg.ok{color:var(--hi)}.tg.ok::before{background:var(--green);box-shadow:0 0 0 1px var(--green)}
+.tg.av{color:var(--amber)}.tg.av::before{background:var(--amber)}
+.tg.sel{background:var(--sel);color:var(--hi);border-color:var(--lampb)}.tg.sel::before{background:var(--lampb)}
+.tg.rec{color:var(--hi);border-color:var(--lampr)}.tg.rec::before{background:var(--lampr)}
+.ro{height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:13px;white-space:nowrap}
+.ro.ar{background:var(--red);box-shadow:none;color:#FFFFFF}
+.g{font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1}
+.g.ok{color:var(--green)}.g.av{color:var(--amber)}.g.r{color:var(--lampr)}.g.b{color:var(--lampb)}.g.o{color:var(--dim)}
+.dock{border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.dh{height:40px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line)}
+.row{min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.inp{height:44px;width:100%;padding:0 12px;border:1px solid var(--edge);border-radius:4px;background:var(--bg);color:var(--hi);font-size:14px}
+.inp.foc{outline:2px solid var(--ring);outline-offset:1px}
+.inp.err{border-color:var(--lampr)}
+.sw{width:56px;height:30px;flex:none;position:relative;border:1px solid var(--edge);border-radius:4px;background:var(--bg);padding:0;cursor:pointer}
+.sw span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:2px;background:var(--edge)}
+.sw b{position:absolute;right:8px;top:6px;font:600 11px 'IBM Plex Mono',monospace;color:var(--dim)}
+.sw.on{background:var(--blue);border-color:var(--blueedge)}.sw.on span{left:29px;background:#FFFFFF}.sw.on b{left:8px;right:auto;color:#FFFFFF}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line)}
+.tab{height:42px;padding:0;border:0;background:transparent;color:var(--lo);font-size:14px;font-weight:500;cursor:pointer}
+.tab.on{color:var(--hi);font-weight:600;box-shadow:inset 0 -3px 0 var(--lampb)}
+.seg{display:inline-flex}
+.seg .k{border-radius:0;margin-left:-1px}.seg .k:first-child{border-radius:4px 0 0 4px;margin-left:0}.seg .k:last-child{border-radius:0 4px 4px 0}
+.seg .k.on{background:var(--sel);border-color:var(--lampb);color:var(--hi);position:relative;z-index:1;box-shadow:inset 0 3px 0 var(--lampb)}
+.sc{width:72px;height:52px;position:relative;display:flex;gap:3px;padding:14px 9px 7px 18px;border:1px solid var(--edge);border-bottom:3px solid var(--lip);border-radius:4px;background:var(--key);cursor:pointer}
+.sc span{flex:1;border-radius:1px;background:var(--lo)}
+.sc.on{background:var(--sel);border-color:var(--lampb);box-shadow:inset 0 3px 0 var(--lampb)}
+.sc.on span{background:var(--hi)}
+.sc.pgm{border-color:var(--lampr);box-shadow:inset 0 3px 0 var(--lampr)}
+.sc.off{border-style:dashed;border-bottom-width:1px;background:transparent;cursor:not-allowed}
+.sc.off span{background:var(--off)}
+.sc i{position:absolute;left:5px;top:1px;font:600 10px 'IBM Plex Mono',monospace;font-style:normal;color:var(--dim)}
+.tile{position:relative;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#3A3F46,#16181B)}
+.tile.pgm{box-shadow:0 0 0 3px var(--red)}
+.tag{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:6px;padding:3px 7px;border-radius:2px;background:rgba(10,11,13,.82);color:#F2F4F5;font-size:12px;font-weight:600}
+.rail{width:76px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-right:1px solid var(--line);background:var(--surface)}
+.rail.larga{width:208px;align-items:stretch;padding:12px 10px}
+.ri{width:66px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:4px;background:transparent;color:var(--lo);font-size:11px;font-weight:500;cursor:pointer}
+.rail.larga .ri{width:auto;height:44px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 12px;font-size:14px}
+.ri.on{background:var(--sel);color:var(--hi);box-shadow:inset 3px 0 0 var(--lampb)}
+.sb{height:32px;flex:none;display:flex;align-items:stretch;border-top:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--lo)}
+.sb>span{display:flex;align-items:center;gap:7px;padding:0 14px;border-right:1px solid var(--line);white-space:nowrap}
+.toast{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--lampr);border-radius:4px;background:var(--panel)}
+.bnav{height:64px;flex:none;display:flex;border-top:1px solid var(--line);background:var(--surface)}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--lo);font-size:11px;font-weight:500}
+.bnav button.on{color:var(--hi);box-shadow:inset 0 3px 0 var(--lampb)}
+</style>
+</helmet>
+<div class="t claro" style="width: 1440px; height: 780px; display: flex; flex-direction: column; ">
+<svg aria-hidden="true" style="display: none">
+<symbol id="v-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+<symbol id="v-micoff" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22"></line><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+<symbol id="v-cam" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></symbol>
+<symbol id="v-tela" viewBox="0 0 24 24"><path d="m9 10 3-3 3 3"></path><path d="M12 13V7"></path><rect width="20" height="14" x="2" y="3" rx="2"></rect><path d="M12 17v4"></path><path d="M8 21h8"></path></symbol>
+<symbol id="v-guia" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></symbol>
+<symbol id="v-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle></symbol>
+<symbol id="v-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"></rect></symbol>
+<symbol id="v-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M16 12h1"></path><path d="M12 21v-1"></path></symbol>
+<symbol id="v-conv" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" x2="19" y1="8" y2="14"></line><line x1="22" x2="16" y1="11" y2="11"></line></symbol>
+<symbol id="v-painel" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></symbol>
+<symbol id="v-estudio" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></symbol>
+<symbol id="v-agenda" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></symbol>
+<symbol id="v-canais" viewBox="0 0 24 24"><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path><circle cx="12" cy="12" r="10"></circle></symbol>
+<symbol id="v-ajustes" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"></line><line x1="10" x2="3" y1="4" y2="4"></line><line x1="21" x2="12" y1="12" y2="12"></line><line x1="8" x2="3" y1="12" y2="12"></line><line x1="21" x2="16" y1="20" y2="20"></line><line x1="12" x2="3" y1="20" y2="20"></line><line x1="14" x2="14" y1="2" y2="6"></line><line x1="8" x2="8" y1="10" y2="14"></line><line x1="16" x2="16" y1="18" y2="22"></line></symbol>
+<symbol id="v-x" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+<symbol id="v-mais" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
+<symbol id="v-seta" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+</svg>
+<div style="flex: 1; min-height: 0; display: flex">
+  <nav aria-label="Principal" class="rail larga"><div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; margin-bottom: 10px"><svg width="28" height="28" viewBox="0 0 100 100" fill="none" role="img" aria-label="PwStreamer"><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#111827" stroke="#6FA0FF" stroke-width="5" stroke-linejoin="round"></path><path d="M42 36v28l22-14z" fill="#6FA0FF"></path></svg><span style="font-weight: 700; color: var(--hi); font-size: 15px; letter-spacing: -.01em">PwStreamer</span></div><button class="ri on" aria-current="page"><svg class="i" aria-hidden="true"><use href="#v-painel"></use></svg><span>Painel</span></button><button class="ri"><svg class="i" aria-hidden="true"><use href="#v-estudio"></use></svg><span>Estúdio</span></button><button class="ri"><svg class="i" aria-hidden="true"><use href="#v-agenda"></use></svg><span>Webinars</span></button><button class="ri"><svg class="i" aria-hidden="true"><use href="#v-canais"></use></svg><span>Canais</span></button><button class="ri"><svg class="i" aria-hidden="true"><use href="#v-ajustes"></use></svg><span>Ajustes</span></button><div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px"><div class="ro" style="height: 40px; justify-content: space-between"><span>Teste grátis</span><span class="m" style="color: var(--hi)">15 d</span></div><button class="ri" style="height: 44px"><span style="width: 28px; height: 28px; border-radius: 4px; background: var(--key); border: 1px solid var(--edge); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--hi)">AO</span><span>Ana Outra</span></button></div></nav>
+  <main style="flex: 1; min-width: 0; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; background: var(--bg)">
+    <div style="display: flex; align-items: center; gap: 16px"><h1 class="h1">Painel</h1><span class="m" style="color: var(--lo)">QUA 16 DEZ · 21:40 BRT</span><button class="k" style="margin-left: auto"><svg class="i" aria-hidden="true"><use href="#v-mais"></use></svg>Agendar webinar</button><button class="k pri"><svg class="i" aria-hidden="true"><use href="#v-estudio"></use></svg>Abrir o estúdio</button></div>
+    <div style="display: grid; grid-template-columns: 8fr 4fr; gap: 20px; flex: 1; min-height: 0">
+      <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+        <section class="dock" aria-labelledby="pl">
+          <div class="dh"><span class="leg" id="pl">Próxima live</span><span class="ro" style="margin-left: auto; height: 26px; padding: 0 8px; font-size: 12px">faltam <span class="m" style="color: var(--hi)">1 d 21 h</span></span></div>
+          <div style="padding: 18px 16px; display: flex; align-items: flex-end; gap: 20px">
+            <div style="flex: 1; min-width: 0"><div class="m" style="color: var(--lampb); font-size: 13px; font-weight: 600">SEX 18 DEZ · 19:00 BRT</div><h2 class="h2" style="font-size: 24px; margin-top: 6px">Aula aberta: precificação para confeitaria</h2><div style="color: var(--lo); margin-top: 6px">Planejada para YouTube · roteiro salvo · 18 slides</div></div>
+            <div style="display: flex; gap: 10px"><button class="k">Editar</button><button class="k">Reagendar</button><button class="k pri">Preparar no estúdio</button></div>
+          </div>
+        </section>
+        <section class="dock" aria-labelledby="qr">
+          <div class="dh"><span class="leg" id="qr">Quem recebe esta live</span><span style="margin-left: auto; font-size: 13px; color: var(--amber)"><span class="g av">▲</span> Facebook não estava no plano</span></div>
+          <div class="row" style="display: grid; grid-template-columns: 150px 1fr 190px 120px; gap: 12px; min-height: 36px"><span class="leg">Canal</span><span class="leg">Conta</span><span class="leg">Situação</span><span></span></div>
+          <div class="row" style="display: grid; grid-template-columns: 150px 1fr 190px 120px; gap: 12px"><span style="color: var(--hi); font-weight: 600">YouTube</span><span style="color: var(--lo)">Doces da Marina</span><span><span class="g ok">●</span> Pronto · planejado</span><span style="text-align: right"><span style="width: 90px"></span></span></div>
+          <div class="row" style="display: grid; grid-template-columns: 150px 1fr 190px 120px; gap: 12px"><span style="color: var(--hi); font-weight: 600">Facebook</span><span style="color: var(--lo)">Doces da Marina</span><span><span class="g av">▲</span> Pronto · fora do plano</span><span style="text-align: right"><button class="k sm">Desligar</button></span></div>
+          <div class="row" style="display: grid; grid-template-columns: 150px 1fr 190px 120px; gap: 12px"><span style="color: var(--hi); font-weight: 600">Instagram</span><span style="color: var(--lo)">—</span><span><span class="g o">○</span> Não conectado</span><span style="text-align: right"><button class="k sm">Conectar</button></span></div>
+        </section>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+        <section class="dock" aria-labelledby="an">
+          <div class="dh"><span class="leg" id="an">Antes de entrar no ar</span><span class="m" style="margin-left: auto; font-size: 12px; color: var(--hi)">3/3</span></div>
+          <div class="row"><span class="g ok" style="align-self: flex-start; margin-top: 4px">●</span><div style="flex: 1"><div style="color: var(--hi); font-weight: 500">Câmera e microfone</div><div style="color: var(--lo); font-size: 13px">Encontrados neste navegador.</div></div></div>
+          <div class="row"><span class="g ok" style="align-self: flex-start; margin-top: 4px">●</span><div style="flex: 1"><div style="color: var(--hi); font-weight: 500">Plano</div><div style="color: var(--lo); font-size: 13px">Teste grátis: faltam 15 dias.</div></div></div>
+          <div class="row"><span class="g ok" style="align-self: flex-start; margin-top: 4px">●</span><div style="flex: 1"><div style="color: var(--hi); font-weight: 500">Transmissão</div><div style="color: var(--lo); font-size: 13px">Pronta para 2 canais.</div></div></div>
+        </section>
+        <section class="dock" aria-labelledby="ag">
+          <div class="dh"><span class="leg" id="ag">Agenda</span><button class="k gh sm" style="margin-left: auto">Ver todos</button></div>
+          <div class="row"><div style="width: 92px; flex: none"><div class="m" style="color: var(--hi); font-size: 13px">SEX 18 DEZ</div><div class="m" style="color: var(--lo); font-size: 12px">19:00</div></div><div style="flex: 1; min-width: 0"><div style="color: var(--hi); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Aula aberta: precificação</div><div style="color: var(--lo); font-size: 12px">YouTube</div></div><button class="k gh sm" aria-label="Abrir Aula aberta: precificação"><svg class="i" aria-hidden="true"><use href="#v-seta"></use></svg></button></div>
+          <div class="row"><div style="width: 92px; flex: none"><div class="m" style="color: var(--hi); font-size: 13px">SEM DATA</div><div class="m" style="color: var(--lo); font-size: 12px">—</div></div><div style="flex: 1; min-width: 0"><div style="color: var(--hi); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Encontro com alunas</div><div style="color: var(--lo); font-size: 12px">YouTube · data a definir</div></div><button class="k gh sm" aria-label="Abrir Encontro com alunas"><svg class="i" aria-hidden="true"><use href="#v-seta"></use></svg></button></div>
+          <div class="row"><div style="width: 92px; flex: none"><div class="m" style="color: var(--hi); font-size: 13px">TER 10 NOV</div><div class="m" style="color: var(--lo); font-size: 12px">19:00</div></div><div style="flex: 1; min-width: 0"><div style="color: var(--hi); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Aula antiga: precificação básica</div><div style="color: var(--lo); font-size: 12px">Anterior · YouTube</div></div><button class="k gh sm" aria-label="Abrir Aula antiga: precificação básica"><svg class="i" aria-hidden="true"><use href="#v-seta"></use></svg></button></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<footer class="sb" aria-label="Situação"><span><span class="g o">○</span>Fora do ar</span><span>Próxima live <span class="m" style="color: var(--hi)">SEX 18 DEZ 19:00</span></span><span><span class="g ok">●</span>2 canais prontos</span><span><span class="g ok">●</span>Câmera e microfone</span><span style="margin-left: auto; border-right: 0; border-left: 1px solid var(--line)" class="m">720p · 30 qps</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":780}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

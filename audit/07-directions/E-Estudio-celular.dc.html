@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estúdio v2 · celular, ao vivo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.rot{font-size:12px;font-weight:600;color:#AAAAAD}
+.c{width:76px;height:56px;box-sizing:border-box;border:1px solid #545558;border-radius:12px;background:#2C2C30;color:#E0E0E2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;font-size:12px;font-weight:500;line-height:1}
+.c.ok{border-color:#1F8A55;background:#10301F;color:#3DD68C}
+.c.av{border-color:#A87514;background:#33260A;color:#F5B83D}
+.c.sel{border-color:#7FAAEC;background:#2C5FB0;color:#FFFFFF}
+.c.ar{border-color:#F4666A;background:#D91F2D;color:#FFFFFF}
+.t{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #545558;border-radius:10px;background:#2C2C30;color:#F4F4F8;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.p{height:44px;box-sizing:border-box;padding:0 18px;border:1px solid #7FAAEC;border-radius:10px;background:#2C5FB0;color:#FFFFFF;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.d{height:44px;box-sizing:border-box;padding:0 18px;border:1px solid #F4666A;border-radius:10px;background:#D91F2D;color:#FFFFFF;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.q{height:44px;box-sizing:border-box;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#7FAAEC;font-size:13px;font-weight:600}
+.sc{width:64px;height:44px;box-sizing:border-box;border:1px solid #545558;border-radius:10px;background:#2C2C30;padding:9px 10px;display:flex;gap:3px;position:relative}
+.sc span{flex:1;border-radius:2px;background:#AAAAAD}
+.sc.sel{border-color:#7FAAEC;background:#2C5FB0}
+.sc.sel span{background:#FFFFFF}
+.sc.off{border-style:dashed;background:transparent}
+.sc.off span{background:#545558}
+.k{position:absolute;right:-5px;top:-7px;min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:5px;background:#0B0B0D;border:1px solid #545558;color:#E0E0E2;font-size:10px;font-weight:600;line-height:14px;text-align:center}
+.g{width:96px;height:60px;box-sizing:border-box;border:1px solid transparent;border-radius:12px;background:transparent;color:#C5C6C8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:500}
+.g.sel{border-color:#2C5FB0;background:#16294A;color:#FFFFFF;box-shadow:inset 3px 0 0 #7FAAEC}
+.b{width:36px;height:36px;box-sizing:border-box;border:1px solid #545558;border-radius:9px;background:#2C2C30;color:#E0E0E2;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.b.ok{border-color:#1F8A55;background:#10301F;color:#3DD68C}
+.b.av{border-color:#A87514;background:#33260A;color:#F5B83D}
+.tag{height:24px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.tag.ok{background:#10301F;color:#3DD68C;box-shadow:inset 0 0 0 1px #1F8A55}
+.tag.av{background:#33260A;color:#F5B83D;box-shadow:inset 0 0 0 1px #A87514}
+.tag.sel{background:#16294A;color:#7FAAEC;box-shadow:inset 0 0 0 1px #2C5FB0}
+.tag.ar{background:#3A0D12;color:#F4666A;box-shadow:inset 0 0 0 1px #D91F2D}
+.cam{background:linear-gradient(160deg,#3F3F46,#18181B)}
+.cam2{background:linear-gradient(160deg,#2E2E33,#121214)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #0B0B0D; color: #E0E0E2; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.4">
+<svg aria-hidden="true" style="display: none">
+  <symbol id="e-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+  <symbol id="e-micoff" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22"></line><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path><line x1="12" x2="12" y1="19" y2="22"></line></symbol>
+  <symbol id="e-cam" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></symbol>
+  <symbol id="e-tela" viewBox="0 0 24 24"><path d="m9 10 3-3 3 3"></path><path d="M12 13V7"></path><rect width="20" height="14" x="2" y="3" rx="2"></rect><path d="M12 17v4"></path><path d="M8 21h8"></path></symbol>
+  <symbol id="e-guia" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></symbol>
+  <symbol id="e-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle></symbol>
+  <symbol id="e-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"></rect></symbol>
+  <symbol id="e-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M21 21v.01"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M3 12h.01"></path><path d="M12 3h.01"></path><path d="M12 16v.01"></path><path d="M16 12h1"></path><path d="M21 12v.01"></path><path d="M12 21v-1"></path></symbol>
+  <symbol id="e-conv" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" x2="19" y1="8" y2="14"></line><line x1="22" x2="16" y1="11" y2="11"></line></symbol>
+  <symbol id="e-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+  <symbol id="e-al" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></symbol>
+  <symbol id="e-prep" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></symbol>
+  <symbol id="e-gente" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+  <symbol id="e-apres" viewBox="0 0 24 24"><path d="M2 3h20"></path><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path><path d="m7 21 5-5 5 5"></path></symbol>
+  <symbol id="e-pers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 12-9.17 4.17a2 2 0 0 1-1.66 0L2 12"></path><path d="m22 17-9.17 4.17a2 2 0 0 1-1.66 0L2 17"></path></symbol>
+  <symbol id="e-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></symbol>
+  <symbol id="e-x" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+  <symbol id="e-seta" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+  <symbol id="e-sinal" viewBox="0 0 24 24"><path d="M2 20h.01"></path><path d="M7 20v-4"></path><path d="M12 20v-8"></path><path d="M17 20V8"></path><path d="M22 4v16"></path></symbol>
+  <symbol id="e-tv" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="4" rx="2"></rect><path d="M8 21h8"></path><path d="M12 18v3"></path></symbol>
+</svg>
+<header style="height: 56px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid #242327; background: #131315">
+  <svg width="24" height="24" viewBox="0 0 100 100" fill="none" role="img" aria-label="PwStreamer"><defs><linearGradient id="e-lg-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4683E0"></stop><stop offset="0.5" stop-color="#9669F2"></stop><stop offset="1" stop-color="#EC407A"></stop></linearGradient></defs><path d="M50 5 88 27v46L50 95 12 73V27z" fill="#111827" stroke="url(#e-lg-m)" stroke-width="4" stroke-linejoin="round"></path><path d="M42 36v28l22-14z" fill="url(#e-lg-m)"></path></svg>
+  <span class="tag ar"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #D91F2D"></span>Ao vivo <span class="m" style="color: #FFFFFF; font-weight: 500">12:47</span></span>
+  <button class="d" style="margin-left: auto; padding: 0 14px; font-size: 13px">Encerrar</button>
+  <button class="t" style="padding: 0 12px">Sair</button>
+</header>
+<div style="flex: none; padding: 8px 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #242327; font-size: 12px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #3DD68C"></span><span style="color: #F4F4F8; font-weight: 500">2 de 2 canais no ar</span><span class="tag ok" style="margin-left: auto"><svg class="i" aria-hidden="true" style="width: 14px; height: 14px"><use href="#e-sinal"></use></svg>Sinal bom</span></div>
+<div style="flex: none; box-shadow: 0 0 0 2px #D91F2D">
+  <dc-import name="Palco2" hint-size="100%,219px"></dc-import>
+</div>
+<div style="flex: none; display: flex; gap: 8px; padding: 12px 12px 0; overflow: hidden"><button class="sc" aria-label="Cena: câmera"><span></span></button><button class="sc sel" aria-label="Cena: slide com pessoas (no programa)"><span style="flex: 2.4"></span><span style="background: transparent; display: flex; flex-direction: column; gap: 3px"><span></span><span></span></span></button><button class="sc" aria-label="Cena: lado a lado"><span></span><span style="background: transparent; box-shadow: inset 0 0 0 1.5px #AAAAAD"></span></button><button class="sc" aria-label="Cena: grade"><span></span><span></span><span></span></button><button class="sc off" aria-label="Cena: só a tela (indisponível)"><span></span></button></div>
+<div role="group" aria-label="Captura e gravação" style="flex: none; display: flex; justify-content: space-between; gap: 8px; margin: 12px; padding: 8px; border: 1px solid #353538; border-radius: 16px; background: #1B1B1E"><button class="c ok" aria-label="Microfone ligado" style="width: 52px; height: 48px"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-mic"></use></svg></button><button class="c ok" aria-label="Câmera ligada" style="width: 52px; height: 48px"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-cam"></use></svg></button><button class="c ar" aria-label="Parar a gravação" style="width: 52px; height: 48px"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-stop"></use></svg></button><button class="c sel" aria-label="Oferta no programa" style="width: 52px; height: 48px"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-qr"></use></svg></button><button class="c " aria-label="Convidar para a sala" style="width: 52px; height: 48px"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-conv"></use></svg></button></div>
+<div role="tablist" aria-label="Ferramentas" style="flex: none; display: flex; gap: 2px; padding: 4px; border-top: 1px solid #242327; border-bottom: 1px solid #242327; background: #131315">
+  <button role="tab" class="g" style="width: auto; min-width: 0; flex: 1; height: 56px; font-size: 12px; "><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-prep"></use></svg><span>Preparar</span></button><button role="tab" class="g" aria-selected="true" style="width: auto; min-width: 0; flex: 1; height: 56px; font-size: 12px; border-color: #2C5FB0; background: #16294A; color: #FFFFFF; box-shadow: inset 0 -3px 0 #7FAAEC"><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-gente"></use></svg><span>Pessoas</span></button><button role="tab" class="g" style="width: auto; min-width: 0; flex: 1; height: 56px; font-size: 12px; "><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-apres"></use></svg><span>Apresentar</span></button><button role="tab" class="g" style="width: auto; min-width: 0; flex: 1; height: 56px; font-size: 12px; "><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-pers"></use></svg><span>Personalizar</span></button><button role="tab" class="g" style="width: auto; min-width: 0; flex: 1; height: 56px; font-size: 12px; "><svg class="i" aria-hidden="true" style="width: 20px; height: 20px"><use href="#e-chat"></use></svg><span>Conversa</span></button>
+</div>
+<div style="flex: 1; min-height: 0; padding: 12px; background: #131315; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 10px"><span style="font-size: 15px; font-weight: 600; color: #F4F4F8">Na sala</span><span style="color: #AAAAAD; font-size: 12px">2 de 3 no palco</span><button class="t" style="margin-left: auto"><svg class="i" aria-hidden="true" style="width: 16px; height: 16px"><use href="#e-conv"></use></svg>Convidar</button></div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #242327"><span class="cam2" style="width: 64px; height: 40px; border-radius: 8px; flex: none"></span><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; color: #F4F4F8">Rafael Lima</span><span class="tag sel" style="align-self: flex-start">No palco</span></div><button class="b ok" aria-label="Silenciar Rafael" style="width: 44px; height: 44px"><svg class="i" aria-hidden="true"><use href="#e-mic"></use></svg></button><button class="b" aria-label="Tirar Rafael do palco" style="width: 44px; height: 44px"><svg class="i" aria-hidden="true"><use href="#e-x"></use></svg></button></div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #242327"><span class="cam2" style="width: 64px; height: 40px; border-radius: 8px; flex: none"></span><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; color: #F4F4F8">Bruna Alves</span><span class="tag" style="align-self: flex-start; background: #2C2C30; color: #E0E0E2; box-shadow: inset 0 0 0 1px #545558">Bastidor</span></div><button class="t">Pôr no palco</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
